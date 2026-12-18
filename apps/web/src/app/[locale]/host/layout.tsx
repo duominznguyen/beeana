@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { AreaHeader } from "@/components/layout/area-header";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata");
+  return { title: { default: t("pages.host"), template: t("titleTemplate") } };
+}
+
+/** Khu vực chủ nhà. Cùng tài khoản với khu vực khách, chỉ khác giao diện (C2). */
+export default async function HostLayout({ children }: LayoutProps<"/[locale]/host">) {
+  const t = await getTranslations("Host");
+
+  return (
+    <>
+      <AreaHeader label={t("mode")} mode="host" exit={{ href: "/", label: t("switchToGuest") }} />
+      <main className="flex flex-1 flex-col">{children}</main>
+    </>
+  );
+}

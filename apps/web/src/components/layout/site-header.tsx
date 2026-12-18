@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "./logo";
+import { UserMenu } from "./user-menu";
 
-// Các trang đăng nhập, đăng ký và trang dành cho host được làm ở GĐ 1 (docs/ROADMAP.md)
 export async function SiteHeader() {
   const t = await getTranslations("Header");
 
@@ -20,12 +22,10 @@ export async function SiteHeader() {
           >
             {t("becomeHost")}
           </Link>
-          <Link href="/login" className={buttonVariants({ variant: "outline" })}>
-            {t("login")}
-          </Link>
-          <Link href="/signup" className={buttonVariants()}>
-            {t("signup")}
-          </Link>
+          {/* Phần phụ thuộc phiên đăng nhập tải sau, phần còn lại của header nằm trong khung tĩnh */}
+          <Suspense fallback={<Skeleton className="size-9 rounded-full" />}>
+            <UserMenu mode="guest" />
+          </Suspense>
         </nav>
       </div>
     </header>

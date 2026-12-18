@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 
-export default async function NotFound() {
+/** Nội dung trang 404, dùng chung cho khu vực khách, chủ nhà và quản trị */
+export async function NotFoundView() {
   const t = await getTranslations("NotFound");
 
   return (

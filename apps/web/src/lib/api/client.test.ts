@@ -25,7 +25,7 @@ async function catchError(promise: Promise<unknown>): Promise<ApiError> {
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+  vi.stubEnv("API_URL", "http://api.test");
 });
 
 afterEach(() => {
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 describe("apiFetch", () => {
-  it("gửi JSON kèm cookie và trả về dữ liệu", async () => {
+  it("trên server gọi thẳng API_URL, gửi JSON và trả về dữ liệu", async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { status: "ok" }));
 
     await expect(apiFetch("/health", { method: "POST", json: { a: 1 } })).resolves.toEqual({
@@ -43,10 +43,17 @@ describe("apiFetch", () => {
     });
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toBe("http://api.test/health");
-    expect(init?.credentials).toBe("include");
+    expect(url).toBe("http://api.test/health");
     expect(init?.body).toBe('{"a":1}');
     expect(init?.headers).toMatchObject({ "Content-Type": "application/json" });
+  });
+
+  it("trên trình duyệt gọi cùng origin qua /api", async () => {
+    vi.stubGlobal("window", {});
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+
+    await apiFetch("/me");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/me");
   });
 
   it("chuyển body lỗi của API thành ApiError có mã và lỗi từng trường", async () => {

@@ -2,13 +2,28 @@
   "Metadata": {
     "title": "Beeana · Đặt chỗ ở ngắn hạn",
     "titleTemplate": "%s · Beeana",
-    "description": "Đặt homestay, căn hộ, villa cho chuyến đi khắp Việt Nam."
+    "description": "Đặt homestay, căn hộ, villa cho chuyến đi khắp Việt Nam.",
+    "pages": {
+      "login": "Đăng nhập",
+      "signup": "Đăng ký",
+      "forgotPassword": "Quên mật khẩu",
+      "resetPassword": "Đặt mật khẩu mới",
+      "verifyEmail": "Xác minh email",
+      "account": "Tài khoản",
+      "host": "Chế độ chủ nhà",
+      "admin": "Quản trị",
+      "adminUsers": "Người dùng"
+    }
+  },
+  "Common": {
+    "fullName": "{lastName} {firstName}"
   },
   "Header": {
     "home": "Beeana — Trang chủ",
     "becomeHost": "Cho thuê chỗ ở qua Beeana",
     "login": "Đăng nhập",
-    "signup": "Đăng ký"
+    "signup": "Đăng ký",
+    "openUserMenu": "Mở menu tài khoản"
   },
   "Footer": {
     "rights": "© Beeana",
@@ -37,7 +52,251 @@
     "RATE_LIMITED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
     "INTERNAL_ERROR": "Đã có lỗi xảy ra. Vui lòng thử lại.",
     "SERVICE_UNAVAILABLE": "Hệ thống đang bận. Vui lòng thử lại sau.",
+    "INVALID_CREDENTIALS": "Email hoặc mật khẩu không đúng.",
+    "EMAIL_TAKEN": "Email này đã được dùng cho một tài khoản khác.",
+    "EMAIL_NOT_VERIFIED": "Vui lòng xác minh email trước khi tiếp tục.",
+    "EMAIL_ALREADY_VERIFIED": "Email của bạn đã được xác minh.",
+    "ACCOUNT_SUSPENDED": "Tài khoản này đã bị khóa. Vui lòng liên hệ bộ phận hỗ trợ.",
+    "INVALID_LINK": "Link không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu link mới.",
+    "OAUTH_FAILED": "Không đăng nhập được bằng Google. Vui lòng thử lại.",
+    "OAUTH_EMAIL_UNVERIFIED": "Google chưa xác minh email của tài khoản Google này, nên không dùng được để đăng nhập.",
+    "OAUTH_ACCOUNT_UNVERIFIED": "Email này đã đăng ký Beeana nhưng chưa được xác minh. Hãy đăng nhập bằng mật khẩu và xác minh email trước, sau đó mới dùng Google.",
+    "OAUTH_ACCOUNT_IN_USE": "Tài khoản Google này đã được kết nối với một tài khoản Beeana khác.",
+    "CANNOT_MODIFY_SELF": "Bạn không thể tự khóa hoặc tự đổi quyền của chính mình.",
+    "UPLOAD_INVALID": "Tải ảnh lên không thành công. Vui lòng thử lại.",
     "NETWORK_ERROR": "Không kết nối được tới máy chủ. Vui lòng kiểm tra mạng.",
     "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  },
+  "UserMenu": {
+    "account": "Tài khoản",
+    "profile": "Hồ sơ công khai",
+    "hostMode": "Chuyển sang chế độ chủ nhà",
+    "guestMode": "Chuyển sang chế độ khách",
+    "admin": "Quản trị",
+    "signOut": "Đăng xuất"
+  },
+  "EmailBanner": {
+    "message": "Hãy xác minh email {email} để có thể đặt phòng và đăng chỗ ở.",
+    "resend": "Gửi lại email xác minh",
+    "sent": "Đã gửi. Hãy kiểm tra hộp thư (và cả mục Spam)."
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Mật khẩu",
+    "firstName": "Tên",
+    "lastName": "Họ",
+    "or": "hoặc",
+    "continueWithGoogle": "Tiếp tục với Google",
+    "login": {
+      "title": "Đăng nhập",
+      "description": "Chào mừng bạn quay lại Beeana.",
+      "forgotPassword": "Quên mật khẩu?",
+      "submit": "Đăng nhập",
+      "noAccount": "Chưa có tài khoản?",
+      "signupLink": "Đăng ký"
+    },
+    "signup": {
+      "title": "Tạo tài khoản",
+      "description": "Đặt chỗ ở và cho thuê chỗ ở với cùng một tài khoản.",
+      "passwordHint": "Ít nhất {min} ký tự.",
+      "nameHint": "Khách và chủ nhà chỉ thấy tên của bạn.",
+      "submit": "Đăng ký",
+      "hasAccount": "Đã có tài khoản?",
+      "loginLink": "Đăng nhập"
+    },
+    "forgot": {
+      "title": "Quên mật khẩu",
+      "description": "Nhập email đã đăng ký, chúng tôi sẽ gửi link để đặt mật khẩu mới.",
+      "submit": "Gửi link đặt lại mật khẩu",
+      "sentTitle": "Kiểm tra email của bạn",
+      "sent": "Nếu {email} đã đăng ký Beeana, bạn sẽ nhận được link đặt lại mật khẩu trong vài phút. Link có hiệu lực trong 1 giờ.",
+      "backToLogin": "Quay lại đăng nhập"
+    },
+    "reset": {
+      "title": "Đặt mật khẩu mới",
+      "description": "Sau khi lưu, bạn sẽ được đăng nhập bằng mật khẩu mới.",
+      "password": "Mật khẩu mới",
+      "confirmPassword": "Nhập lại mật khẩu mới",
+      "submit": "Lưu mật khẩu",
+      "requestNew": "Gửi lại link đặt lại mật khẩu"
+    },
+    "verify": {
+      "title": "Xác minh email",
+      "description": "Bấm nút bên dưới để hoàn tất xác minh email của bạn.",
+      "submit": "Xác minh email",
+      "successTitle": "Email đã được xác minh",
+      "success": "Cảm ơn bạn! Giờ bạn có thể dùng đầy đủ các tính năng của Beeana.",
+      "continue": "Về trang chủ",
+      "resendHint": "Link đã hết hạn hoặc đã được dùng? Đăng nhập rồi gửi lại email xác minh ở trang Tài khoản."
+    },
+    "missingToken": "Link không đầy đủ. Hãy mở lại link trong email, hoặc yêu cầu link mới."
+  },
+  "Account": {
+    "title": "Tài khoản",
+    "profile": {
+      "title": "Hồ sơ",
+      "description": "Tên, ảnh và phần giới thiệu hiện trên hồ sơ công khai. Người khác chỉ thấy tên, không thấy họ và email của bạn.",
+      "bio": "Giới thiệu",
+      "bioHint": "Tối đa {max} ký tự.",
+      "save": "Lưu thay đổi",
+      "saved": "Đã lưu hồ sơ.",
+      "viewPublic": "Xem hồ sơ công khai"
+    },
+    "avatar": {
+      "label": "Ảnh đại diện",
+      "upload": "Tải ảnh lên",
+      "change": "Đổi ảnh",
+      "remove": "Xóa ảnh",
+      "hint": "JPG, PNG hoặc WebP, tối đa {avatarMaxMb} MB."
+    },
+    "email": {
+      "title": "Email",
+      "verified": "Đã xác minh",
+      "unverified": "Chưa xác minh",
+      "unverifiedHint": "Cần xác minh email trước khi đặt phòng hoặc đăng chỗ ở.",
+      "resend": "Gửi lại email xác minh",
+      "sent": "Đã gửi email xác minh. Hãy kiểm tra hộp thư."
+    },
+    "security": {
+      "title": "Đăng nhập và bảo mật",
+      "google": "Google",
+      "googleLinked": "Đã kết nối",
+      "googleNotLinked": "Chưa kết nối",
+      "googleConnect": "Kết nối Google",
+      "password": "Mật khẩu",
+      "passwordSet": "Đã đặt mật khẩu",
+      "passwordNotSet": "Chưa đặt mật khẩu, bạn đang đăng nhập bằng Google",
+      "passwordChange": "Đổi mật khẩu",
+      "passwordCreate": "Tạo mật khẩu",
+      "passwordViaEmail": "Chúng tôi sẽ gửi link đặt mật khẩu tới email của bạn.",
+      "signOutEverywhere": "Đăng xuất khỏi mọi thiết bị",
+      "signOutEverywhereHint": "Thoát phiên đăng nhập trên mọi trình duyệt và thiết bị, kể cả thiết bị này.",
+      "signOutEverywhereTitle": "Đăng xuất khỏi mọi thiết bị?",
+      "signOutEverywhereConfirm": "Đăng xuất",
+      "cancel": "Hủy"
+    }
+  },
+  "Profile": {
+    "joined": "Tham gia Beeana từ {date}",
+    "identityVerified": "Đã xác minh danh tính",
+    "superhost": "Chủ nhà siêu cấp",
+    "about": "Giới thiệu về {name}",
+    "noBio": "{name} chưa viết phần giới thiệu."
+  },
+  "Host": {
+    "title": "Chế độ chủ nhà",
+    "mode": "Chủ nhà",
+    "switchToGuest": "Chuyển sang chế độ khách",
+    "today": "Hôm nay",
+    "greeting": "Chào {name}!",
+    "emptyTitle": "Bạn chưa có chỗ ở nào",
+    "empty": "Đăng chỗ ở đầu tiên để bắt đầu đón khách. Tính năng đăng chỗ ở sẽ có trong bản cập nhật tới."
+  },
+  "Admin": {
+    "title": "Quản trị",
+    "nav": {
+      "label": "Menu quản trị",
+      "overview": "Tổng quan",
+      "users": "Người dùng",
+      "backToSite": "Về trang Beeana"
+    },
+    "overview": {
+      "title": "Tổng quan",
+      "users": "Người dùng",
+      "usersDescription": "Tìm người dùng, xem lịch sử và khóa hoặc mở khóa tài khoản.",
+      "open": "Mở"
+    },
+    "role": {
+      "USER": "Người dùng",
+      "ADMIN": "Admin"
+    },
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "SUSPENDED": "Đã khóa"
+    },
+    "users": {
+      "title": "Người dùng",
+      "search": "Tìm kiếm",
+      "searchPlaceholder": "Email, họ hoặc tên",
+      "role": "Vai trò",
+      "status": "Trạng thái",
+      "all": "Tất cả",
+      "filter": "Lọc",
+      "user": "Người dùng",
+      "joined": "Tham gia",
+      "lastLogin": "Đăng nhập gần nhất",
+      "never": "Chưa đăng nhập",
+      "emailUnverified": "Email chưa xác minh",
+      "empty": "Không tìm thấy người dùng nào.",
+      "nextPage": "Trang sau",
+      "firstPage": "Về trang đầu"
+    },
+    "user": {
+      "back": "Danh sách người dùng",
+      "you": "Bạn",
+      "account": "Tài khoản",
+      "email": "Email",
+      "emailVerified": "Đã xác minh",
+      "emailUnverified": "Chưa xác minh",
+      "identity": "Danh tính",
+      "identityVerified": "Đã xác minh",
+      "identityUnverified": "Chưa xác minh",
+      "superhost": "Chủ nhà siêu cấp",
+      "signInMethods": "Cách đăng nhập",
+      "methodPassword": "Mật khẩu",
+      "methodGoogle": "Google",
+      "activeSessions": "Phiên đăng nhập đang mở",
+      "joined": "Tham gia",
+      "lastLogin": "Đăng nhập gần nhất",
+      "bio": "Giới thiệu",
+      "yes": "Có",
+      "no": "Không",
+      "history": "Lịch sử thao tác",
+      "historyEmpty": "Chưa có thao tác nào.",
+      "by": "bởi {name}",
+      "byCli": "bằng lệnh admin:create",
+      "reason": "Lý do: {reason}",
+      "actions": "Thao tác",
+      "self": "Đây là tài khoản của bạn: không thể tự khóa hoặc tự đổi quyền."
+    },
+    "audit": {
+      "user_suspended": "Khóa tài khoản",
+      "user_unsuspended": "Mở khóa tài khoản",
+      "user_admin_granted": "Cấp quyền admin",
+      "user_admin_revoked": "Thu hồi quyền admin",
+      "unknown": "Thao tác khác ({action})"
+    },
+    "actions": {
+      "cancel": "Hủy",
+      "suspend": "Khóa tài khoản",
+      "suspendTitle": "Khóa tài khoản của {name}?",
+      "suspendDescription": "Người này bị đăng xuất khỏi mọi thiết bị ngay lập tức và không đăng nhập lại được cho tới khi được mở khóa.",
+      "reason": "Lý do",
+      "reasonHint": "Chỉ admin thấy lý do này.",
+      "suspendConfirm": "Khóa tài khoản",
+      "unsuspend": "Mở khóa",
+      "unsuspendTitle": "Mở khóa tài khoản của {name}?",
+      "unsuspendDescription": "Người này sẽ đăng nhập lại được.",
+      "unsuspendConfirm": "Mở khóa",
+      "grantAdmin": "Cấp quyền admin",
+      "grantAdminTitle": "Cấp quyền admin cho {name}?",
+      "grantAdminDescription": "Người này sẽ vào được khu vực quản trị và quản lý mọi người dùng.",
+      "grantAdminConfirm": "Cấp quyền",
+      "revokeAdmin": "Thu hồi quyền admin",
+      "revokeAdminTitle": "Thu hồi quyền admin của {name}?",
+      "revokeAdminDescription": "Người này sẽ không vào được khu vực quản trị nữa.",
+      "revokeAdminConfirm": "Thu hồi"
+    }
+  },
+  "Validation": {
+    "invalid": "Giá trị không hợp lệ.",
+    "required": "Vui lòng nhập thông tin này.",
+    "tooLong": "Nội dung quá dài.",
+    "emailInvalid": "Email không hợp lệ.",
+    "passwordTooShort": "Mật khẩu cần ít nhất {passwordMin} ký tự.",
+    "passwordTooLong": "Mật khẩu chỉ được tối đa {passwordMax} ký tự.",
+    "passwordMismatch": "Mật khẩu nhập lại không khớp.",
+    "imageTypeInvalid": "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
+    "imageTooLarge": "Ảnh chỉ được tối đa {avatarMaxMb} MB."
   }
 }

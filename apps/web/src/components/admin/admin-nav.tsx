@@ -1,0 +1,43 @@
+"use client";
+
+import { LayoutDashboardIcon, UsersIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { Link, usePathname } from "@/i18n/navigation";
+
+const ITEMS = [
+  { href: "/admin", key: "overview", icon: LayoutDashboardIcon },
+  { href: "/admin/users", key: "users", icon: UsersIcon },
+] as const;
+
+/** Menu bên trái khu vực quản trị. Không có `pathname` (lúc dựng khung tĩnh) thì không tô mục nào. */
+export function AdminNavLinks({ pathname }: { pathname?: string }) {
+  const t = useTranslations("Admin.nav");
+
+  return (
+    <nav aria-label={t("label")} className="flex gap-1 md:flex-col">
+      {ITEMS.map(({ href, key, icon: Icon }) => {
+        const active =
+          pathname !== undefined && (href === "/admin" ? pathname === href : pathname.startsWith(href));
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+              active && "bg-muted text-foreground",
+            )}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+            {t(key)}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function AdminNav() {
+  return <AdminNavLinks pathname={usePathname()} />;
+}

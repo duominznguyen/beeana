@@ -14,37 +14,37 @@ export class ApiError extends Error {
   }
 }
 
+/** Tiền tố mà trình duyệt dùng để gọi API cùng origin (next.config.ts chuyển tiếp tới API_URL) */
+export const BROWSER_API_BASE = "/api";
+
 /**
- * Server Component gọi API qua API_URL (địa chỉ nội bộ, nếu có), trình duyệt gọi qua NEXT_PUBLIC_API_URL.
+ * Trình duyệt gọi qua /api trên chính trang web, nên cookie phiên tự được gửi kèm.
+ * Code chạy trên server Next gọi thẳng API_URL và tự chuyển cookie (xem ./server.ts).
  */
 export function getApiBaseUrl(): string {
-  const url =
-    typeof window === "undefined"
-      ? (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL)
-      : process.env.NEXT_PUBLIC_API_URL;
-  if (!url) {
-    throw new Error("NEXT_PUBLIC_API_URL is not set (see apps/web/.env.example)");
+  if (typeof window !== "undefined") {
+    return BROWSER_API_BASE;
   }
-  return url;
+  return process.env.API_URL ?? "http://localhost:4100";
 }
 
-export interface ApiRequestInit extends Omit<RequestInit, "body"> {
+export interface ApiRequestInit extends Omit<RequestInit, "body" | "headers"> {
   /** Body dạng object, tự chuyển sang JSON */
   json?: unknown;
   body?: BodyInit;
+  headers?: Record<string, string>;
 }
 
 /**
  * Gọi API của Beeana. Response lỗi luôn được chuyển thành ApiError có mã (C6).
- * Gửi kèm cookie (credentials: "include") cho phiên đăng nhập.
+ * `path` bắt đầu bằng "/", vd "/me".
  */
 export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
   const { json, headers, body, ...rest } = init;
 
   let res: Response;
   try {
-    res = await fetch(new URL(path, getApiBaseUrl()), {
-      credentials: "include",
+    res = await fetch(`${getApiBaseUrl()}${path}`, {
       ...rest,
       headers: {
         Accept: "application/json",
