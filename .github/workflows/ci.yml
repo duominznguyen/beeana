@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Push mới lên cùng branch / PR thì hủy lần chạy cũ
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Phiên bản pnpm lấy từ trường "packageManager" trong package.json
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # minio-init là container chạy một lần nên không đưa vào --wait, chạy riêng để tạo bucket
+      - name: Start infrastructure
+        run: |
+          docker compose up -d --wait postgres minio mailpit
+          docker compose run --rm minio-init
+
+      - name: Configure environment
+        run: |
+          cp apps/api/.env.example apps/api/.env
+          cp apps/web/.env.example apps/web/.env.local
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Apply migrations
+        run: pnpm --filter @beeana/api db:deploy
+
+      - run: pnpm lint
+      - run: pnpm check-types
+      - run: pnpm test
+      - run: pnpm build
+
+      # Gọi Postgres, MinIO, Mailpit thật
+      - name: E2E tests
+        run: pnpm test:e2e
