@@ -10,8 +10,17 @@ export const envSchema = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   PORT: z.coerce.number().int().positive().default(4100),
-  /** Origin của web, dùng cho CORS và để dựng link trong email */
+  /**
+   * Origin công khai của web. Trình duyệt gọi API qua `<WEB_ORIGIN>/api` (cùng origin, xem
+   * rewrites trong apps/web/next.config.ts), nên đây cũng là origin của cookie đăng nhập,
+   * của link trong email và của URL callback Google.
+   */
   WEB_ORIGIN: z.url().default('http://localhost:3100'),
+  /**
+   * Giá trị 'trust proxy' của Express, để lấy đúng IP người dùng (giới hạn tần suất) khi API
+   * đứng sau proxy. Mặc định chỉ tin proxy trên cùng máy (Next.js khi dev).
+   */
+  TRUST_PROXY: z.string().default('loopback'),
 
   DATABASE_URL: z.url(),
 
@@ -31,6 +40,14 @@ export const envSchema = z.object({
   /** vd smtp://localhost:1025 (Mailpit) hoặc smtp://user:pass@smtp.example.com:587 */
   SMTP_URL: z.url(),
   MAIL_FROM: z.string().min(1),
+
+  // Đăng nhập Google (OAuth client loại "Web application" trên Google Cloud Console).
+  // Để trống cả hai thì tắt đăng nhập Google.
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+}).refine((env) => !env.GOOGLE_CLIENT_ID === !env.GOOGLE_CLIENT_SECRET, {
+  message: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together',
+  path: ['GOOGLE_CLIENT_SECRET'],
 });
 
 export type Env = z.infer<typeof envSchema>;

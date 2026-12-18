@@ -1,9 +1,16 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
 import { MailModule } from '@nestjs/mail';
 import { ScheduleModule } from '@nestjs/schedule';
 import { StorageModule } from '@nestjs/storage';
+import { ThrottlerGuard, ThrottlerModule, minutes, normalizeIp } from '@nestjs/throttler';
+import { AdminModule } from './admin/admin.module.js';
+import { accountEmail } from './auth/account-email.js';
+import { createAuthenticationOptions } from './auth/auth.config.js';
+import { AuthModule } from './auth/auth.module.js';
 import { ApiExceptionFilter } from './common/errors/api-exception.filter.js';
 import { createValidationPipe } from './common/errors/validation.js';
 import { envSchema } from './config/env.js';
@@ -12,6 +19,7 @@ import { createMailOptions } from './mail/mail.config.js';
 import { NoticeMail } from './mail/notice.mail.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { createStorageOptions } from './storage/storage.config.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -29,11 +37,37 @@ import { createStorageOptions } from './storage/storage.config.js';
     }),
     // Cron job của các giai đoạn sau (hết hạn booking, payout, công bố đánh giá...)
     ScheduleModule.forRoot(),
+    // Mỗi request tính vào cả hai giới hạn. Route đăng nhập, gửi email đặt giới hạn chặt hơn bằng @Throttle().
+    ThrottlerModule.forRoot([
+      // Theo IP, mọi route
+      { name: 'default', ttl: minutes(1), limit: 100 },
+      // Theo email + IP, ở route nào có email trong body (chống dò mật khẩu một tài khoản)
+      {
+        name: 'account',
+        ttl: minutes(15),
+        limit: 5,
+        skipIf: (context) => !accountEmail(context.switchToHttp().getRequest()),
+        getTracker: (req) => `${accountEmail(req)}|${normalizeIp(req.ip ?? '')}`,
+      },
+    ]),
+    // Xác thực trước phân quyền: guard toàn cục chạy theo thứ tự import
+    AuthenticationModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: createAuthenticationOptions,
+    }),
+    AuthorizationModule.forRoot(),
+    UsersModule,
+    AuthModule,
+    AdminModule,
   ],
   controllers: [HealthController],
   providers: [
     { provide: APP_PIPE, useFactory: createValidationPipe },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
+    // Đăng ký ở module gốc nên chạy trước guard xác thực: đoán mò cookie/token cũng bị tính lượt.
+    // useExisting để test thay được guard (overrideProvider(ThrottlerGuard)).
+    ThrottlerGuard,
+    { provide: APP_GUARD, useExisting: ThrottlerGuard },
     NoticeMail,
   ],
 })

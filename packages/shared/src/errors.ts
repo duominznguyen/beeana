@@ -1,7 +1,7 @@
 /**
  * Mã lỗi API dùng chung giữa backend và frontend (C6).
  * Backend chỉ trả mã + message tiếng Anh cho dev; frontend dịch theo mã để hiển thị cho người dùng.
- * Mã nghiệp vụ (vd EMAIL_TAKEN) được thêm dần ở các giai đoạn sau.
+ * Mã nghiệp vụ được thêm dần theo từng giai đoạn.
  */
 export const ErrorCode = {
   BAD_REQUEST: 'BAD_REQUEST',
@@ -17,6 +17,28 @@ export const ErrorCode = {
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
   /** Chỉ phía client: không kết nối được tới API (mất mạng, API không chạy) */
   NETWORK_ERROR: 'NETWORK_ERROR',
+
+  // Tài khoản (GĐ 1)
+  /** Sai email hoặc mật khẩu (không nói rõ cái nào sai) */
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  EMAIL_TAKEN: 'EMAIL_TAKEN',
+  EMAIL_NOT_VERIFIED: 'EMAIL_NOT_VERIFIED',
+  EMAIL_ALREADY_VERIFIED: 'EMAIL_ALREADY_VERIFIED',
+  ACCOUNT_SUSPENDED: 'ACCOUNT_SUSPENDED',
+  /** Link xác minh email / đặt lại mật khẩu sai, đã dùng hoặc hết hạn */
+  INVALID_LINK: 'INVALID_LINK',
+  /** Đăng nhập Google thất bại (bị hủy, lỗi phía Google...) */
+  OAUTH_FAILED: 'OAUTH_FAILED',
+  /** Google chưa xác minh email của tài khoản Google này */
+  OAUTH_EMAIL_UNVERIFIED: 'OAUTH_EMAIL_UNVERIFIED',
+  /** Email đã có tài khoản mật khẩu chưa xác minh: phải đăng nhập bằng mật khẩu và xác minh trước */
+  OAUTH_ACCOUNT_UNVERIFIED: 'OAUTH_ACCOUNT_UNVERIFIED',
+  /** Tài khoản Google này đã gắn với một user khác */
+  OAUTH_ACCOUNT_IN_USE: 'OAUTH_ACCOUNT_IN_USE',
+  /** Admin không được tự khóa hoặc tự thu quyền admin của chính mình */
+  CANNOT_MODIFY_SELF: 'CANNOT_MODIFY_SELF',
+  /** File được báo đã upload nhưng không tìm thấy, sai chủ hoặc sai định dạng */
+  UPLOAD_INVALID: 'UPLOAD_INVALID',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

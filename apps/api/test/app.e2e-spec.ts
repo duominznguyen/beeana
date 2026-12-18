@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpStatus, Post } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Public } from '@nestjs/authentication';
 import { ErrorCode } from '@beeana/shared';
 import request from 'supertest';
 import { z } from 'zod';
@@ -12,6 +13,7 @@ const bookingDraftSchema = z.object({
 });
 
 /** Controller chỉ dùng trong test, để kiểm tra pipe, filter và JSON replacer toàn cục */
+@Public()
 @Controller('__test')
 class TestController {
   @Post('validate')

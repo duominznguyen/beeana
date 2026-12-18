@@ -22,6 +22,15 @@ const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.SERVICE_UNAVAILABLE]: ErrorCode.SERVICE_UNAVAILABLE,
 };
 
+/**
+ * errorCode mà các package của Nest gắn vào HttpException (vd @nestjs/authentication),
+ * đổi sang mã của Beeana. Không có trong bảng thì dùng mã theo HTTP status.
+ */
+const CODE_BY_ERROR_CODE: Partial<Record<string, ErrorCode>> = {
+  // Route yêu cầu @Authenticate({ verifiedEmail: true }) mà email chưa xác minh
+  email_unverified: ErrorCode.EMAIL_NOT_VERIFIED,
+};
+
 /** Chuyển một exception bất kỳ thành status + body theo định dạng ApiErrorBody. */
 export function toApiError(exception: unknown): {
   status: number;
@@ -48,7 +57,10 @@ export function toApiError(exception: unknown): {
       status,
       body: {
         error: {
-          code: CODE_BY_STATUS[status] ?? fallback,
+          code:
+            (exception.errorCode && CODE_BY_ERROR_CODE[exception.errorCode]) ??
+            CODE_BY_STATUS[status] ??
+            fallback,
           message: exception.message,
         },
       },

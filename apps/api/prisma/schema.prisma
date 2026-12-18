@@ -39,11 +39,6 @@ enum AuthProvider {
   GOOGLE
 }
 
-enum VerificationTokenType {
-  EMAIL_VERIFICATION
-  PASSWORD_RESET
-}
-
 enum IdentityDocumentType {
   NATIONAL_ID // CCCD
   PASSPORT
@@ -247,7 +242,7 @@ model User {
 
   authAccounts          AuthAccount[]
   sessions              Session[]
-  verificationTokens    VerificationToken[]
+  emailTokens           EmailToken[]
   identityVerifications IdentityVerification[] @relation("UserIdentityVerifications")
   payoutMethods         PayoutMethod[]
   wishlists             Wishlist[]
@@ -295,38 +290,69 @@ model AuthAccount {
   @@index([userId])
 }
 
-/// Phiên đăng nhập, mỗi bản ghi ứng với một refresh token (xoay vòng khi làm mới).
+// Ba bảng dưới đây lưu trạng thái đăng nhập cho @nestjs/authentication (PrismaAuthenticationStore).
+// Cấu trúc theo hợp đồng store của package: thời điểm do package truyền vào (không dùng default now()),
+// token chỉ lưu dạng SHA-256.
+
+/// Phiên đăng nhập trên trình duyệt (cookie __Host-sid). Mỗi request đều kiểm tra lại phiên.
 model Session {
-  id         String    @id @default(uuid(7)) @db.Uuid
-  userId     String    @db.Uuid
-  /// Hash của refresh token, không lưu token gốc
-  tokenHash  String    @unique
-  userAgent  String?
-  ipAddress  String?
-  expiresAt  DateTime
-  revokedAt  DateTime?
-  lastUsedAt DateTime  @default(now())
-  createdAt  DateTime  @default(now())
+  /// SHA-256 của token trong cookie. Token gốc không được lưu.
+  id           String   @id
+  userId       String   @db.Uuid
+  createdAt    DateTime
+  /// Hết hạn tuyệt đối, hoạt động không kéo dài được
+  expiresAt    DateTime
+  /// Cho thời hạn trượt (đăng xuất sau một thời gian không dùng)
+  lastActiveAt DateTime
+  /// "pending" | "verified" khi bật xác thực 2 bước (chưa dùng)
+  mfa          String?
+  /// Thiết bị đăng nhập (user agent...), hiển thị ở trang quản lý phiên
+  metadata     Json?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([expiresAt])
 }
 
-/// Token xác minh email (hết hạn 24h) và đặt lại mật khẩu (hết hạn 1h, dùng một lần).
-model VerificationToken {
-  id        String                @id @default(uuid(7)) @db.Uuid
-  userId    String                @db.Uuid
-  type      VerificationTokenType
-  /// Hash của token trong link, không lưu token gốc
-  tokenHash String                @unique
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime              @default(now())
+enum EmailTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+/// Link xác minh email (24h) và đặt lại mật khẩu (1h), dùng một lần.
+model EmailToken {
+  /// SHA-256 của token trong link. Token gốc chỉ nằm trong email.
+  id          String            @id
+  purpose     EmailTokenPurpose
+  userId      String            @db.Uuid
+  /// Địa chỉ nhận link; link chỉ có hiệu lực khi user vẫn dùng địa chỉ này
+  email       String
+  /// Đặt lại mật khẩu: SHA-256 của hash mật khẩu lúc gửi link, đổi mật khẩu thì link cũ mất hiệu lực
+  fingerprint String?
+  createdAt   DateTime
+  expiresAt   DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, type])
+  @@index([userId, purpose])
+  @@index([expiresAt])
+}
+
+/// Lượt đăng nhập Google đang dở (PKCE verifier, nonce), sống tối đa 10 phút.
+model OidcLogin {
+  state         String   @id
+  provider      String
+  codeVerifier  String
+  nonce         String?
+  redirectTo    String?
+  /// Có giá trị khi user đã đăng nhập bấm "Kết nối Google"
+  linkUserId    String?  @db.Uuid
+  linkSessionId String?
+  createdAt     DateTime
+  expiresAt     DateTime
+
+  @@index([expiresAt])
 }
 
 /// Hồ sơ xác minh danh tính (C8). Mỗi user có tối đa 1 hồ sơ PENDING (partial unique index trong migration).
@@ -353,10 +379,10 @@ model IdentityVerification {
   user     User  @relation("UserIdentityVerifications", fields: [userId], references: [id], onDelete: Cascade)
   reviewer User? @relation("IdentityVerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
-  @@index([status, createdAt])
-  @@index([userId, createdAt])
   /// Mỗi user có tối đa 1 hồ sơ đang chờ duyệt
   @@unique([userId], map: "IdentityVerification_one_pending_per_user", where: { status: "PENDING" })
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }
 
 // ============================================================================
@@ -693,9 +719,9 @@ model PayoutMethod {
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   payouts Payout[]
 
-  @@index([userId])
   /// Mỗi user có tối đa 1 phương thức nhận tiền mặc định
   @@unique([userId], map: "PayoutMethod_one_default_per_user", where: { isDefault: true })
+  @@index([userId])
 }
 
 /// Khoản chi trả cho host, mỗi booking một khoản. Cron job tạo và đánh dấu PAID (giả lập).
