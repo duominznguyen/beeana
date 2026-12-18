@@ -15,9 +15,12 @@ import { ApiExceptionFilter } from './common/errors/api-exception.filter.js';
 import { createValidationPipe } from './common/errors/validation.js';
 import { envSchema } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
+import { IdentityModule } from './identity/identity.module.js';
+import { ListingsModule } from './listings/listings.module.js';
 import { createMailOptions } from './mail/mail.config.js';
 import { NoticeMail } from './mail/notice.mail.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SettingsModule } from './settings/settings.module.js';
 import { createStorageOptions } from './storage/storage.config.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -25,6 +28,7 @@ import { UsersModule } from './users/users.module.js';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
     PrismaModule,
+    SettingsModule,
     StorageModule.forRootAsync({
       isGlobal: true,
       inject: [ConfigService],
@@ -58,6 +62,8 @@ import { UsersModule } from './users/users.module.js';
     AuthorizationModule.forRoot(),
     UsersModule,
     AuthModule,
+    ListingsModule,
+    IdentityModule,
     AdminModule,
   ],
   controllers: [HealthController],

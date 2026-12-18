@@ -39,6 +39,25 @@ export const ErrorCode = {
   CANNOT_MODIFY_SELF: 'CANNOT_MODIFY_SELF',
   /** File được báo đã upload nhưng không tìm thấy, sai chủ hoặc sai định dạng */
   UPLOAD_INVALID: 'UPLOAD_INVALID',
+
+  // Listing (GĐ 2)
+  /** Listing đang chờ duyệt hoặc bị admin ẩn nên chưa sửa được */
+  LISTING_NOT_EDITABLE: 'LISTING_NOT_EDITABLE',
+  /** Gửi duyệt khi còn bước chưa xong; issues liệt kê các bước thiếu */
+  LISTING_INCOMPLETE: 'LISTING_INCOMPLETE',
+  /** Thao tác không hợp với trạng thái hiện tại của listing (vd tạm ẩn listing nháp) */
+  LISTING_STATUS_CONFLICT: 'LISTING_STATUS_CONFLICT',
+  /** Vượt số ảnh tối đa, hoặc xóa ảnh làm listing đã duyệt còn dưới số ảnh tối thiểu */
+  LISTING_PHOTO_LIMIT: 'LISTING_PHOTO_LIMIT',
+  /** Chặn lịch trùng ngày đã có booking */
+  CALENDAR_DATES_BOOKED: 'CALENDAR_DATES_BOOKED',
+
+  // Xác minh danh tính (GĐ 2)
+  /** Đã có hồ sơ đang chờ duyệt */
+  IDENTITY_PENDING_EXISTS: 'IDENTITY_PENDING_EXISTS',
+  IDENTITY_ALREADY_VERIFIED: 'IDENTITY_ALREADY_VERIFIED',
+  /** Admin duyệt/từ chối hồ sơ không còn ở trạng thái chờ duyệt */
+  IDENTITY_STATUS_CONFLICT: 'IDENTITY_STATUS_CONFLICT',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

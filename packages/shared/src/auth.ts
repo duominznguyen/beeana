@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ValidationMessage } from './validation.js';
 
 /*
  * Schema dùng chung cho form ở web và body request ở API.
@@ -6,18 +7,6 @@ import { z } from 'zod';
  * "Validation" trong messages, nên lỗi do API trả về và lỗi kiểm tra ngay trên form
  * hiển thị giống nhau.
  */
-
-/** Key dịch của lỗi validation (namespace "Validation" ở web). Web có test bảo đảm key nào cũng có bản dịch. */
-export const ValidationMessage = {
-  required: 'required',
-  tooLong: 'tooLong',
-  emailInvalid: 'emailInvalid',
-  passwordTooShort: 'passwordTooShort',
-  passwordTooLong: 'passwordTooLong',
-  imageTypeInvalid: 'imageTypeInvalid',
-  imageTooLarge: 'imageTooLarge',
-} as const;
-export type ValidationMessage = (typeof ValidationMessage)[keyof typeof ValidationMessage];
 
 const M = ValidationMessage;
 

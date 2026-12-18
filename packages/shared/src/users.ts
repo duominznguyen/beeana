@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { ValidationMessage as M, nameField } from './auth.js';
+import { nameField } from './auth.js';
+import {
+  IMAGE_CONTENT_TYPES,
+  imageUploadRequestSchema,
+  type ImageUploadRequest,
+  type ImageUploadTicket,
+} from './images.js';
+import { ValidationMessage as M } from './validation.js';
 import { paginationQuerySchema } from './pagination.js';
 
 export const UserRole = {
@@ -54,27 +61,12 @@ export const updateProfileSchema = z.object({
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
 // Avatar: trình duyệt xin URL ký sẵn, PUT ảnh thẳng lên MinIO, rồi báo key lại cho API.
-export const AVATAR_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const AVATAR_CONTENT_TYPES = IMAGE_CONTENT_TYPES;
 export const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 
-export const avatarUploadRequestSchema = z.object({
-  contentType: z.enum(AVATAR_CONTENT_TYPES, { error: M.imageTypeInvalid }),
-  size: z
-    .number()
-    .int()
-    .positive()
-    .max(AVATAR_MAX_BYTES, { error: M.imageTooLarge }),
-});
-export type AvatarUploadRequest = z.infer<typeof avatarUploadRequestSchema>;
-
-export interface AvatarUploadTicket {
-  /** Gửi lại ở bước xác nhận */
-  key: string;
-  url: string;
-  method: 'PUT';
-  headers: Record<string, string>;
-  expiresAt: string;
-}
+export const avatarUploadRequestSchema = imageUploadRequestSchema(AVATAR_MAX_BYTES);
+export type AvatarUploadRequest = ImageUploadRequest;
+export type AvatarUploadTicket = ImageUploadTicket;
 
 export const avatarConfirmSchema = z.object({ key: z.string().min(1).max(256) });
 export type AvatarConfirmInput = z.infer<typeof avatarConfirmSchema>;
