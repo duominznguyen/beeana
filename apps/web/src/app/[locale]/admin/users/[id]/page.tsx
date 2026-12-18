@@ -1,9 +1,10 @@
-import type { AdminAuditEntry, AdminUserDetail } from "@beeana/shared";
+import type { AdminUserDetail } from "@beeana/shared";
 import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
+import { AuditHistory } from "@/components/admin/audit-history";
 import { UserActions } from "@/components/admin/user-actions";
 import { RoleBadge, StatusBadge } from "@/components/admin/user-badges";
 import { Badge } from "@/components/ui/badge";
@@ -127,15 +128,7 @@ async function UserDetail({ params }: { params: Params }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {user.history.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("Admin.user.historyEmpty")}</p>
-          ) : (
-            <ol className="flex flex-col gap-4">
-              {user.history.map((entry) => (
-                <HistoryItem key={entry.id} entry={entry} when={dateTime(entry.createdAt)} />
-              ))}
-            </ol>
-          )}
+          <AuditHistory entries={user.history} />
         </CardContent>
       </Card>
     </>
@@ -148,37 +141,6 @@ function Info({ label, wide, children }: { label: string; wide?: boolean; childr
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="font-medium">{children}</dd>
     </div>
-  );
-}
-
-const AUDIT_KEYS = {
-  "user.suspended": "user_suspended",
-  "user.unsuspended": "user_unsuspended",
-  "user.admin_granted": "user_admin_granted",
-  "user.admin_revoked": "user_admin_revoked",
-} as const;
-
-async function HistoryItem({ entry, when }: { entry: AdminAuditEntry; when: string }) {
-  const t = await getTranslations();
-  const key = AUDIT_KEYS[entry.action as keyof typeof AUDIT_KEYS];
-  const reason = typeof entry.metadata?.reason === "string" ? entry.metadata.reason : null;
-  const actor = entry.actor
-    ? t("Admin.user.by", {
-        name: t("Common.fullName", { firstName: entry.actor.firstName, lastName: entry.actor.lastName }),
-      })
-    : entry.metadata?.via === "cli"
-      ? t("Admin.user.byCli")
-      : null;
-
-  return (
-    <li className="flex flex-col gap-0.5 border-l-2 pl-4">
-      <p className="font-medium">
-        {key ? t(`Admin.audit.${key}`) : t("Admin.audit.unknown", { action: entry.action })}
-        {actor && <span className="font-normal text-muted-foreground"> · {actor}</span>}
-      </p>
-      {reason && <p className="text-sm">{t("Admin.user.reason", { reason })}</p>}
-      <p className="text-sm text-muted-foreground">{when}</p>
-    </li>
   );
 }
 

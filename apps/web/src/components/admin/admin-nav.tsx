@@ -1,12 +1,14 @@
 "use client";
 
-import { LayoutDashboardIcon, UsersIcon } from "lucide-react";
+import { HouseIcon, IdCardIcon, LayoutDashboardIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Link, usePathname } from "@/i18n/navigation";
 
 const ITEMS = [
   { href: "/admin", key: "overview", icon: LayoutDashboardIcon },
+  { href: "/admin/listings", key: "listings", icon: HouseIcon },
+  { href: "/admin/identity", key: "identity", icon: IdCardIcon },
   { href: "/admin/users", key: "users", icon: UsersIcon },
 ] as const;
 
@@ -15,7 +17,7 @@ export function AdminNavLinks({ pathname }: { pathname?: string }) {
   const t = useTranslations("Admin.nav");
 
   return (
-    <nav aria-label={t("label")} className="flex gap-1 md:flex-col">
+    <nav aria-label={t("label")} className="flex gap-1 overflow-x-auto md:flex-col">
       {ITEMS.map(({ href, key, icon: Icon }) => {
         const active =
           pathname !== undefined && (href === "/admin" ? pathname === href : pathname.startsWith(href));

@@ -102,6 +102,31 @@ async function AccountSections() {
       <Card>
         <CardHeader>
           <CardTitle>
+            <h2>{t("identity.title")}</h2>
+          </CardTitle>
+          <CardDescription>{t("identity.description")}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          {user.identityVerified ? (
+            <Badge variant="secondary">
+              <CheckIcon data-icon="inline-start" />
+              {t("identity.verified")}
+            </Badge>
+          ) : (
+            <Badge variant="outline">{t("identity.unverified")}</Badge>
+          )}
+          <Link
+            href="/account/identity-verification"
+            className={buttonVariants({ variant: user.identityVerified ? "ghost" : "outline" })}
+          >
+            {user.identityVerified ? t("identity.view") : t("identity.start")}
+          </Link>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
             <h2>{t("security.title")}</h2>
           </CardTitle>
         </CardHeader>

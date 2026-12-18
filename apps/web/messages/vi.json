@@ -12,7 +12,13 @@
       "account": "Tài khoản",
       "host": "Chế độ chủ nhà",
       "admin": "Quản trị",
-      "adminUsers": "Người dùng"
+      "adminUsers": "Người dùng",
+      "hostListings": "Chỗ ở của bạn",
+      "listingEditor": "Đăng chỗ ở",
+      "hostCalendar": "Lịch và giá",
+      "identity": "Xác minh danh tính",
+      "adminListings": "Duyệt chỗ ở",
+      "adminIdentity": "Xác minh danh tính"
     }
   },
   "Common": {
@@ -65,6 +71,14 @@
     "CANNOT_MODIFY_SELF": "Bạn không thể tự khóa hoặc tự đổi quyền của chính mình.",
     "UPLOAD_INVALID": "Tải ảnh lên không thành công. Vui lòng thử lại.",
     "NETWORK_ERROR": "Không kết nối được tới máy chủ. Vui lòng kiểm tra mạng.",
+    "LISTING_NOT_EDITABLE": "Chỗ ở đang chờ duyệt hoặc đã bị ẩn nên chưa sửa được.",
+    "LISTING_INCOMPLETE": "Còn bước chưa hoàn thành. Vui lòng điền đủ thông tin trước khi gửi duyệt.",
+    "LISTING_STATUS_CONFLICT": "Trạng thái chỗ ở đã thay đổi. Vui lòng tải lại trang.",
+    "LISTING_PHOTO_LIMIT": "Số ảnh không hợp lệ: chỗ ở đã duyệt cần tối thiểu 5 ảnh và mỗi chỗ ở có tối đa 50 ảnh.",
+    "CALENDAR_DATES_BOOKED": "Có ngày đã được khách đặt nên không chặn được.",
+    "IDENTITY_PENDING_EXISTS": "Bạn đã có một hồ sơ đang chờ duyệt.",
+    "IDENTITY_ALREADY_VERIFIED": "Danh tính của bạn đã được xác minh.",
+    "IDENTITY_STATUS_CONFLICT": "Hồ sơ này đã được xử lý. Vui lòng tải lại trang.",
     "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
   },
   "UserMenu": {
@@ -174,6 +188,14 @@
       "signOutEverywhereTitle": "Đăng xuất khỏi mọi thiết bị?",
       "signOutEverywhereConfirm": "Đăng xuất",
       "cancel": "Hủy"
+    },
+    "identity": {
+      "title": "Xác minh danh tính",
+      "description": "Cần để chỗ ở của bạn hiển thị với khách.",
+      "verified": "Đã xác minh",
+      "unverified": "Chưa xác minh",
+      "view": "Xem trạng thái",
+      "start": "Xác minh danh tính"
     }
   },
   "Profile": {
@@ -190,20 +212,39 @@
     "today": "Hôm nay",
     "greeting": "Chào {name}!",
     "emptyTitle": "Bạn chưa có chỗ ở nào",
-    "empty": "Đăng chỗ ở đầu tiên để bắt đầu đón khách. Tính năng đăng chỗ ở sẽ có trong bản cập nhật tới."
+    "empty": "Đăng chỗ ở đầu tiên để bắt đầu đón khách. Chỉ mất vài phút, bạn có thể lưu nháp và quay lại bất cứ lúc nào.",
+    "needsAttention": "Cần bạn xử lý",
+    "yourListings": "Chỗ ở của bạn",
+    "allListings": "Xem tất cả ({count})",
+    "emailTitle": "Xác minh email của bạn",
+    "email": "Cần xác minh email trước khi gửi chỗ ở đi duyệt.",
+    "emailAction": "Tới trang tài khoản",
+    "identityTitle": "Xác minh danh tính",
+    "identity": "Chỗ ở chỉ hiển thị với khách khi đã được duyệt và bạn đã xác minh danh tính.",
+    "identityAction": "Xác minh ngay"
   },
   "Admin": {
     "title": "Quản trị",
     "nav": {
       "label": "Menu quản trị",
       "overview": "Tổng quan",
+      "listings": "Duyệt chỗ ở",
+      "identity": "Xác minh danh tính",
       "users": "Người dùng",
       "backToSite": "Về trang Beeana"
     },
     "overview": {
       "title": "Tổng quan",
+      "listings": "Chỗ ở chờ duyệt",
+      "listingsCaption": "{published} chỗ ở đang hiển thị",
+      "listingsDescription": "Duyệt, từ chối hoặc ẩn chỗ ở của chủ nhà.",
+      "identity": "Hồ sơ danh tính chờ duyệt",
+      "identityCaption": "hồ sơ đang chờ",
+      "identityDescription": "Đối chiếu giấy tờ, selfie và thông tin chủ nhà khai báo.",
       "users": "Người dùng",
+      "usersCaption": "tài khoản",
       "usersDescription": "Tìm người dùng, xem lịch sử và khóa hoặc mở khóa tài khoản.",
+      "review": "Duyệt",
       "open": "Mở"
     },
     "role": {
@@ -252,10 +293,6 @@
       "yes": "Có",
       "no": "Không",
       "history": "Lịch sử thao tác",
-      "historyEmpty": "Chưa có thao tác nào.",
-      "by": "bởi {name}",
-      "byCli": "bằng lệnh admin:create",
-      "reason": "Lý do: {reason}",
       "actions": "Thao tác",
       "self": "Đây là tài khoản của bạn: không thể tự khóa hoặc tự đổi quyền."
     },
@@ -264,7 +301,19 @@
       "user_unsuspended": "Mở khóa tài khoản",
       "user_admin_granted": "Cấp quyền admin",
       "user_admin_revoked": "Thu hồi quyền admin",
-      "unknown": "Thao tác khác ({action})"
+      "listing_submitted": "Gửi duyệt chỗ ở",
+      "listing_approved": "Duyệt chỗ ở",
+      "listing_rejected": "Từ chối chỗ ở",
+      "listing_suspended": "Ẩn chỗ ở",
+      "listing_restored": "Gỡ ẩn chỗ ở",
+      "listing_unlisted": "Chủ nhà tạm ẩn chỗ ở",
+      "listing_relisted": "Chủ nhà hiện lại chỗ ở",
+      "listing_published": "Chỗ ở bắt đầu hiển thị (chủ nhà đã xác minh danh tính)",
+      "unknown": "Thao tác khác ({action})",
+      "empty": "Chưa có thao tác nào.",
+      "by": "bởi {name}",
+      "byCli": "bằng lệnh admin:create",
+      "reason": "Lý do: {reason}"
     },
     "actions": {
       "cancel": "Hủy",
@@ -285,7 +334,84 @@
       "revokeAdmin": "Thu hồi quyền admin",
       "revokeAdminTitle": "Thu hồi quyền admin của {name}?",
       "revokeAdminDescription": "Người này sẽ không vào được khu vực quản trị nữa.",
-      "revokeAdminConfirm": "Thu hồi"
+      "revokeAdminConfirm": "Thu hồi",
+      "reasonShownToUser": "Người dùng sẽ thấy lý do này."
+    },
+    "listings": {
+      "title": "Duyệt chỗ ở",
+      "filter": "Lọc theo trạng thái",
+      "search": "Tìm chỗ ở",
+      "searchPlaceholder": "Tên chỗ ở, tỉnh/thành hoặc email chủ nhà",
+      "searchSubmit": "Tìm",
+      "queueEmpty": "Không có chỗ ở nào chờ duyệt.",
+      "empty": "Không có chỗ ở nào phù hợp.",
+      "listing": "Chỗ ở",
+      "host": "Chủ nhà",
+      "submitted": "Gửi lúc",
+      "updated": "Cập nhật",
+      "hostVerified": "Đã xác minh danh tính",
+      "hostUnverified": "Chưa xác minh danh tính"
+    },
+    "listing": {
+      "back": "Danh sách chỗ ở",
+      "submittedAt": "Gửi duyệt lúc {date}",
+      "approve": "Duyệt",
+      "approveTitle": "Duyệt \"{title}\"?",
+      "approvePublish": "Chủ nhà đã xác minh danh tính nên chỗ ở sẽ hiển thị với khách ngay.",
+      "approveWait": "Chủ nhà chưa xác minh danh tính. Chỗ ở sẽ tự hiển thị khi hồ sơ danh tính được duyệt.",
+      "approveConfirm": "Duyệt",
+      "reject": "Từ chối",
+      "rejectTitle": "Từ chối \"{title}\"?",
+      "rejectDescription": "Chủ nhà sửa lại theo lý do rồi gửi duyệt lại.",
+      "rejectConfirm": "Từ chối",
+      "suspend": "Ẩn chỗ ở",
+      "suspendTitle": "Ẩn \"{title}\"?",
+      "suspendDescription": "Khách không còn thấy chỗ ở này, chủ nhà cũng không sửa được cho tới khi được gỡ ẩn.",
+      "suspendConfirm": "Ẩn chỗ ở",
+      "restore": "Gỡ ẩn",
+      "restoreTitle": "Gỡ ẩn \"{title}\"?",
+      "restoreDescription": "Chỗ ở hiển thị lại nếu chủ nhà đã xác minh danh tính.",
+      "restoreConfirm": "Gỡ ẩn",
+      "photo": "Ảnh {number}",
+      "details": "Thông tin chỗ ở",
+      "rooms": "Nơi ngủ",
+      "description": "Mô tả",
+      "pricingAndRules": "Giá, hình thức đặt và nội quy",
+      "host": "Chủ nhà"
+    },
+    "identity": {
+      "title": "Xác minh danh tính",
+      "description": "Đối chiếu ảnh giấy tờ, selfie và thông tin khai báo. Mỗi lần mở hồ sơ đều được ghi lại.",
+      "filter": "Lọc theo trạng thái",
+      "status": {
+        "PENDING": "Chờ duyệt",
+        "VERIFIED": "Đã xác minh",
+        "REJECTED": "Bị từ chối"
+      },
+      "queueEmpty": "Không có hồ sơ nào chờ duyệt.",
+      "empty": "Không có hồ sơ nào.",
+      "user": "Người gửi",
+      "document": "Giấy tờ",
+      "submitted": "Gửi lúc",
+      "reviewed": "Xử lý lúc",
+      "back": "Danh sách hồ sơ",
+      "front": "Mặt trước",
+      "backSide": "Mặt sau",
+      "selfie": "Selfie",
+      "approve": "Xác minh",
+      "approveTitle": "Xác minh danh tính của {name}?",
+      "approveDescription": "Các chỗ ở đã được duyệt của người này sẽ hiển thị với khách ngay.",
+      "approveConfirm": "Xác minh",
+      "reject": "Từ chối",
+      "rejectTitle": "Từ chối hồ sơ của {name}?",
+      "rejectDescription": "Người dùng sẽ thấy lý do và có thể gửi lại hồ sơ.",
+      "rejectConfirm": "Từ chối",
+      "viewLogged": "Lượt xem này đã được ghi lại. Link ảnh hết hạn lúc {time}, tải lại trang để xem tiếp.",
+      "declared": "Thông tin khai báo",
+      "rejectionReason": "Lý do từ chối",
+      "otherSubmissions": "Hồ sơ khác của người này",
+      "noOtherSubmissions": "Không có hồ sơ nào khác.",
+      "viewUser": "Xem tài khoản"
     }
   },
   "Validation": {
@@ -297,6 +423,372 @@
     "passwordTooLong": "Mật khẩu chỉ được tối đa {passwordMax} ký tự.",
     "passwordMismatch": "Mật khẩu nhập lại không khớp.",
     "imageTypeInvalid": "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
-    "imageTooLarge": "Ảnh chỉ được tối đa {avatarMaxMb} MB."
+    "imageTooLarge": "Ảnh quá lớn, vui lòng chọn ảnh nhỏ hơn.",
+    "outOfRange": "Giá trị nằm ngoài khoảng cho phép.",
+    "priceOutOfRange": "Giá mỗi đêm phải từ {priceMin, number} ₫ đến {priceMax, number} ₫.",
+    "discountOutOfRange": "Mức giảm phải từ 1% đến {discountMax}%.",
+    "dateInvalid": "Ngày không hợp lệ.",
+    "dateRangeInvalid": "Khoảng ngày không hợp lệ.",
+    "dateInPast": "Không thể thay đổi ngày trong quá khứ.",
+    "timeInvalid": "Giờ không hợp lệ.",
+    "minNightsAboveMax": "Số đêm tối thiểu không được lớn hơn số đêm tối đa.",
+    "bedsRequired": "Cần có ít nhất một giường.",
+    "tooYoung": "Bạn cần đủ {minAge} tuổi trở lên.",
+    "backImageRequired": "Vui lòng tải lên ảnh mặt sau của giấy tờ.",
+    "stepIncomplete": "Bước này chưa hoàn thành."
+  },
+  "Listing": {
+    "status": {
+      "DRAFT": "Bản nháp",
+      "PENDING_REVIEW": "Chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "PUBLISHED": "Đang hiển thị",
+      "REJECTED": "Bị từ chối",
+      "UNLISTED": "Tạm ẩn",
+      "SUSPENDED": "Bị ẩn"
+    },
+    "propertyType": {
+      "HOUSE": "Nhà riêng",
+      "APARTMENT": "Căn hộ",
+      "VILLA": "Biệt thự",
+      "TOWNHOUSE": "Nhà phố",
+      "HOMESTAY": "Homestay",
+      "GUESTHOUSE": "Nhà nghỉ",
+      "BUNGALOW": "Bungalow",
+      "CABIN": "Nhà gỗ",
+      "TINY_HOME": "Nhà nhỏ",
+      "FARM_STAY": "Nhà vườn",
+      "OTHER": "Khác"
+    },
+    "roomType": {
+      "ENTIRE_PLACE": "Toàn bộ chỗ ở",
+      "PRIVATE_ROOM": "Phòng riêng",
+      "SHARED_ROOM": "Phòng chung"
+    },
+    "roomTypeHint": {
+      "ENTIRE_PLACE": "Khách dùng riêng toàn bộ chỗ ở.",
+      "PRIVATE_ROOM": "Khách có phòng ngủ riêng, dùng chung một số khu vực khác.",
+      "SHARED_ROOM": "Khách ngủ trong phòng dùng chung với người khác."
+    },
+    "spaceType": {
+      "BEDROOM": "Phòng ngủ",
+      "LIVING_ROOM": "Phòng khách",
+      "OTHER": "Không gian khác"
+    },
+    "bedType": {
+      "SINGLE": "Giường đơn",
+      "DOUBLE": "Giường đôi",
+      "QUEEN": "Giường Queen",
+      "KING": "Giường King",
+      "SOFA_BED": "Sofa giường",
+      "BUNK_BED": "Giường tầng",
+      "FLOOR_MATTRESS": "Nệm trải sàn"
+    },
+    "cancellation": {
+      "FLEXIBLE": "Linh hoạt",
+      "MODERATE": "Trung bình",
+      "FIRM": "Chặt chẽ",
+      "STRICT": "Nghiêm ngặt"
+    },
+    "cancellationHint": {
+      "FLEXIBLE": "Hoàn tiền đầy đủ nếu khách hủy trước giờ nhận phòng ít nhất 24 giờ. Sau đó hoàn tất cả trừ đêm đầu.",
+      "MODERATE": "Hoàn tiền đầy đủ nếu khách hủy trước ít nhất 5 ngày. Sau đó hoàn 50%.",
+      "FIRM": "Hoàn tiền đầy đủ nếu hủy trước ít nhất 30 ngày, hoàn 50% nếu hủy trước 7–30 ngày, sau đó không hoàn.",
+      "STRICT": "Hoàn tiền đầy đủ nếu hủy trong 48 giờ sau khi đặt và còn ít nhất 14 ngày tới ngày nhận phòng, hoàn 50% nếu hủy trước ít nhất 7 ngày, sau đó không hoàn."
+    }
+  },
+  "HostListings": {
+    "title": "Chỗ ở của bạn",
+    "create": "Tạo chỗ ở mới",
+    "emptyTitle": "Bạn chưa có chỗ ở nào",
+    "empty": "Bấm \"Tạo chỗ ở mới\" để bắt đầu. Thông tin được lưu nháp sau mỗi bước.",
+    "untitled": "Chỗ ở chưa có tên",
+    "noDetails": "Chưa có thông tin",
+    "progress": "Đã xong {done}/{total} bước",
+    "waitingIdentity": "Đã được duyệt. Chỗ ở sẽ hiển thị khi bạn xác minh danh tính xong.",
+    "pending": "Đang chờ Beeana duyệt, thường trong vòng 24 giờ.",
+    "reason": "Lý do: {reason}",
+    "continue": "Tiếp tục",
+    "edit": "Sửa",
+    "calendar": "Lịch",
+    "actions": {
+      "unlist": "Tạm ẩn",
+      "relist": "Hiện lại",
+      "delete": "Xóa",
+      "deleteTitle": "Xóa chỗ ở này?",
+      "deleteDescription": "Bản nháp và toàn bộ ảnh sẽ bị xóa vĩnh viễn.",
+      "deleteConfirm": "Xóa",
+      "cancel": "Hủy"
+    }
+  },
+  "Wizard": {
+    "decrease": "Giảm",
+    "increase": "Tăng",
+    "stepOf": "Bước {step}/{total}",
+    "progress": "Tiến độ",
+    "back": "Quay lại",
+    "toListings": "Chỗ ở của bạn",
+    "saveAndExit": "Lưu và thoát",
+    "next": "Tiếp theo",
+    "type": {
+      "title": "Chỗ ở của bạn thuộc loại nào?",
+      "description": "Chọn loại gần đúng nhất, khách sẽ thấy thông tin này khi tìm kiếm.",
+      "propertyType": "Loại chỗ ở",
+      "roomType": "Khách sẽ có"
+    },
+    "location": {
+      "title": "Chỗ ở nằm ở đâu?",
+      "description": "Địa chỉ chính xác chỉ được gửi cho khách sau khi đặt phòng thành công.",
+      "dragHint": "Kéo ghim hoặc bấm lên bản đồ để chỉnh đúng vị trí.",
+      "search": "Tìm địa chỉ",
+      "searchPlaceholder": "Nhập địa chỉ, vd 12 Nguyễn Thái Học, Hội An",
+      "manualNotice": "Bản đồ chưa được cấu hình. Hãy nhập địa chỉ và tọa độ của chỗ ở (có thể lấy từ Google Maps: nhấn giữ vào vị trí để xem tọa độ).",
+      "address": "Địa chỉ",
+      "addressLine": "Số nhà, tên đường",
+      "addressLinePlaceholder": "vd 12 Nguyễn Thái Học",
+      "ward": "Phường/Xã",
+      "district": "Quận/Huyện",
+      "districtHint": "Bỏ trống nếu địa phương không còn cấp này.",
+      "province": "Tỉnh/Thành phố",
+      "coordinates": "Tọa độ",
+      "privacy": "Trên trang công khai, khách chỉ thấy vị trí gần đúng (lệch vài trăm mét).",
+      "latitude": "Vĩ độ",
+      "longitude": "Kinh độ"
+    },
+    "capacity": {
+      "title": "Chỗ ở đón được bao nhiêu khách?",
+      "description": "Cho khách biết số khách tối đa, phòng tắm và nơi ngủ.",
+      "guests": "Số khách tối đa",
+      "bathrooms": "Phòng tắm",
+      "bathroomsHint": "Phòng chỉ có bồn rửa và bồn cầu tính là 0,5.",
+      "sleeping": "Nơi ngủ",
+      "sleepingHint": "Thêm từng phòng và số giường trong phòng. Số phòng ngủ và số giường được tính tự động.",
+      "spaceType": "Loại không gian",
+      "roomName": "Tên (không bắt buộc)",
+      "roomNamePlaceholder": "vd Phòng {number}",
+      "removeRoom": "Xóa phòng này",
+      "addRoom": "Thêm phòng"
+    },
+    "amenities": {
+      "title": "Chỗ ở có những tiện nghi gì?",
+      "description": "Chọn mọi tiện nghi khách được dùng. Có thể bổ sung sau.",
+      "selected": "Đã chọn {count} tiện nghi"
+    },
+    "photos": {
+      "title": "Thêm ảnh chỗ ở",
+      "description": "Cần ít nhất {min} ảnh. Ảnh đầu tiên là ảnh bìa, hãy chọn ảnh đẹp nhất.",
+      "tooMany": "Mỗi chỗ ở có tối đa {max} ảnh, một số ảnh đã bị bỏ qua.",
+      "uploading": "Đang tải ảnh lên ({done}/{total})...",
+      "pick": "Chọn ảnh hoặc kéo thả vào đây",
+      "hint": "JPG, PNG hoặc WebP, tối đa {maxMb} MB mỗi ảnh, tối đa {max} ảnh.",
+      "count": "{count} ảnh (tối thiểu {min})",
+      "needMore": "Cần thêm ảnh: tối thiểu {min} ảnh.",
+      "photoAlt": "Ảnh {number}",
+      "cover": "Ảnh bìa",
+      "makeCover": "Đặt làm ảnh bìa",
+      "moveBefore": "Chuyển lên trước",
+      "moveAfter": "Chuyển ra sau",
+      "remove": "Xóa ảnh"
+    },
+    "description": {
+      "title": "Đặt tên và mô tả chỗ ở",
+      "description": "Tên ngắn gọn, nổi bật; mô tả những điều khách sẽ thích.",
+      "titleLabel": "Tên chỗ ở",
+      "titlePlaceholder": "vd Nhà gỗ yên tĩnh giữa phố cổ",
+      "counter": "{count}/{max} ký tự",
+      "descriptionLabel": "Mô tả",
+      "descriptionPlaceholder": "Không gian, khu vực xung quanh, điều đặc biệt của chỗ ở..."
+    },
+    "pricing": {
+      "title": "Đặt giá",
+      "description": "Giá mỗi đêm có thể đổi bất cứ lúc nào, và đặt giá riêng cho từng ngày ở trang Lịch.",
+      "basePrice": "Giá mỗi đêm (VND)",
+      "perNight": "{price} mỗi đêm",
+      "basePriceHint": "Khách trả đúng giá này, không có phí dịch vụ phía khách.",
+      "discounts": "Giảm giá",
+      "discountsHint": "Mỗi lượt đặt chỉ áp dụng một mức giảm cao nhất, không cộng dồn.",
+      "weekly": "Giảm giá theo tuần (từ {nights} đêm)",
+      "monthly": "Giảm giá theo tháng (từ {nights} đêm)",
+      "promo": "Khuyến mãi khai trương",
+      "promoHint": "Giảm {percent}% cho {bookings} lượt đặt đầu tiên để có đánh giá sớm.",
+      "percent": "Mức giảm (%)"
+    },
+    "booking": {
+      "title": "Khách đặt phòng như thế nào?",
+      "description": "Có thể đổi hình thức đặt và thời gian lưu trú bất cứ lúc nào.",
+      "mode": "Hình thức đặt",
+      "instant": {
+        "label": "Đặt ngay",
+        "hint": "Khách đặt và thanh toán là xác nhận luôn, không cần chờ bạn duyệt."
+      },
+      "request": {
+        "label": "Yêu cầu đặt phòng",
+        "hint": "Khách gửi yêu cầu, bạn có 24 giờ để chấp nhận hoặc từ chối."
+      },
+      "goodTrackRecord": "Chỉ cho khách có lịch sử tốt đặt ngay",
+      "goodTrackRecordHint": "Khách đã có chuyến đi hoàn thành và không bị đánh giá xấu. Khách khác sẽ gửi yêu cầu đặt phòng.",
+      "stayLength": "Thời gian lưu trú",
+      "minNights": "Số đêm tối thiểu",
+      "maxNights": "Số đêm tối đa",
+      "maxNightsHint": "Tối đa {max} đêm."
+    },
+    "rules": {
+      "title": "Chính sách và nội quy",
+      "description": "Khách xem kỹ những thông tin này trước khi đặt.",
+      "cancellation": "Chính sách hủy",
+      "times": "Giờ nhận và trả phòng",
+      "checkInStart": "Nhận phòng từ",
+      "checkInEnd": "Nhận phòng đến",
+      "checkOut": "Trả phòng trước",
+      "flexibleCheckIn": "Nhận phòng muộn giờ nào cũng được",
+      "houseRules": "Nội quy",
+      "petsAllowed": "Cho phép thú cưng",
+      "smokingAllowed": "Cho phép hút thuốc",
+      "eventsAllowed": "Cho phép tổ chức sự kiện",
+      "additional": "Nội quy khác (không bắt buộc)",
+      "additionalPlaceholder": "vd Giữ yên lặng sau 22 giờ"
+    },
+    "review": {
+      "title": "Xem lại và gửi duyệt",
+      "description": "Kiểm tra lại thông tin. Beeana sẽ duyệt chỗ ở, thường trong vòng 24 giờ.",
+      "descriptionEdit": "Mọi thay đổi đã được lưu và áp dụng ngay.",
+      "submit": "Gửi duyệt",
+      "done": "Xong",
+      "rejected": "Chỗ ở bị từ chối",
+      "missing": "Còn bước chưa hoàn thành",
+      "steps": {
+        "type": "Loại chỗ ở",
+        "location": "Vị trí",
+        "capacity": "Sức chứa",
+        "amenities": "Tiện nghi",
+        "photos": "Ảnh",
+        "description": "Tên và mô tả",
+        "pricing": "Giá",
+        "booking": "Hình thức đặt",
+        "rules": "Chính sách và nội quy",
+        "review": "Xem lại"
+      },
+      "emailTitle": "Chưa xác minh email",
+      "email": "Cần xác minh email trước khi gửi duyệt.",
+      "toAccount": "Tới trang tài khoản",
+      "identityTitle": "Chưa xác minh danh tính",
+      "identity": "Chỗ ở vẫn được duyệt, nhưng chỉ hiển thị với khách sau khi bạn xác minh danh tính.",
+      "verifyNow": "Xác minh ngay",
+      "capacity": "{guests} khách · {bedrooms} phòng ngủ · {beds} giường · {bathrooms} phòng tắm",
+      "none": "Chưa chọn",
+      "photos": "{count} ảnh",
+      "price": "{price} mỗi đêm",
+      "weekly": "Giảm {percent}% theo tuần",
+      "monthly": "Giảm {percent}% theo tháng",
+      "promo": "Có khuyến mãi khai trương",
+      "instant": "Đặt ngay",
+      "request": "Yêu cầu đặt phòng",
+      "nights": "{min}–{max} đêm",
+      "times": "Nhận phòng {checkIn} · Trả phòng trước {checkOut}",
+      "from": "từ {time}",
+      "incomplete": "chưa xong",
+      "edit": "Sửa"
+    },
+    "locked": {
+      "pendingTitle": "Chỗ ở đang chờ duyệt",
+      "pending": "Bạn sẽ sửa được sau khi Beeana duyệt xong.",
+      "suspendedTitle": "Chỗ ở đã bị ẩn",
+      "suspended": "Beeana đã ẩn chỗ ở này. Vui lòng liên hệ bộ phận hỗ trợ.",
+      "reason": "Lý do: {reason}",
+      "back": "Về danh sách chỗ ở"
+    }
+  },
+  "HostCalendar": {
+    "title": "Lịch và giá",
+    "back": "Chỗ ở của bạn",
+    "editPricing": "Sửa giá gốc",
+    "editStay": "Sửa số đêm",
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "open": "Còn trống",
+    "blocked": "Đã chặn",
+    "booked": "Đã có khách",
+    "customPrice": "Giá riêng",
+    "selectedDays": "{count} ngày",
+    "block": "Chặn ngày",
+    "unblock": "Mở lại",
+    "price": "Giá riêng mỗi đêm (VND)",
+    "setPrice": "Đặt giá",
+    "resetPrice": "Về giá gốc",
+    "clearSelection": "Bỏ chọn",
+    "howTo": "Chọn ngày để chỉnh",
+    "howToHint": "Bấm một ngày, hoặc bấm ngày đầu rồi ngày cuối để chọn cả khoảng. Sau đó chặn ngày hoặc đặt giá riêng.",
+    "basePrice": "Giá gốc",
+    "stay": "Số đêm",
+    "nights": "{min}–{max} đêm"
+  },
+  "Identity": {
+    "title": "Xác minh danh tính",
+    "backToAccount": "Tài khoản",
+    "progress": "Tiến độ",
+    "stepOf": "Bước {step}/{total}",
+    "back": "Quay lại",
+    "next": "Tiếp theo",
+    "start": "Bắt đầu",
+    "submit": "Gửi hồ sơ",
+    "verifiedTitle": "Danh tính đã được xác minh",
+    "verified": "Chỗ ở của bạn sẽ hiển thị với khách ngay khi được duyệt.",
+    "pendingTitle": "Hồ sơ đang được duyệt",
+    "pending": "Bạn đã gửi hồ sơ lúc {date}. Beeana sẽ duyệt sớm, thường trong vòng 24 giờ.",
+    "rejectedTitle": "Hồ sơ trước chưa được chấp nhận",
+    "rejected": "Lý do: {reason}. Vui lòng gửi lại hồ sơ.",
+    "rejectedNoReason": "Vui lòng gửi lại hồ sơ.",
+    "toHost": "Về khu vực chủ nhà",
+    "intro": {
+      "title": "Vì sao cần xác minh?",
+      "description": "Xác minh danh tính giúp khách yên tâm đặt chỗ ở của bạn. Chỗ ở chỉ hiển thị khi đã được duyệt và chủ nhà đã xác minh.",
+      "document": "Ảnh giấy tờ tùy thân: CCCD, hộ chiếu hoặc giấy phép lái xe.",
+      "selfie": "Một ảnh selfie chụp trực tiếp bằng camera.",
+      "details": "Họ tên và ngày sinh đúng như trên giấy tờ.",
+      "privacy": "Ảnh được lưu riêng tư, không ai khác thấy. Chỉ quản trị viên Beeana xem được để duyệt hồ sơ, và mỗi lần xem đều được ghi lại."
+    },
+    "documentType": {
+      "NATIONAL_ID": "Căn cước công dân",
+      "PASSPORT": "Hộ chiếu",
+      "DRIVER_LICENSE": "Giấy phép lái xe"
+    },
+    "document": {
+      "title": "Chọn loại giấy tờ",
+      "hint": {
+        "NATIONAL_ID": "Cần ảnh mặt trước và mặt sau.",
+        "PASSPORT": "Cần ảnh trang có ảnh chân dung.",
+        "DRIVER_LICENSE": "Cần ảnh mặt trước và mặt sau."
+      }
+    },
+    "photos": {
+      "title": "Chụp ảnh {document}",
+      "description": "Đặt giấy tờ trên nền phẳng, đủ sáng, thấy rõ cả bốn góc và mọi chữ.",
+      "front": "Mặt trước",
+      "back": "Mặt sau",
+      "passport": "Trang có ảnh chân dung",
+      "hint": "JPG, PNG hoặc WebP, tối đa {maxMb} MB.",
+      "pick": "Chụp hoặc chọn ảnh",
+      "replace": "Bấm vào ảnh để chọn ảnh khác."
+    },
+    "selfie": {
+      "title": "Chụp ảnh selfie",
+      "description": "Nhìn thẳng vào camera, để khuôn mặt nằm trong khung, không đeo kính râm hay khẩu trang.",
+      "start": "Bật camera",
+      "capture": "Chụp ảnh",
+      "retake": "Chụp lại",
+      "uploading": "Đang tải ảnh lên...",
+      "previewAlt": "Ảnh selfie vừa chụp",
+      "denied": "Không mở được camera. Hãy cho phép trình duyệt dùng camera rồi thử lại.",
+      "unsupported": "Trình duyệt này không hỗ trợ camera. Hãy dùng trình duyệt khác hoặc điện thoại."
+    },
+    "details": {
+      "title": "Thông tin trên giấy tờ",
+      "description": "Nhập đúng như trên giấy tờ để quản trị viên đối chiếu.",
+      "legalFullName": "Họ và tên",
+      "legalFullNameHint": "Viết đầy đủ, có dấu, vd Nguyễn Văn An.",
+      "dateOfBirth": "Ngày sinh",
+      "missingImages": "Thiếu ảnh giấy tờ hoặc selfie. Hãy quay lại các bước trước.",
+      "consent": "Bằng việc gửi hồ sơ, bạn xác nhận thông tin là chính xác và đồng ý cho Beeana dùng để xác minh danh tính."
+    }
   }
 }
