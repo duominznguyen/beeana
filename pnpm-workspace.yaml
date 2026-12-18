@@ -2,9 +2,15 @@ packages:
   - "apps/*"
   - "packages/*"
 
+# pnpm chỉ chạy build script của các package được liệt kê là true.
 allowBuilds:
   "@prisma/engines": true
   prisma: true
   esbuild: true
   sharp: false
   unrs-resolver: false
+  # Binary dựng sẵn đã có qua optionalDependencies, không cần build lại
+  "@parcel/watcher": false
+  "@swc/core": false
+  # Script cài đặt chỉ để gửi thống kê lượt cài (kéo vào qua swagger-ui-dist)
+  "@scarf/scarf": false

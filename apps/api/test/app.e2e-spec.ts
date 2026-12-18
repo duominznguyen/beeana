@@ -1,30 +1,92 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Post } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { ErrorCode } from '@beeana/shared';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import { z } from 'zod';
+import { AppException } from '../src/common/errors/app.exception.js';
+import { createTestApp } from './helpers.js';
 
-// Cần hạ tầng dev đang chạy (pnpm infra:up) và apps/api/.env
-describe('Health (e2e)', () => {
-  let app: INestApplication<App>;
+const bookingDraftSchema = z.object({
+  email: z.email(),
+  nights: z.number().int().min(1),
+});
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+/** Controller chỉ dùng trong test, để kiểm tra pipe, filter và JSON replacer toàn cục */
+@Controller('__test')
+class TestController {
+  @Post('validate')
+  validate(@Body({ schema: bookingDraftSchema }) body: z.infer<typeof bookingDraftSchema>) {
+    return body;
+  }
 
-    app = moduleFixture.createNestApplication();
-    await app.init();
+  @Get('bigint')
+  bigint() {
+    return { totalPrice: 2_550_000n };
+  }
+
+  @Get('app-error')
+  appError() {
+    throw new AppException('LISTING_NOT_AVAILABLE', 'Listing is not available', HttpStatus.CONFLICT);
+  }
+}
+
+describe('App (e2e)', () => {
+  let app: NestExpressApplication;
+
+  beforeAll(async () => {
+    app = await createTestApp({ controllers: [TestController] });
   });
 
-  it('/health (GET)', () => {
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('GET /health trả ok khi kết nối được database', () => {
     return request(app.getHttpServer())
       .get('/health')
       .expect(200)
       .expect({ status: 'ok', database: 'up' });
   });
 
-  afterEach(async () => {
-    await app.close();
+  it('trả VALIDATION_FAILED kèm lỗi từng trường khi body sai schema', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/__test/validate')
+      .send({ email: 'not-an-email', nights: 0 })
+      .expect(400);
+
+    expect(res.body.error.code).toBe(ErrorCode.VALIDATION_FAILED);
+    expect(res.body.error.issues.map((i: { path: string }) => i.path).sort()).toEqual([
+      'email',
+      'nights',
+    ]);
+  });
+
+  it('cho qua body hợp lệ', () => {
+    return request(app.getHttpServer())
+      .post('/__test/validate')
+      .send({ email: 'khach@beeana.vn', nights: 3 })
+      .expect(201)
+      .expect({ email: 'khach@beeana.vn', nights: 3 });
+  });
+
+  it('chuyển BigInt sang number trong response', () => {
+    return request(app.getHttpServer())
+      .get('/__test/bigint')
+      .expect(200)
+      .expect({ totalPrice: 2550000 });
+  });
+
+  it('trả mã nghiệp vụ của AppException', () => {
+    return request(app.getHttpServer())
+      .get('/__test/app-error')
+      .expect(409)
+      .expect({
+        error: { code: 'LISTING_NOT_AVAILABLE', message: 'Listing is not available' },
+      });
+  });
+
+  it('route không tồn tại cũng trả đúng định dạng lỗi', async () => {
+    const res = await request(app.getHttpServer()).get('/khong-ton-tai').expect(404);
+    expect(res.body.error.code).toBe(ErrorCode.NOT_FOUND);
   });
 });

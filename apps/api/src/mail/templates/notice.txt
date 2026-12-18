@@ -1,0 +1,13 @@
+{{{ heading }}}
+
+{{#each paragraphs}}
+{{{ this }}}
+
+{{/each}}
+{{#if action}}
+{{{ action.label }}}: {{{ action.url }}}
+
+{{/if}}
+{{#if footnote}}
+{{{ footnote }}}
+{{/if}}

@@ -1,0 +1,43 @@
+{
+  "Metadata": {
+    "title": "Beeana · Đặt chỗ ở ngắn hạn",
+    "titleTemplate": "%s · Beeana",
+    "description": "Đặt homestay, căn hộ, villa cho chuyến đi khắp Việt Nam."
+  },
+  "Header": {
+    "home": "Beeana — Trang chủ",
+    "becomeHost": "Cho thuê chỗ ở qua Beeana",
+    "login": "Đăng nhập",
+    "signup": "Đăng ký"
+  },
+  "Footer": {
+    "rights": "© Beeana",
+    "language": "Tiếng Việt (VN)",
+    "currency": "₫ VND"
+  },
+  "Home": {
+    "title": "Tìm chỗ ở cho chuyến đi tiếp theo",
+    "subtitle": "Homestay, căn hộ, villa do chủ nhà trên khắp Việt Nam cho thuê.",
+    "building": "Beeana đang được xây dựng"
+  },
+  "NotFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
+    "backHome": "Về trang chủ"
+  },
+  "Errors": {
+    "BAD_REQUEST": "Yêu cầu không hợp lệ.",
+    "VALIDATION_FAILED": "Vui lòng kiểm tra lại thông tin đã nhập.",
+    "UNAUTHORIZED": "Vui lòng đăng nhập để tiếp tục.",
+    "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+    "NOT_FOUND": "Không tìm thấy nội dung yêu cầu.",
+    "CONFLICT": "Dữ liệu đã thay đổi. Vui lòng tải lại trang và thử lại.",
+    "PAYLOAD_TOO_LARGE": "File quá lớn.",
+    "UNSUPPORTED_MEDIA_TYPE": "Định dạng file không được hỗ trợ.",
+    "RATE_LIMITED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+    "INTERNAL_ERROR": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "SERVICE_UNAVAILABLE": "Hệ thống đang bận. Vui lòng thử lại sau.",
+    "NETWORK_ERROR": "Không kết nối được tới máy chủ. Vui lòng kiểm tra mạng.",
+    "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  }
+}
