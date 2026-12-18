@@ -13,7 +13,7 @@
 
 | GĐ | Nội dung | Tính năng | Khối lượng | Trạng thái |
 |---|---|---|---|---|
-| 0 | Nền móng | — | S | Đang làm |
+| 0 | Nền móng | — | S | Xong, chờ CI chạy lần đầu |
 | 1 | Tài khoản | C1, C2, C3, A2 cơ bản | M | |
 | 2 | Host đăng listing | C5, C8, H1, H2, H3, A3, A8 | L | |
 | 3 | Khách tìm và xem | G1, G2, G3, G6 | M | |
