@@ -157,13 +157,14 @@ Mỗi bước tự lưu nháp để quay lại làm tiếp.
 7. Giá mỗi đêm; giảm giá theo tuần, theo tháng, khuyến mãi khai trương
 8. Hình thức đặt (Instant Book / Request to Book) và yêu cầu với khách
 9. Chính sách hủy, nội quy, giờ check-in/out
-10. Gửi duyệt
+10. Gửi duyệt (cần email đã xác minh)
 
 Listing chỉ được **xuất bản** khi đủ cả hai điều kiện: **admin đã duyệt** và **host đã xác minh danh tính**.
 
 ### H2. Quản lý listing
-- Danh sách listing kèm trạng thái (nháp / chờ duyệt / đã xuất bản / bị từ chối / tạm ẩn / bị admin ẩn).
+- Danh sách listing kèm trạng thái (nháp / chờ duyệt / đã duyệt, chờ xác minh danh tính / đã xuất bản / bị từ chối / tạm ẩn / bị admin ẩn).
 - Xem lý do bị từ chối, sửa listing, tạm ẩn hoặc mở lại.
+- Listing đã duyệt thì sửa xong có hiệu lực ngay, không phải duyệt lại. Listing đang chờ duyệt hoặc bị admin ẩn thì không sửa được.
 
 ### H3. Lịch & giá
 - Lịch theo tháng: chặn/mở ngày, đặt giá riêng theo ngày hoặc khoảng ngày (ghi đè giá gốc).
@@ -273,7 +274,7 @@ Bảng trên dựa theo Airbnb và được lưu dạng cấu hình. Cần đố
   - Giữa các booking: exclusion constraint `Booking_no_overlap` trong PostgreSQL. Database không cho hai booking đang giữ lịch (chờ thanh toán, chờ host duyệt, đã xác nhận, đã hoàn thành) của cùng listing chồng ngày. Ngày trả phòng không tính, nên booking nối tiếp vẫn hợp lệ.
   - Giữa booking và ngày host chặn: kiểm tra trong transaction có khóa dòng listing (`SELECT … FOR UPDATE`), áp dụng ở cả luồng đặt phòng lẫn luồng chặn lịch.
 - **Xác minh danh tính:** host trước khi listing đầu tiên được xuất bản; khách trước khi hoàn tất booking đầu tiên. Trong lúc chờ duyệt, ngày không được giữ chỗ.
-- **Vòng đời listing:** nháp → chờ duyệt → đã xuất bản / bị từ chối. Host có thể tạm ẩn; admin có thể ẩn.
+- **Vòng đời listing:** nháp → chờ duyệt → đã duyệt → đã xuất bản, hoặc chờ duyệt → bị từ chối → sửa và gửi lại. Listing dừng ở "đã duyệt" cho tới khi host xác minh danh tính; nếu host đã xác minh sẵn thì duyệt xong là xuất bản luôn. Host có thể tạm ẩn; admin có thể ẩn.
 
 ---
 

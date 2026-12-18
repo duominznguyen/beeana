@@ -43,6 +43,14 @@ Chưa cấu hình thì web ẩn nút "Tiếp tục với Google", mọi thứ kh
 2. Authorized redirect URI: `http://localhost:3100/api/auth/oidc/google/callback` (khi deploy: `<WEB_ORIGIN>/api/auth/oidc/google/callback`).
 3. Điền `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trong `apps/api/.env` rồi chạy lại API.
 
+### Google Maps (tùy chọn)
+
+Bước "Vị trí" khi đăng chỗ ở dùng Google Maps để gợi ý địa chỉ và kéo ghim trên bản đồ. Chưa cấu hình thì host nhập địa chỉ và tọa độ bằng tay. Để bật:
+
+1. Google Cloud Console → bật **Maps JavaScript API**, **Places API (New)** và **Geocoding API**.
+2. Tạo API key, giới hạn theo HTTP referrer (`http://localhost:3100/*`, khi deploy thêm domain thật) và chỉ cho gọi ba API trên.
+3. Điền `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` trong `apps/web/.env.local`, tùy chọn thêm `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` (Map Management; bỏ trống thì dùng `DEMO_MAP_ID`), rồi chạy lại web. Hai biến này được nhúng lúc build.
+
 ## Cổng dịch vụ
 
 | Dịch vụ | Địa chỉ |
@@ -96,6 +104,8 @@ Database (`pnpm --filter @beeana/api <lệnh>`):
 - **Lỗi API** luôn có dạng `{ "error": { "code", "message", "issues"? } }`. Mã lỗi (`ErrorCode`) nằm trong `packages/shared`, web dịch theo mã (`Errors` trong `apps/web/messages/vi.json`). Body được kiểm tra bằng schema zod: `@Body({ schema })`. Message lỗi của schema dùng chung là key dịch (`ValidationMessage`), web dịch qua namespace `Validation`.
 - **Tiền** lưu bằng `BigInt` (VND). Khi trả JSON, API đổi sang số; nếu vượt quá `Number.MAX_SAFE_INTEGER` thì báo lỗi, không làm tròn ngầm.
 - **Upload file:** trình duyệt PUT thẳng lên MinIO bằng URL ký sẵn (`signedUpload`), không đi qua API. Bucket `beeana-public` cho phép đọc công khai, còn bucket `beeana-private` chỉ đọc được qua URL ký có hạn (`signedUrl`).
+- **Xuất bản listing:** listing chỉ `PUBLISHED` khi admin đã duyệt **và** host đã xác minh danh tính; duyệt cái nào sau thì thao tác đó chuyển listing sang `PUBLISHED`. Mọi transaction có thể xuất bản đều khóa dòng `User` của host trước rồi mới khóa listing (`apps/api/src/listings/listing-locks.ts`), nên hai admin duyệt song song không bỏ sót listing nào. Listing đã duyệt thì host sửa được ngay, không phải duyệt lại; đang chờ duyệt hoặc bị đình chỉ thì không sửa được.
+- **Ảnh xác minh danh tính** nằm trong bucket riêng tư. Mỗi lần admin mở một hồ sơ, API ghi `identity.document.viewed` (kèm IP) vào `AuditLog` trước khi ký URL ảnh có hạn 5 phút.
 - **Email:** mỗi loại email có một template HTML và một template text trong `apps/api/src/mail/templates/`, cùng bọc trong `layout`. Khi dev, email được gửi vào Mailpit.
 - **i18n:** mọi trang nằm dưới `/[locale]` (hiện chỉ có `vi`). Muốn thêm ngôn ngữ thì thêm locale vào `SUPPORTED_LOCALES` (`packages/shared`) và tạo file `apps/web/messages/<locale>.json`.
 - **pnpm 12** chặn package phát hành chưa đủ 1 ngày (`minimumReleaseAge`) và chỉ cho chạy build script của các package khai báo trong `allowBuilds` (`pnpm-workspace.yaml`).
