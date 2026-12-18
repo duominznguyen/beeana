@@ -29,15 +29,26 @@ cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 pnpm --filter @beeana/api db:migrate        # tạo bảng
 pnpm --filter @beeana/api db:seed           # cấu hình hệ thống + tiện nghi
+pnpm --filter @beeana/api admin:create --email you@example.com --first-name An --last-name "Nguyễn"
 pnpm dev                                    # chạy web + api + shared ở chế độ watch
 ```
+
+`admin:create` tạo tài khoản admin đầu tiên (email đã xác minh) và in mật khẩu ngẫu nhiên ra một lần; đặt sẵn biến `ADMIN_PASSWORD` nếu muốn tự chọn mật khẩu. Email đã có tài khoản thì chỉ được nâng lên admin.
+
+### Đăng nhập Google (tùy chọn)
+
+Chưa cấu hình thì web ẩn nút "Tiếp tục với Google", mọi thứ khác vẫn chạy. Để bật:
+
+1. Google Cloud Console → APIs & Services → Credentials → tạo OAuth client ID loại **Web application**.
+2. Authorized redirect URI: `http://localhost:3100/api/auth/oidc/google/callback` (khi deploy: `<WEB_ORIGIN>/api/auth/oidc/google/callback`).
+3. Điền `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trong `apps/api/.env` rồi chạy lại API.
 
 ## Cổng dịch vụ
 
 | Dịch vụ | Địa chỉ |
 |---|---|
 | Web | http://localhost:3100 (tự chuyển sang `/vi`) |
-| API | http://localhost:4100 (kiểm tra: `/health`) |
+| API | http://localhost:4100 (kiểm tra: `/health`). Trình duyệt gọi qua http://localhost:3100/api |
 | Tài liệu API (Swagger, không bật ở production) | http://localhost:4100/docs |
 | PostgreSQL | `localhost:5433` (user / mật khẩu / database: `beeana`) |
 | MinIO S3 API | http://localhost:9000 |
@@ -71,6 +82,7 @@ Database (`pnpm --filter @beeana/api <lệnh>`):
 | `db:seed` | Nạp dữ liệu khởi tạo (chạy lại nhiều lần vẫn an toàn) |
 | `db:reset` | Xóa sạch database, chạy lại migration và seed |
 | `db:studio` | Mở Prisma Studio |
+| `admin:create` | Tạo tài khoản admin hoặc nâng một tài khoản có sẵn lên admin |
 
 ## Ghi chú kỹ thuật
 
@@ -78,7 +90,10 @@ Database (`pnpm --filter @beeana/api <lệnh>`):
 - **Ràng buộc viết tay:** exclusion constraint chống đặt trùng (`Booking_no_overlap`) và các CHECK nằm ở cuối migration `*_init/migration.sql`, vì Prisma schema không biểu diễn được. Prisma không coi chúng là lệch schema, nên `db:migrate` sau này không xóa chúng.
 - **Partial unique index** (mỗi user chỉ có một hồ sơ xác minh đang chờ duyệt, một phương thức nhận tiền mặc định) khai báo ngay trong schema, dùng preview feature `partialIndexes`.
 - **MinIO:** Docker Hub đã gỡ image chính thức `minio/minio`. Bản cộng đồng ngừng phát hành từ 10/2025 và kho mã đã lưu trữ. Môi trường dev dùng bản build lại của Chainguard (`cgr.dev/chainguard/minio`). Code chỉ dùng API S3, nên đổi sang dịch vụ S3 khác chỉ cần đổi biến `S3_*`.
-- **Lỗi API** luôn có dạng `{ "error": { "code", "message", "issues"? } }`. Mã lỗi (`ErrorCode`) nằm trong `packages/shared`, web dịch theo mã (`Errors` trong `apps/web/messages/vi.json`). Body được kiểm tra bằng schema zod: `@Body({ schema })`.
+- **Gọi API từ web:** trình duyệt gọi `<web>/api/*`, Next chuyển tiếp tới `API_URL` (rewrite trong `apps/web/next.config.ts`; khi deploy do reverse proxy làm). Nhờ vậy cookie phiên là cookie của chính trang web và không cần CORS. Server Component gọi thẳng `API_URL` và tự chuyển cookie phiên (`apps/web/src/lib/api/server.ts`).
+- **Đăng nhập:** `@nestjs/authentication` với phiên lưu ở server (bảng `Session`, cookie `__Host-sid`), không dùng JWT, nên khóa tài khoản hay "đăng xuất khỏi mọi thiết bị" có hiệu lực ngay. Mọi route API mặc định phải đăng nhập (`@nestjs/authorization`); route công khai đánh dấu `@Public()`, route admin dùng `@Can(AdminPolicy, 'manageUsers')`.
+- **Trang cần đăng nhập ở web:** đọc phiên bằng `getCurrentUser()` / `requireUser()` (`apps/web/src/lib/auth/session.ts`) trong một component đặt dưới `<Suspense>`, vì Cache Components không cho đọc cookie ngoài `<Suspense>`.
+- **Lỗi API** luôn có dạng `{ "error": { "code", "message", "issues"? } }`. Mã lỗi (`ErrorCode`) nằm trong `packages/shared`, web dịch theo mã (`Errors` trong `apps/web/messages/vi.json`). Body được kiểm tra bằng schema zod: `@Body({ schema })`. Message lỗi của schema dùng chung là key dịch (`ValidationMessage`), web dịch qua namespace `Validation`.
 - **Tiền** lưu bằng `BigInt` (VND). Khi trả JSON, API đổi sang số; nếu vượt quá `Number.MAX_SAFE_INTEGER` thì báo lỗi, không làm tròn ngầm.
 - **Upload file:** trình duyệt PUT thẳng lên MinIO bằng URL ký sẵn (`signedUpload`), không đi qua API. Bucket `beeana-public` cho phép đọc công khai, còn bucket `beeana-private` chỉ đọc được qua URL ký có hạn (`signedUrl`).
 - **Email:** mỗi loại email có một template HTML và một template text trong `apps/api/src/mail/templates/`, cùng bọc trong `layout`. Khi dev, email được gửi vào Mailpit.

@@ -13,8 +13,8 @@
 
 | GĐ | Nội dung | Tính năng | Khối lượng | Trạng thái |
 |---|---|---|---|---|
-| 0 | Nền móng | — | S | Xong, chờ CI chạy lần đầu |
-| 1 | Tài khoản | C1, C2, C3, A2 cơ bản | M | |
+| 0 | Nền móng | — | S | Xong |
+| 1 | Tài khoản | C1, C2, C3, A2 cơ bản | M | Xong, chờ review |
 | 2 | Host đăng listing | C5, C8, H1, H2, H3, A3, A8 | L | |
 | 3 | Khách tìm và xem | G1, G2, G3, G6 | M | |
 | 4 | Đặt phòng & thanh toán giả lập | G4, G5, H4, C4, A5 | L | Mốc **MVP lõi** |
@@ -50,7 +50,7 @@ Monorepo, Prisma schema và hạ tầng dev đã xong ở bước scaffold, trư
 
 ## GĐ 1 — Tài khoản: C1, C2, C3, A2 cơ bản (M)
 
-- Đăng ký, đăng nhập bằng email; đăng nhập Google, gộp tài khoản; refresh token xoay vòng; đăng xuất.
+- Đăng ký, đăng nhập bằng email; đăng nhập Google, gộp tài khoản; phiên đăng nhập lưu ở server (thu hồi được ngay); đăng xuất.
 - Xác minh email, quên mật khẩu.
 - Hồ sơ người dùng: sửa thông tin, upload avatar.
 - Chuyển chế độ khách/host; phân quyền theo role `ADMIN`; lệnh tạo tài khoản admin đầu tiên.

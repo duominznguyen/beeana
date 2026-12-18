@@ -30,8 +30,10 @@ Mỗi tính năng có mã để tiện trao đổi: **C** = chung, **G** = khác
 - Email + mật khẩu, Google OAuth, đăng xuất.
 - Đăng nhập Google bằng email đã có tài khoản thì gộp vào tài khoản đó (một user có nhiều cách đăng nhập).
 - Xác minh email bằng link, hết hạn sau 24h. Chưa xác minh email thì không đặt phòng và không đăng listing được.
-- Quên mật khẩu: link đặt lại dùng một lần, hết hạn sau 1h.
-- Phiên đăng nhập: access token ngắn hạn, refresh token trong cookie `httpOnly`.
+- Mật khẩu tối thiểu 8 ký tự.
+- Quên mật khẩu: link đặt lại dùng một lần, hết hạn sau 1h. Đặt lại xong thì mọi phiên cũ bị thu hồi.
+- Phiên đăng nhập lưu ở server, trình duyệt chỉ giữ mã phiên trong cookie `httpOnly`. Phiên hết hạn sau 30 ngày, hoặc sau 14 ngày không dùng.
+- Khóa tài khoản, đặt lại mật khẩu và "Đăng xuất khỏi mọi thiết bị" thu hồi phiên ngay lập tức.
 - Môi trường dev bắt email bằng Mailpit, không gửi ra ngoài.
 
 ### C2. Hồ sơ người dùng
@@ -282,7 +284,7 @@ Bảng trên dựa theo Airbnb và được lưu dạng cấu hình. Cần đố
   - Autocomplete và Place Details dùng chung session token. Sau mỗi lần chọn địa chỉ phải tạo token mới.
   - Place Details chỉ lấy `id,formattedAddress,addressComponents,location,viewport`, đều thuộc SKU Essentials. Không lấy `displayName` vì thuộc SKU Pro.
   - Tìm theo khu vực bản đồ dùng cột `lat`/`lng` có index; chưa cần PostGIS.
-- **Đăng nhập:** NestJS + Passport với hai cách đăng nhập: email/mật khẩu và Google.
+- **Đăng nhập:** `@nestjs/authentication` (phiên lưu ở server, mật khẩu băm bằng scrypt, Google qua OIDC) và `@nestjs/authorization` (mọi route mặc định phải đăng nhập, quyền admin kiểm tra bằng policy). Web gọi API cùng origin qua `/api`, nên cookie phiên là cookie của trang web.
 - **Nhắn tin realtime:** WebSocket qua NestJS Gateway.
 - **Kiểm duyệt:** admin duyệt tay. Luồng duyệt chừa sẵn một bước kiểm tra tự động để sau này gắn quy tắc hoặc AI.
 - **Lưu trữ file:** MinIO qua API S3. Bucket `beeana-public` (ảnh listing, avatar) và `beeana-private` (giấy tờ tùy thân). Môi trường dev dùng image MinIO của Chainguard, vì image chính thức `minio/minio` đã bị gỡ khỏi Docker Hub.
