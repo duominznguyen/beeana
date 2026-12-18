@@ -1,9 +1,11 @@
 import { PasswordHasher, type OidcProfile } from '@nestjs/authentication';
+import { ConfigService } from '@nestjs/config';
 import { InMemoryMailTransport } from '@nestjs/mail';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ErrorCode, type CurrentUser } from '@beeana/shared';
 import request from 'supertest';
 import { AccountLinker } from '../src/auth/account-linker.js';
+import { isGoogleEnabled } from '../src/auth/auth.config.js';
 import { PasswordResetMail, VerifyEmailMail } from '../src/auth/auth.mails.js';
 import { AppException } from '../src/common/errors/app.exception.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -252,10 +254,14 @@ describe('Accounts (e2e)', () => {
       ).toBe(ErrorCode.OAUTH_ACCOUNT_IN_USE);
     });
 
-    it('reports Google as disabled when no OAuth client is configured', async () => {
+    // apps/api/.env có thể có hoặc không có OAuth client: kết quả phải khớp với cấu hình đang chạy
+    it('reports whether Google sign-in is configured, and hides its routes when it is not', async () => {
+      const enabled = isGoogleEnabled(app.get(ConfigService));
       const res = await http().get('/auth/providers').expect(200);
-      expect(res.body).toEqual({ google: false });
-      await http().get('/auth/oidc/google/login').expect(404);
+      expect(res.body).toEqual({ google: enabled });
+      if (!enabled) {
+        await http().get('/auth/oidc/google/login').expect(404);
+      }
     });
   });
 
