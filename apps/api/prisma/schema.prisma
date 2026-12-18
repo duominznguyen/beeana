@@ -1,0 +1,933 @@
+// Beeana — Prisma schema (Prisma ORM 7)
+// Đặc tả tính năng: docs/FEATURES.md. Các mã C/G/H/A trong comment tham chiếu tới file đó.
+//
+// Quy ước:
+// - ID: UUID v7 (tăng dần theo thời gian nên index B-tree hiệu quả hơn UUID v4).
+// - Tiền: BigInt, tính theo đơn vị nhỏ nhất của tiền tệ. VND không có phần lẻ nên 1 = 1đ.
+// - Ngày nhận/trả phòng và ngày trên lịch: @db.Date (không giờ, không múi giờ).
+// - Phần trăm phí: basis points (1500 = 15%) để tránh sai số số thực.
+// - Ràng buộc Prisma không biểu diễn được (exclusion constraint chống đặt trùng, CHECK) được viết bằng SQL
+//   ở cuối migration đầu tiên (prisma/migrations/*_init/migration.sql). Partial unique index thì khai báo
+//   ngay trong schema bằng preview feature "partialIndexes".
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  moduleFormat    = "esm"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum AuthProvider {
+  GOOGLE
+}
+
+enum VerificationTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum IdentityDocumentType {
+  NATIONAL_ID // CCCD
+  PASSPORT
+  DRIVER_LICENSE
+}
+
+enum IdentityVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+/// Vòng đời listing:
+/// DRAFT → PENDING_REVIEW → APPROVED (đã duyệt, chờ host xác minh danh tính) → PUBLISHED
+///                       ↘ REJECTED
+/// Host có thể tạm ẩn (UNLISTED). Admin có thể ẩn (SUSPENDED).
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  PUBLISHED
+  REJECTED
+  UNLISTED
+  SUSPENDED
+}
+
+enum PropertyType {
+  HOUSE
+  APARTMENT
+  VILLA
+  TOWNHOUSE
+  HOMESTAY
+  GUESTHOUSE
+  BUNGALOW
+  CABIN
+  TINY_HOME
+  FARM_STAY
+  OTHER
+}
+
+enum RoomType {
+  ENTIRE_PLACE
+  PRIVATE_ROOM
+  SHARED_ROOM
+}
+
+enum ListingSpaceType {
+  BEDROOM
+  LIVING_ROOM
+  OTHER
+}
+
+enum BedType {
+  SINGLE
+  DOUBLE
+  QUEEN
+  KING
+  SOFA_BED
+  BUNK_BED
+  FLOOR_MATTRESS
+}
+
+enum CancellationPolicy {
+  FLEXIBLE
+  MODERATE
+  FIRM
+  STRICT
+}
+
+/// Instant Book:    AWAITING_PAYMENT → CONFIRMED → COMPLETED
+/// Request to Book: PENDING_HOST_APPROVAL → CONFIRMED | DECLINED | EXPIRED
+/// Hủy:             CONFIRMED → CANCELLED_BY_GUEST | CANCELLED_BY_HOST
+/// Các trạng thái giữ lịch (tính trong ràng buộc chống đặt trùng):
+/// AWAITING_PAYMENT, PENDING_HOST_APPROVAL, CONFIRMED, COMPLETED.
+enum BookingStatus {
+  AWAITING_PAYMENT
+  PENDING_HOST_APPROVAL
+  CONFIRMED
+  COMPLETED
+  DECLINED
+  EXPIRED
+  CANCELLED_BY_GUEST
+  CANCELLED_BY_HOST
+}
+
+enum DiscountType {
+  WEEKLY
+  MONTHLY
+  NEW_LISTING
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED // đã giữ tiền (Request to Book)
+  CAPTURED // đã thu tiền
+  VOIDED // hủy giữ tiền
+  FAILED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum PayoutStatus {
+  SCHEDULED
+  PAID
+  CANCELLED
+}
+
+enum PayoutMethodType {
+  BANK_ACCOUNT
+}
+
+enum MessageType {
+  USER
+  SYSTEM
+}
+
+enum ReviewType {
+  GUEST_TO_HOST // khách đánh giá chỗ ở / host
+  HOST_TO_GUEST // host đánh giá khách
+}
+
+enum NotificationType {
+  BOOKING_CONFIRMED
+  BOOKING_REQUEST_RECEIVED
+  BOOKING_REQUEST_ACCEPTED
+  BOOKING_REQUEST_DECLINED
+  BOOKING_REQUEST_EXPIRED
+  BOOKING_CANCELLED
+  NEW_MESSAGE
+  LISTING_APPROVED
+  LISTING_REJECTED
+  LISTING_PUBLISHED
+  LISTING_SUSPENDED
+  IDENTITY_VERIFIED
+  IDENTITY_REJECTED
+  REVIEW_REMINDER
+  REVIEW_PUBLISHED
+  PAYOUT_PAID
+  SUPERHOST_GRANTED
+  SUPERHOST_REVOKED
+}
+
+enum ReportTargetType {
+  LISTING
+  USER
+  REVIEW
+  MESSAGE
+}
+
+enum ReportReason {
+  SPAM
+  SCAM
+  INAPPROPRIATE_CONTENT
+  INACCURATE_LISTING
+  HARASSMENT
+  SAFETY_CONCERN
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  ACTIONED
+}
+
+// ============================================================================
+// Người dùng & xác thực (C1, C2, C8)
+// ============================================================================
+
+/// Một tài khoản dùng được cả chế độ Khách và Host (C3). ADMIN là role riêng.
+model User {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  /// Luôn lưu dạng chữ thường
+  email           String     @unique
+  emailVerifiedAt DateTime?
+  /// null nếu tài khoản chỉ đăng nhập bằng Google
+  passwordHash    String?
+  firstName       String
+  lastName        String
+  /// Object key trong bucket public
+  avatarKey       String?
+  bio             String?
+  locale          String     @default("vi")
+  role            Role       @default(USER)
+  status          UserStatus @default(ACTIVE)
+
+  /// Thời điểm hồ sơ xác minh danh tính được duyệt (C8). null = chưa xác minh.
+  identityVerifiedAt DateTime?
+
+  /// Cập nhật mỗi quý (H8)
+  isSuperhost    Boolean   @default(false)
+  superhostSince DateTime?
+
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  authAccounts          AuthAccount[]
+  sessions              Session[]
+  verificationTokens    VerificationToken[]
+  identityVerifications IdentityVerification[] @relation("UserIdentityVerifications")
+  payoutMethods         PayoutMethod[]
+  wishlists             Wishlist[]
+  notifications         Notification[]
+
+  // Phía host
+  listings             Listing[]             @relation("HostListings")
+  hostBookings         Booking[]             @relation("HostBookings")
+  hostConversations    Conversation[]        @relation("HostConversations")
+  payouts              Payout[]
+  superhostEvaluations SuperhostEvaluation[]
+
+  // Phía khách
+  guestBookings      Booking[]      @relation("GuestBookings")
+  guestConversations Conversation[] @relation("GuestConversations")
+
+  messages        Message[]
+  reviewsWritten  Review[]  @relation("ReviewAuthor")
+  reviewsReceived Review[]  @relation("ReviewSubject")
+  reportsFiled    Report[]  @relation("ReportReporter")
+
+  // Phía admin
+  reviewedIdentityVerifications IdentityVerification[] @relation("IdentityVerificationReviewer")
+  reviewedListings              Listing[]              @relation("ListingReviewer")
+  resolvedReports               Report[]               @relation("ReportResolver")
+  updatedSettings               SystemSetting[]
+  auditLogs                     AuditLog[]
+
+  @@index([role])
+}
+
+/// Liên kết đăng nhập bên ngoài (Google OAuth). Một user có thể có nhiều cách đăng nhập.
+model AuthAccount {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  userId            String       @db.Uuid
+  provider          AuthProvider
+  providerAccountId String
+  /// Email phía provider tại thời điểm liên kết
+  email             String?
+  createdAt         DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// Phiên đăng nhập, mỗi bản ghi ứng với một refresh token (xoay vòng khi làm mới).
+model Session {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  /// Hash của refresh token, không lưu token gốc
+  tokenHash  String    @unique
+  userAgent  String?
+  ipAddress  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastUsedAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Token xác minh email (hết hạn 24h) và đặt lại mật khẩu (hết hạn 1h, dùng một lần).
+model VerificationToken {
+  id        String                @id @default(uuid(7)) @db.Uuid
+  userId    String                @db.Uuid
+  type      VerificationTokenType
+  /// Hash của token trong link, không lưu token gốc
+  tokenHash String                @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime              @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+/// Hồ sơ xác minh danh tính (C8). Mỗi user có tối đa 1 hồ sơ PENDING (partial unique index trong migration).
+model IdentityVerification {
+  id              String                     @id @default(uuid(7)) @db.Uuid
+  userId          String                     @db.Uuid
+  documentType    IdentityDocumentType
+  /// Object key trong bucket private
+  frontImageKey   String
+  /// Bắt buộc với CCCD và bằng lái (kiểm tra ở tầng ứng dụng)
+  backImageKey    String?
+  /// Selfie chụp trực tiếp bằng camera
+  selfieImageKey  String
+  legalFullName   String
+  dateOfBirth     DateTime                   @db.Date
+  status          IdentityVerificationStatus @default(PENDING)
+  rejectionReason String?
+  reviewedById    String?                    @db.Uuid
+  reviewedAt      DateTime?
+  /// Thời điểm gửi hồ sơ
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  user     User  @relation("UserIdentityVerifications", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("IdentityVerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  /// Mỗi user có tối đa 1 hồ sơ đang chờ duyệt
+  @@unique([userId], map: "IdentityVerification_one_pending_per_user", where: { status: "PENDING" })
+}
+
+// ============================================================================
+// Listing (H1, H2, H3, G3, A3, A4)
+// ============================================================================
+
+/// Các trường nội dung để nullable vì listing được lưu nháp theo từng bước của wizard (H1).
+/// Kiểm tra đủ trường bắt buộc khi host gửi duyệt.
+model Listing {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  hostId            String        @db.Uuid
+  status            ListingStatus @default(DRAFT)
+  /// Bước cao nhất đã hoàn thành trong wizard (0–10)
+  lastCompletedStep Int           @default(0)
+
+  // Bước 1: loại chỗ ở
+  propertyType PropertyType?
+  roomType     RoomType?
+
+  // Bước 2: vị trí (Google Places / Geocoding)
+  googlePlaceId    String?
+  formattedAddress String?
+  /// Số nhà, tên đường
+  addressLine      String?
+  ward             String?
+  district         String?
+  province         String?
+  countryCode      String? @db.Char(2)
+  postalCode       String?
+  /// Vị trí chính xác: chỉ trả về cho khách có booking đã xác nhận (G3)
+  latitude         Float?
+  longitude        Float?
+  /// Vị trí đã làm lệch ngẫu nhiên, dùng để hiển thị công khai trên bản đồ
+  approxLatitude   Float?
+  approxLongitude  Float?
+  timezone         String  @default("Asia/Ho_Chi_Minh")
+
+  // Bước 3: sức chứa
+  maxGuests Int   @default(1)
+  bedrooms  Int   @default(0)
+  beds      Int   @default(1)
+  /// Cho phép nửa phòng tắm (vd 1.5)
+  bathrooms Float @default(1)
+
+  // Bước 6: nội dung
+  title       String?
+  description String?
+
+  // Bước 7: giá
+  currency               String  @default("VND") @db.Char(3)
+  /// Giá gốc mỗi đêm
+  basePrice              BigInt?
+  /// Áp dụng từ 7 đêm
+  weeklyDiscountPercent  Int?
+  /// Áp dụng từ 28 đêm
+  monthlyDiscountPercent Int?
+  /// Khuyến mãi khai trương: giảm 20% cho 3 booking đầu (giá trị lấy từ SystemSetting)
+  newListingPromoEnabled Boolean @default(false)
+
+  // Bước 8: hình thức đặt
+  instantBook                        Boolean @default(false)
+  /// "Chỉ cho Instant Book với khách có lịch sử tốt" (H4)
+  instantBookRequiresGoodTrackRecord Boolean @default(false)
+  minNights                          Int     @default(1)
+  maxNights                          Int     @default(365)
+
+  // Bước 9: chính sách hủy, nội quy, giờ nhận/trả phòng
+  cancellationPolicy CancellationPolicy @default(FLEXIBLE)
+  /// Định dạng "HH:mm"
+  checkInStartTime   String?
+  checkInEndTime     String?
+  checkOutTime       String?
+  petsAllowed        Boolean            @default(false)
+  smokingAllowed     Boolean            @default(false)
+  eventsAllowed      Boolean            @default(false)
+  additionalRules    String?
+
+  // Kiểm duyệt (A3)
+  submittedAt      DateTime?
+  approvedAt       DateTime?
+  publishedAt      DateTime?
+  /// Lý do từ chối hoặc lý do admin ẩn listing
+  moderationReason String?
+  reviewedById     String?   @db.Uuid
+  reviewedAt       DateTime?
+
+  // Tổng hợp đánh giá: cập nhật khi một đánh giá được công bố
+  reviewCount Int    @default(0)
+  ratingAvg   Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  host          User                 @relation("HostListings", fields: [hostId], references: [id])
+  reviewer      User?                @relation("ListingReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  photos        ListingPhoto[]
+  rooms         ListingRoom[]
+  amenities     ListingAmenity[]
+  calendarDays  ListingCalendarDay[]
+  bookings      Booking[]
+  wishlistItems WishlistItem[]
+  conversations Conversation[]
+  reviews       Review[]
+
+  @@index([hostId])
+  /// Tìm theo khung bản đồ (G1, G2)
+  @@index([status, latitude, longitude])
+}
+
+/// Ảnh listing. Ảnh có position = 0 là ảnh bìa.
+model ListingPhoto {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  listingId String   @db.Uuid
+  /// Object key trong bucket public
+  objectKey String
+  caption   String?
+  position  Int
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, position])
+}
+
+/// Phòng/không gian trong listing, dùng để hiển thị "nơi bạn sẽ ngủ" (G3).
+model ListingRoom {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  listingId String           @db.Uuid
+  type      ListingSpaceType
+  /// Tên tùy chọn, vd "Phòng ngủ 1"
+  name      String?
+  position  Int
+
+  listing Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  beds    ListingBed[]
+
+  @@index([listingId, position])
+}
+
+model ListingBed {
+  id       String  @id @default(uuid(7)) @db.Uuid
+  roomId   String  @db.Uuid
+  type     BedType
+  quantity Int     @default(1)
+
+  room ListingRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, type])
+}
+
+/// Nhóm tiện nghi do admin quản lý (A4), vd "Phòng tắm", "Bếp".
+model AmenityGroup {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// Khóa ổn định dùng trong code, vd "kitchen"
+  key       String    @unique
+  /// Tên theo ngôn ngữ (C6), vd { "vi": "Bếp", "en": "Kitchen" }
+  name      Json
+  position  Int       @default(0)
+  amenities Amenity[]
+}
+
+model Amenity {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  /// Khóa ổn định dùng trong code và bộ lọc tìm kiếm, vd "wifi"
+  key       String   @unique
+  groupId   String   @db.Uuid
+  /// Tên theo ngôn ngữ (C6), vd { "vi": "Wi-Fi", "en": "Wi-Fi" }
+  name      Json
+  /// Tên icon (lucide)
+  icon      String?
+  position  Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  group    AmenityGroup     @relation(fields: [groupId], references: [id])
+  listings ListingAmenity[]
+
+  @@index([groupId, position])
+}
+
+model ListingAmenity {
+  listingId String @db.Uuid
+  amenityId String @db.Uuid
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, amenityId])
+  @@index([amenityId])
+}
+
+/// Ngày có thiết lập riêng trên lịch của host (H3).
+/// Ngày không có bản ghi nghĩa là đang mở và tính giá gốc.
+model ListingCalendarDay {
+  listingId     String   @db.Uuid
+  date          DateTime @db.Date
+  isBlocked     Boolean  @default(false)
+  /// Giá riêng của ngày này, ghi đè giá gốc
+  priceOverride BigInt?
+  updatedAt     DateTime @updatedAt
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, date])
+}
+
+// ============================================================================
+// Đặt phòng, thanh toán, payout (G4, G5, H4, H7, A5)
+// ============================================================================
+
+/// Giá được tính ở server và chốt cố định vào booking lúc đặt.
+/// Chống đặt trùng: exclusion constraint "Booking_no_overlap" trong migration.
+model Booking {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  /// Mã đặt phòng hiển thị cho người dùng, vd "BNA7K2Q9XM"
+  code        String        @unique
+  listingId   String        @db.Uuid
+  guestId     String        @db.Uuid
+  /// Lưu sẵn để truy vấn phía host nhanh hơn
+  hostId      String        @db.Uuid
+  status      BookingStatus
+  /// Hình thức đặt tại thời điểm đặt
+  instantBook Boolean
+
+  checkIn      DateTime @db.Date
+  /// Ngày trả phòng, không tính là một đêm
+  checkOut     DateTime @db.Date
+  nights       Int
+  guestCount   Int
+  /// Lời nhắn gửi host khi Request to Book
+  guestMessage String?
+
+  // Giá chốt tại thời điểm đặt, không đổi khi host sửa giá sau này
+  currency           String             @db.Char(3)
+  /// Giá từng đêm, vd [{ "date": "2026-12-24", "price": 1200000 }]
+  nightlyRates       Json
+  subtotal           BigInt
+  /// Mức giảm được áp dụng: chỉ một mức cao nhất, không cộng dồn
+  discountType       DiscountType?
+  discountPercent    Int?
+  discountAmount     BigInt             @default(0)
+  /// Số tiền khách trả (không có phí dịch vụ phía khách)
+  totalPrice         BigInt
+  /// % phí host tại thời điểm đặt, basis points (1500 = 15%)
+  hostFeeBps         Int
+  hostFeeAmount      BigInt
+  /// Số tiền host nhận; tính lại khi có hoàn tiền
+  hostPayout         BigInt
+  cancellationPolicy CancellationPolicy
+
+  /// Hạn thanh toán (AWAITING_PAYMENT) hoặc hạn host trả lời (PENDING_HOST_APPROVAL)
+  expiresAt          DateTime?
+  confirmedAt        DateTime?
+  declinedAt         DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  refundAmount       BigInt    @default(0)
+  completedAt        DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listing  Listing   @relation(fields: [listingId], references: [id])
+  guest    User      @relation("GuestBookings", fields: [guestId], references: [id])
+  host     User      @relation("HostBookings", fields: [hostId], references: [id])
+  payments Payment[]
+  payout   Payout?
+  reviews  Review[]
+  messages Message[]
+
+  @@index([listingId, checkIn])
+  @@index([guestId, checkIn])
+  @@index([hostId, status, checkIn])
+  /// Cron job quét booking quá hạn thanh toán / quá hạn host trả lời
+  @@index([status, expiresAt])
+}
+
+/// Giao dịch thanh toán (giả lập qua MockPaymentProvider).
+model Payment {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  bookingId     String        @db.Uuid
+  /// "mock" khi giả lập; sau này là tên cổng thanh toán thật
+  provider      String        @default("mock")
+  /// Mã giao dịch phía cổng thanh toán
+  providerRef   String?
+  amount        BigInt
+  currency      String        @db.Char(3)
+  status        PaymentStatus @default(PENDING)
+  authorizedAt  DateTime?
+  capturedAt    DateTime?
+  voidedAt      DateTime?
+  failedAt      DateTime?
+  failureReason String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  booking Booking  @relation(fields: [bookingId], references: [id])
+  refunds Refund[]
+
+  @@index([bookingId])
+}
+
+model Refund {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  paymentId   String       @db.Uuid
+  amount      BigInt
+  currency    String       @db.Char(3)
+  status      RefundStatus @default(PENDING)
+  reason      String?
+  providerRef String?
+  processedAt DateTime?
+  createdAt   DateTime     @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId])
+}
+
+/// Phương thức nhận tiền của host (H7). Giả lập: chỉ lưu 4 số cuối của tài khoản.
+model PayoutMethod {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  userId             String           @db.Uuid
+  type               PayoutMethodType @default(BANK_ACCOUNT)
+  bankName           String
+  accountHolderName  String
+  accountNumberLast4 String           @db.VarChar(4)
+  isDefault          Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payouts Payout[]
+
+  @@index([userId])
+  /// Mỗi user có tối đa 1 phương thức nhận tiền mặc định
+  @@unique([userId], map: "PayoutMethod_one_default_per_user", where: { isDefault: true })
+}
+
+/// Khoản chi trả cho host, mỗi booking một khoản. Cron job tạo và đánh dấu PAID (giả lập).
+model Payout {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  hostId         String       @db.Uuid
+  bookingId      String       @unique @db.Uuid
+  payoutMethodId String?      @db.Uuid
+  amount         BigInt
+  currency       String       @db.Char(3)
+  status         PayoutStatus @default(SCHEDULED)
+  /// Khoảng 24h sau check-in
+  scheduledAt    DateTime
+  paidAt         DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  host         User          @relation(fields: [hostId], references: [id])
+  booking      Booking       @relation(fields: [bookingId], references: [id])
+  payoutMethod PayoutMethod? @relation(fields: [payoutMethodId], references: [id], onDelete: SetNull)
+
+  @@index([hostId, status])
+  @@index([status, scheduledAt])
+}
+
+// ============================================================================
+// Wishlist (G6)
+// ============================================================================
+
+model Wishlist {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @db.Uuid
+  name       String
+  /// Token trong link chia sẻ. null = chưa bật chia sẻ.
+  shareToken String?  @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items WishlistItem[]
+
+  @@index([userId])
+}
+
+model WishlistItem {
+  wishlistId String   @db.Uuid
+  listingId  String   @db.Uuid
+  createdAt  DateTime @default(now())
+
+  wishlist Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  listing  Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([wishlistId, listingId])
+  @@index([listingId])
+}
+
+// ============================================================================
+// Nhắn tin (G7, H5)
+// ============================================================================
+
+/// Hội thoại giữa một khách và host về một listing, dùng chung trước và sau khi đặt.
+model Conversation {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  listingId       String    @db.Uuid
+  guestId         String    @db.Uuid
+  hostId          String    @db.Uuid
+  lastMessageAt   DateTime?
+  /// Trạng thái đã đọc của từng bên
+  guestLastReadAt DateTime?
+  hostLastReadAt  DateTime?
+  createdAt       DateTime  @default(now())
+
+  listing  Listing   @relation(fields: [listingId], references: [id])
+  guest    User      @relation("GuestConversations", fields: [guestId], references: [id])
+  host     User      @relation("HostConversations", fields: [hostId], references: [id])
+  messages Message[]
+
+  @@unique([listingId, guestId])
+  @@index([guestId, lastMessageAt])
+  @@index([hostId, lastMessageAt])
+}
+
+model Message {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  conversationId String      @db.Uuid
+  /// null với tin nhắn hệ thống
+  senderId       String?     @db.Uuid
+  type           MessageType @default(USER)
+  body           String
+  /// Tin hệ thống gắn với booking, vd "Yêu cầu đặt phòng đã được chấp nhận"
+  bookingId      String?     @db.Uuid
+  createdAt      DateTime    @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  booking      Booking?     @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, createdAt])
+}
+
+// ============================================================================
+// Đánh giá hai chiều (G8)
+// ============================================================================
+
+/// Mỗi booking có tối đa một đánh giá mỗi chiều.
+/// Đánh giá bị ẩn (publishedAt = null) cho đến khi cả hai bên đã viết hoặc hết hạn 14 ngày.
+model Review {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  bookingId String     @db.Uuid
+  type      ReviewType
+  authorId  String     @db.Uuid
+  /// Người được đánh giá
+  subjectId String     @db.Uuid
+  /// Listing của booking, dùng để tổng hợp điểm listing
+  listingId String     @db.Uuid
+
+  /// 1–5 sao
+  overallRating       Int
+  // 6 tiêu chí: chỉ có ở GUEST_TO_HOST
+  cleanlinessRating   Int?
+  accuracyRating      Int?
+  communicationRating Int?
+  locationRating      Int?
+  checkInRating       Int?
+  valueRating         Int?
+  comment             String
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  author  User    @relation("ReviewAuthor", fields: [authorId], references: [id])
+  subject User    @relation("ReviewSubject", fields: [subjectId], references: [id])
+  listing Listing @relation(fields: [listingId], references: [id])
+
+  @@unique([bookingId, type])
+  @@index([listingId, publishedAt])
+  @@index([subjectId, publishedAt])
+}
+
+// ============================================================================
+// Thông báo, báo cáo vi phạm, Superhost (C4, C7, H8)
+// ============================================================================
+
+model Notification {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  /// Tham số để dựng nội dung theo ngôn ngữ của người nhận (C6), vd { "bookingId": "...", "listingTitle": "..." }
+  data      Json
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
+model Report {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  reporterId     String           @db.Uuid
+  targetType     ReportTargetType
+  /// Id của listing / user / review / message. Không có khóa ngoại vì đối tượng đa hình.
+  targetId       String           @db.Uuid
+  reason         ReportReason
+  details        String?
+  status         ReportStatus     @default(OPEN)
+  resolvedById   String?          @db.Uuid
+  resolvedAt     DateTime?
+  resolutionNote String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  reporter User  @relation("ReportReporter", fields: [reporterId], references: [id])
+  resolver User? @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+/// Kết quả xét Superhost mỗi quý, dựa trên dữ liệu 12 tháng gần nhất (H8).
+model SuperhostEvaluation {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  hostId           String   @db.Uuid
+  periodStart      DateTime @db.Date
+  periodEnd        DateTime @db.Date
+  ratingAvg        Float?
+  completedStays   Int
+  totalNights      Int
+  /// 0–1
+  cancellationRate Float
+  /// 0–1; null nếu không có tin nhắn cần trả lời
+  responseRate     Float?
+  qualified        Boolean
+  evaluatedAt      DateTime @default(now())
+
+  host User @relation(fields: [hostId], references: [id], onDelete: Cascade)
+
+  @@unique([hostId, periodEnd])
+}
+
+// ============================================================================
+// Hệ thống (A6, nhật ký)
+// ============================================================================
+
+/// Cấu hình hệ thống do admin chỉnh (A6). Mỗi key một giá trị JSON, vd "booking.hostFeeBps" = 1500.
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedById String?  @db.Uuid
+  updatedAt   DateTime @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+/// Nhật ký các thao tác quan trọng: admin duyệt hoặc khóa, xem ảnh giấy tờ (C8), đổi cấu hình...
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  /// null nếu do hệ thống thực hiện (cron job)
+  actorId    String?  @db.Uuid
+  /// vd "identity.document.viewed", "listing.approved"
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+}

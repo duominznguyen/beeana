@@ -1,0 +1,62 @@
+# Hạ tầng cho môi trường dev: PostgreSQL, MinIO (S3), Mailpit (bắt email).
+# Chạy: pnpm infra:up   ·   Dừng: pnpm infra:down
+name: beeana
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: beeana
+      POSTGRES_PASSWORD: beeana
+      POSTGRES_DB: beeana
+    ports:
+      - "5433:5432" # host 5433 để tránh trùng Postgres sẵn có trên máy
+    volumes:
+      # Từ Postgres 18, image lưu dữ liệu dưới /var/lib/postgresql (không còn /data)
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beeana -d beeana"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Docker Hub đã gỡ image chính thức minio/minio (MinIO CE ngừng phát hành image từ 10/2025).
+  # Dùng bản build lại của Chainguard. API S3 tương thích, đổi sang dịch vụ S3 khác chỉ cần đổi endpoint.
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: beeana
+      MINIO_ROOT_PASSWORD: beeana-secret
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # Web console
+    volumes:
+      - minio-data:/data
+
+  # Tạo sẵn 2 bucket: public (ảnh listing, avatar) và private (giấy tờ tùy thân)
+  minio-init:
+    image: cgr.dev/chainguard/minio-client:latest-dev # bản -dev có shell để chạy script
+    depends_on:
+      - minio
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until mc alias set local http://minio:9000 beeana beeana-secret; do sleep 1; done
+        mc mb --ignore-existing local/beeana-public
+        mc mb --ignore-existing local/beeana-private
+        mc anonymous set download local/beeana-public
+        echo "MinIO buckets ready"
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI xem email
+volumes:
+  postgres-data:
+  minio-data:

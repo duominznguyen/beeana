@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# turborepo
+.turbo/
+
+# generated code (Prisma client — run `pnpm --filter @beeana/api db:generate`)
+apps/api/src/generated/
+
+# env files (only the examples are committed)
+.env
+.env.*
+!.env.example
+
+# testing
+coverage/
+
+# misc
+.DS_Store
+*.pem
+*.log

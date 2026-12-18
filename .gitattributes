@@ -1,0 +1,7 @@
+# Thống nhất xuống dòng LF trong repo (Windows, macOS, Linux như nhau)
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.webp binary
