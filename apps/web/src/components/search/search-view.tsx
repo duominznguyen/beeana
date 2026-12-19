@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ListingTile } from "@/components/listing/listing-tile";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { HeartButton } from "@/components/wishlists/heart-button";
 import { apiFetch } from "@/lib/api/client";
 import {
   EMPTY_FILTERS,
@@ -179,6 +180,7 @@ export function SearchView() {
                     highlighted={listing.id === activeId}
                     onHover={setActiveId}
                     priority={index < 3}
+                    action={<HeartButton listingId={listing.id} listingTitle={listing.title} />}
                   />
                 </li>
               ))}

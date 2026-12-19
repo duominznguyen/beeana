@@ -24,6 +24,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/user-avatar";
+import { HeartButton } from "@/components/wishlists/heart-button";
 import { Link } from "@/i18n/navigation";
 import { ApiError, apiFetch } from "@/lib/api/client";
 
@@ -90,7 +91,10 @@ async function Room({ params }: Pick<PageProps<"/[locale]/rooms/[id]">, "params"
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-balance sm:text-3xl">{listing.title}</h1>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="text-2xl font-semibold text-balance sm:text-3xl">{listing.title}</h1>
+          <HeartButton listingId={listing.id} listingTitle={listing.title} variant="inline" />
+        </div>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span className="flex items-center gap-1 font-medium">
             <StarIcon className="size-4 fill-current" aria-hidden="true" />

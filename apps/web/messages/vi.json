@@ -19,7 +19,8 @@
       "identity": "Xác minh danh tính",
       "adminListings": "Duyệt chỗ ở",
       "adminIdentity": "Xác minh danh tính",
-      "search": "Tìm chỗ ở"
+      "search": "Tìm chỗ ở",
+      "wishlists": "Danh sách yêu thích"
     }
   },
   "Common": {
@@ -91,6 +92,7 @@
   "UserMenu": {
     "account": "Tài khoản",
     "profile": "Hồ sơ công khai",
+    "wishlists": "Danh sách yêu thích",
     "hostMode": "Chuyển sang chế độ chủ nhà",
     "guestMode": "Chuyển sang chế độ khách",
     "admin": "Quản trị",
@@ -971,5 +973,48 @@
     "weeklyOffer": "Giảm {percent}% khi ở từ {nights} đêm",
     "monthlyOffer": "Giảm {percent}% khi ở từ {nights} đêm",
     "promoOffer": "Ưu đãi chỗ ở mới: giảm {percent}% cho vài khách đầu tiên"
+  },
+  "Wishlists": {
+    "title": "Danh sách yêu thích",
+    "save": "Lưu {title} vào danh sách yêu thích",
+    "unsave": "Bỏ {title} khỏi danh sách yêu thích",
+    "saveShort": "Lưu",
+    "saved": "Đã lưu",
+    "saveTitle": "Lưu vào danh sách",
+    "saveDescription": "Chọn một danh sách hoặc tạo danh sách mới.",
+    "createTitle": "Tạo danh sách mới",
+    "createDescription": "Chỗ ở này sẽ được lưu vào danh sách mới.",
+    "name": "Tên danh sách",
+    "nameHint": "{count}/{max} ký tự",
+    "create": "Tạo và lưu",
+    "back": "Quay lại",
+    "createNew": "Tạo danh sách mới",
+    "alreadySaved": "Đã có trong danh sách này",
+    "itemCount": "{count, plural, =0 {Chưa có chỗ ở nào} other {# chỗ ở}}",
+    "emptyTitle": "Chưa có danh sách nào",
+    "emptyHint": "Thả tim chỗ ở bạn thích khi tìm kiếm để lưu lại và xem sau.",
+    "explore": "Tìm chỗ ở",
+    "sharedBadge": "Đang chia sẻ",
+    "backToLists": "← Tất cả danh sách",
+    "emptyListTitle": "Danh sách đang trống",
+    "emptyListHint": "Thả tim chỗ ở khi tìm kiếm để thêm vào danh sách này.",
+    "removeFromList": "Gỡ {title} khỏi danh sách",
+    "share": "Chia sẻ",
+    "shareTitle": "Chia sẻ danh sách",
+    "shareDescription": "Ai có link đều xem được danh sách này, không cần đăng nhập. Tắt chia sẻ thì link cũ không mở được nữa.",
+    "shareToggle": "Chia sẻ bằng link",
+    "shareLink": "Link chia sẻ",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "shareOffHint": "Đang tắt: chỉ bạn xem được danh sách này.",
+    "rename": "Đổi tên",
+    "renameTitle": "Đổi tên danh sách",
+    "saveName": "Lưu tên",
+    "delete": "Xóa",
+    "deleteTitle": "Xóa danh sách?",
+    "deleteDescription": "Danh sách \"{name}\" và các chỗ ở đã lưu trong đó sẽ bị xóa. Không hoàn tác được.",
+    "cancel": "Hủy",
+    "sharedBy": "Danh sách của {name}",
+    "sharedEmpty": "Danh sách này chưa có chỗ ở nào."
   }
 }

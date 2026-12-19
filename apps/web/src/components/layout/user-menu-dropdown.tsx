@@ -2,6 +2,7 @@
 
 import {
   ArrowLeftRightIcon,
+  HeartIcon,
   LogOutIcon,
   ShieldIcon,
   UserIcon,
@@ -85,6 +86,10 @@ export function UserMenuDropdown({ mode, user }: UserMenuDropdownProps) {
         <DropdownMenuLinkItem render={<Link href={`/users/${user.id}`} />}>
           <UserRoundSearchIcon />
           {t("profile")}
+        </DropdownMenuLinkItem>
+        <DropdownMenuLinkItem render={<Link href="/wishlists" />}>
+          <HeartIcon />
+          {t("wishlists")}
         </DropdownMenuLinkItem>
         {mode === "host" ? (
           <DropdownMenuLinkItem render={<Link href="/" />}>
