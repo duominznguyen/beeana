@@ -489,8 +489,9 @@ model Listing {
   reviews       Review[]
 
   @@index([hostId])
-  /// Tìm theo khung bản đồ (G1, G2)
-  @@index([status, latitude, longitude])
+  /// Tìm theo khung bản đồ (G1, G2): lọc trên vị trí gần đúng, không lọc trên vị trí thật
+  /// (lọc trên vị trí thật cho phép thu nhỏ khung để dò ra vị trí thật).
+  @@index([status, approxLatitude, approxLongitude])
 }
 
 /// Ảnh listing. Ảnh có position = 0 là ảnh bìa.
