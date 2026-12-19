@@ -2,14 +2,8 @@ import { formatBounds, parseBounds, type GeoBounds, type GeoPosition } from "@be
 
 const EARTH_RADIUS_METERS = 6_371_008.8;
 
-/**
- * Khung giới hạn bản đồ tìm kiếm: Việt Nam cùng hai quần đảo Hoàng Sa, Trường Sa và vùng biển quanh đó
- * ([[tây, nam], [đông, bắc]]).
- */
-export const VIETNAM_MAX_BOUNDS: [[number, number], [number, number]] = [
-  [97, 3],
-  [121, 26],
-];
+/** Khung giới hạn bản đồ tìm kiếm: Việt Nam cùng hai quần đảo Hoàng Sa, Trường Sa và vùng biển quanh đó */
+export const VIETNAM_MAX_BOUNDS: GeoBounds = [97, 3, 121, 26];
 
 /**
  * Đa giác xấp xỉ vòng tròn bán kính `radiusMeters` quanh `center`, dạng vòng tọa độ GeoJSON

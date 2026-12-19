@@ -21,7 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { useValidationMessage } from "@/lib/forms/messages";
-import { Stepper } from "../stepper";
+import { Stepper } from "@/components/forms/stepper";
 import { FieldMessage, StepForm } from "./step-form";
 import { useStepSave } from "./use-step-save";
 

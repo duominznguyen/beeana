@@ -169,7 +169,8 @@ export function serializeSearchState(state: SearchState, { forApi = false } = {}
   set("instantBook", state.instantBook && "true");
   set("superhost", state.superhost && "true");
   set("page", state.page > 1 && state.page);
-  return params.toString();
+  // Dấu phẩy hợp lệ trong query string, để nguyên cho URL dễ đọc ("bbox=108.36,11.86,...")
+  return params.toString().replaceAll("%2C", ",");
 }
 
 /** Số bộ lọc đang bật, cho huy hiệu trên nút "Bộ lọc" */

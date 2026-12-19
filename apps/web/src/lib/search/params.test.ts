@@ -92,6 +92,11 @@ describe("serializeSearchState", () => {
     expect(query.get("bbox")).toBe("108.36,11.86,108.56,12.02");
   });
 
+  it("để nguyên dấu phẩy cho URL dễ đọc", () => {
+    expect(serializeSearchState(state)).toContain("bbox=108.36,11.86,108.56,12.02");
+    expect(parse(serializeSearchState({ ...state, place: "Hội An, Đà Nẵng" })).place).toBe("Hội An, Đà Nẵng");
+  });
+
   it("tìm kiếm trống ra chuỗi rỗng", () => {
     expect(serializeSearchState(EMPTY_SEARCH)).toBe("");
   });

@@ -19,7 +19,7 @@ interface StepperProps {
 
 /** Chọn một số nhỏ bằng nút trừ/cộng (số khách, phòng tắm, giường...) */
 export function Stepper({ label, description, value, min, max, step = 1, onChange, format }: StepperProps) {
-  const t = useTranslations("Wizard");
+  const t = useTranslations("Common");
   const id = useId();
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round(next / step) * step));
 

@@ -18,11 +18,14 @@
       "hostCalendar": "Lịch và giá",
       "identity": "Xác minh danh tính",
       "adminListings": "Duyệt chỗ ở",
-      "adminIdentity": "Xác minh danh tính"
+      "adminIdentity": "Xác minh danh tính",
+      "search": "Tìm chỗ ở"
     }
   },
   "Common": {
-    "fullName": "{lastName} {firstName}"
+    "fullName": "{lastName} {firstName}",
+    "decrease": "Giảm",
+    "increase": "Tăng"
   },
   "Header": {
     "home": "Beeana — Trang chủ",
@@ -39,7 +42,7 @@
   "Home": {
     "title": "Tìm chỗ ở cho chuyến đi tiếp theo",
     "subtitle": "Homestay, căn hộ, villa do chủ nhà trên khắp Việt Nam cho thuê.",
-    "building": "Beeana đang được xây dựng"
+    "popularTitle": "Điểm đến phổ biến"
   },
   "NotFound": {
     "title": "Không tìm thấy trang",
@@ -526,8 +529,6 @@
     }
   },
   "Wizard": {
-    "decrease": "Giảm",
-    "increase": "Tăng",
     "stepOf": "Bước {step}/{total}",
     "progress": "Tiến độ",
     "back": "Quay lại",
@@ -797,5 +798,102 @@
       "missingImages": "Thiếu ảnh giấy tờ hoặc selfie. Hãy quay lại các bước trước.",
       "consent": "Bằng việc gửi hồ sơ, bạn xác nhận thông tin là chính xác và đồng ý cho Beeana dùng để xác minh danh tính."
     }
+  },
+  "SearchBar": {
+    "destination": "Địa điểm",
+    "destinationPlaceholder": "Bạn muốn đến đâu?",
+    "mapArea": "Khu vực trên bản đồ",
+    "suggestionsFailed": "Không tải được gợi ý địa danh. Bạn vẫn chọn được các điểm đến phổ biến.",
+    "dates": "Ngày",
+    "addDates": "Thêm ngày",
+    "dateRange": "{checkIn} – {checkOut}",
+    "checkInOnly": "{checkIn} – chọn ngày trả phòng",
+    "clearDates": "Xóa ngày",
+    "done": "Xong",
+    "guests": "Khách",
+    "guestsHint": "Tính cả trẻ em",
+    "addGuests": "Thêm khách",
+    "guestCount": "{count} khách",
+    "search": "Tìm kiếm"
+  },
+  "StayCalendar": {
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "pickCheckIn": "Chọn ngày nhận phòng",
+    "pickCheckOut": "Chọn ngày trả phòng",
+    "checkInDay": "ngày nhận phòng",
+    "checkOutDay": "ngày trả phòng",
+    "unavailable": "không chọn được",
+    "checkOutOnly": "chỉ trả phòng",
+    "nights": "{count} đêm"
+  },
+  "SearchFilters": {
+    "open": "Bộ lọc",
+    "activeCount": "{count} bộ lọc đang bật",
+    "close": "Đóng bộ lọc",
+    "title": "Bộ lọc",
+    "description": "Thu hẹp kết quả theo giá, loại chỗ ở, phòng, tiện nghi và chính sách hủy.",
+    "price": "Khoảng giá",
+    "priceHint": "Giá mỗi đêm.",
+    "priceHintDates": "Giá trung bình mỗi đêm cho những ngày đã chọn, sau giảm giá.",
+    "priceMin": "Tối thiểu (₫)",
+    "priceMax": "Tối đa (₫)",
+    "noLimit": "Không giới hạn",
+    "priceInvalid": "Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.",
+    "roomType": "Loại chỗ ở",
+    "rooms": "Phòng và giường",
+    "bedrooms": "Phòng ngủ",
+    "beds": "Giường",
+    "bathrooms": "Phòng tắm",
+    "any": "Bất kỳ",
+    "amenities": "Tiện nghi",
+    "amenitiesLimit": "Chọn được tối đa {max} tiện nghi.",
+    "amenitiesFailed": "Không tải được danh sách tiện nghi. Vui lòng đóng rồi mở lại bộ lọc.",
+    "booking": "Tùy chọn đặt phòng",
+    "instantBook": "Đặt ngay",
+    "instantBookHint": "Đặt được ngay, không cần chờ chủ nhà duyệt.",
+    "superhost": "Chủ nhà siêu cấp",
+    "superhostHint": "Chỉ hiện chỗ ở của chủ nhà được khách đánh giá cao.",
+    "cancellation": "Chính sách hủy",
+    "clear": "Xóa tất cả",
+    "apply": "Hiện kết quả"
+  },
+  "SearchMap": {
+    "unavailable": "Không tải được bản đồ. Bạn vẫn xem được danh sách kết quả.",
+    "markerNight": "{title}: {price} một đêm",
+    "markerStay": "{title}: tổng {price}",
+    "stayTotal": "{price} cho {nights} đêm",
+    "perNight": "{price} / đêm",
+    "closePreview": "Đóng"
+  },
+  "Search": {
+    "loading": "Đang tìm chỗ ở…",
+    "count": "{count, plural, =0 {Không có chỗ ở nào} other {# chỗ ở}}",
+    "countTruncated": "Hơn {count, number} chỗ ở",
+    "pricesForStay": "Giá là tổng cho cả kỳ ở, đã trừ giảm giá.",
+    "pricesPerNight": "Giá mỗi đêm. Chọn ngày để xem tổng giá.",
+    "truncatedHint": "Phóng to bản đồ để xem hết chỗ ở trong khu vực.",
+    "retry": "Thử lại",
+    "emptyTitle": "Không có chỗ ở phù hợp",
+    "emptyHint": "Thử đổi ngày, bỏ bớt bộ lọc hoặc di chuyển bản đồ sang khu vực khác.",
+    "clearFilters": "Xóa bộ lọc",
+    "pagination": "Phân trang kết quả",
+    "previousPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "pageOf": "Trang {page}/{pages}",
+    "showMap": "Hiện bản đồ",
+    "showList": "Hiện danh sách"
+  },
+  "ListingTile": {
+    "heading": "{type} tại {place}",
+    "superhost": "Chủ nhà siêu cấp",
+    "previousPhoto": "Ảnh trước",
+    "nextPhoto": "Ảnh sau",
+    "rating": "Điểm đánh giá:",
+    "new": "Mới",
+    "rooms": "{bedrooms, plural, =0 {Studio} other {# phòng ngủ}} · {beds} giường",
+    "originalPrice": "Giá gốc:",
+    "stayTotal": "<strong>{total}</strong> cho {nights} đêm",
+    "perNight": "<strong>{price}</strong> / đêm"
   }
 }
