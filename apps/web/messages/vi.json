@@ -542,6 +542,7 @@
       "dragHint": "Kéo ghim hoặc bấm lên bản đồ để chỉnh đúng vị trí.",
       "search": "Tìm địa chỉ",
       "searchPlaceholder": "Nhập địa chỉ, vd 12 Nguyễn Thái Học, Hội An",
+      "searchFailed": "Không lấy được gợi ý địa chỉ từ Google lúc này. Bạn vẫn có thể nhập địa chỉ và tọa độ ở bên dưới.",
       "manualNotice": "Bản đồ chưa được cấu hình. Hãy nhập địa chỉ và tọa độ của chỗ ở (có thể lấy từ Google Maps: nhấn giữ vào vị trí để xem tọa độ).",
       "address": "Địa chỉ",
       "addressLine": "Số nhà, tên đường",

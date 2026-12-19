@@ -176,6 +176,8 @@ function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void })
   const [suggestions, setSuggestions] = useState<google.maps.places.PlacePrediction[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  /** Google từ chối hoặc lỗi mạng: báo để host nhập tay ở các ô bên dưới */
+  const [failed, setFailed] = useState(false);
   const query = input.trim();
   const visible = open && query.length >= 3 ? suggestions : [];
 
@@ -199,11 +201,13 @@ function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void })
               found.flatMap((suggestion) => (suggestion.placePrediction ? [suggestion.placePrediction] : [])),
             );
             setActive(-1);
+            setFailed(false);
           }
         })
         .catch(() => {
           if (!cancelled) {
             setSuggestions([]);
+            setFailed(true);
           }
         });
     }, 250);
@@ -217,9 +221,15 @@ function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void })
     setInput(prediction.text.text);
     setOpen(false);
     const place = prediction.toPlace();
-    await place.fetchFields({ fields: ["id", "formattedAddress", "location", "addressComponents"] });
-    // Lấy chi tiết địa chỉ xong là hết một session; lần tìm sau dùng token mới
-    tokenRef.current = null;
+    try {
+      await place.fetchFields({ fields: ["id", "formattedAddress", "location", "addressComponents"] });
+    } catch {
+      setFailed(true);
+      return;
+    } finally {
+      // Lấy chi tiết địa chỉ xong (dù lỗi) là hết một session; lần tìm sau dùng token mới
+      tokenRef.current = null;
+    }
     if (!place.location) {
       return;
     }
@@ -308,6 +318,11 @@ function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void })
           </li>
         ))}
       </ul>
+      {failed && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t("searchFailed")}
+        </p>
+      )}
     </div>
   );
 }
