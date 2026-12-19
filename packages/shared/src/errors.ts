@@ -52,6 +52,16 @@ export const ErrorCode = {
   /** Chặn lịch trùng ngày đã có booking */
   CALENDAR_DATES_BOOKED: 'CALENDAR_DATES_BOOKED',
 
+  // Khách tìm và xem (GĐ 3)
+  /** Có đêm trong khoảng ngày đã kín (bị chặn hoặc đã có khách) */
+  LISTING_DATES_UNAVAILABLE: 'LISTING_DATES_UNAVAILABLE',
+  /** Số đêm ngoài khoảng tối thiểu/tối đa của listing */
+  LISTING_NIGHTS_OUT_OF_RANGE: 'LISTING_NIGHTS_OUT_OF_RANGE',
+  /** Số khách vượt sức chứa */
+  LISTING_GUESTS_EXCEEDED: 'LISTING_GUESTS_EXCEEDED',
+  /** Đã có số danh sách yêu thích tối đa */
+  WISHLIST_LIMIT: 'WISHLIST_LIMIT',
+
   // Xác minh danh tính (GĐ 2)
   /** Đã có hồ sơ đang chờ duyệt */
   IDENTITY_PENDING_EXISTS: 'IDENTITY_PENDING_EXISTS',

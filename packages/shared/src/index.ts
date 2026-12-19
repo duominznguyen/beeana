@@ -1,4 +1,5 @@
 export * from './auth.js';
+export * from './dates.js';
 export * from './errors.js';
 export * from './geocoding.js';
 export * from './identity.js';
@@ -7,5 +8,7 @@ export * from './listings.js';
 export * from './locale.js';
 export * from './money.js';
 export * from './pagination.js';
+export * from './search.js';
 export * from './users.js';
 export * from './validation.js';
+export * from './wishlists.js';

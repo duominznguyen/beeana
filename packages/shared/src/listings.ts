@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { daysBetween } from './dates.js';
 import { imageUploadRequestSchema } from './images.js';
 import { paginationQuerySchema } from './pagination.js';
 import { ValidationMessage as M } from './validation.js';
@@ -278,11 +279,6 @@ export type ListingRulesInput = z.input<typeof listingRulesSchema>;
 
 /** Số ngày tối đa trong một lần xem hoặc sửa lịch */
 export const CALENDAR_MAX_RANGE_DAYS = 366;
-
-/** Số ngày giữa hai ngày "YYYY-MM-DD" (to - from) */
-export function daysBetween(from: string, to: string): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-}
 
 /** Khoảng ngày hợp lệ: `to` không trước `from` và không dài quá CALENDAR_MAX_RANGE_DAYS */
 function isValidRange(data: { from: string; to: string }) {

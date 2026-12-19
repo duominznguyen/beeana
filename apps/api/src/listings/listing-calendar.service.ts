@@ -2,6 +2,8 @@ import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import {
   ErrorCode,
   ValidationMessage,
+  toDate,
+  toDay,
   todayInVietnam,
   type CalendarDay,
   type CalendarQuery,
@@ -24,15 +26,6 @@ export const HOLDING_BOOKING_STATUSES: BookingStatus[] = [
 ];
 
 const DAY_MS = 86_400_000;
-
-/** "YYYY-MM-DD" → Date lúc 00:00 UTC (cách Prisma đọc/ghi cột @db.Date) */
-function toDate(day: string): Date {
-  return new Date(`${day}T00:00:00Z`);
-}
-
-function toDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
 
 /**
  * Lịch & giá theo ngày (H3). Chỉ lưu những ngày có thiết lập riêng; ngày không có bản ghi là
