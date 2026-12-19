@@ -2,7 +2,6 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
-  GEOCODING_QUERY_MIN,
   type GeocodingSuggestion,
   type GeoPosition,
   type ReverseGeocodingResult,
@@ -11,13 +10,15 @@ import { Map as MapView, Marker, NavigationControl, type MapRef } from "@vis.gl/
 import type { StyleSpecification } from "maplibre-gl";
 import { MapPinIcon, SearchIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api/client";
+import { useListboxKeys } from "@/lib/forms/use-listbox-keys";
 import { maplibre } from "@/lib/map/maplibre";
 import { loadMapStyle } from "@/lib/map/style";
+import { usePlaceSuggestions } from "@/lib/search/use-place-suggestions";
 import { cn } from "@/lib/utils";
 
 /** Khi chưa có vị trí: toàn cảnh Việt Nam, gồm cả quần đảo Hoàng Sa và Trường Sa */
@@ -187,61 +188,20 @@ function PlaceSearch({
   const inputId = useId();
   const listId = useId();
   const [input, setInput] = useState("");
-  const [suggestions, setSuggestions] = useState<GeocodingSuggestion[]>([]);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
-  const [failed, setFailed] = useState(false);
-  const query = input.trim();
-  const visible = open && query.length >= GEOCODING_QUERY_MIN ? suggestions : [];
-
-  useEffect(() => {
-    if (query.length < GEOCODING_QUERY_MIN) {
-      return;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      apiFetch<GeocodingSuggestion[]>(`/geocoding/search?q=${encodeURIComponent(query)}`, {
-        signal: controller.signal,
-      })
-        .then((found) => {
-          setSuggestions(found);
-          setActive(-1);
-          setFailed(false);
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) {
-            setSuggestions([]);
-            setFailed(true);
-            onFailed();
-          }
-        });
-    }, 350);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query, onFailed]);
+  const { suggestions, failed } = usePlaceSuggestions(input, onFailed);
+  const visible = open ? suggestions : [];
+  const { active, onKeyDown } = useListboxKeys({
+    items: visible,
+    keyOf: (suggestion) => suggestion.id,
+    onChoose: choose,
+    onClose: () => setOpen(false),
+  });
 
   function choose(suggestion: GeocodingSuggestion) {
     setInput(suggestion.name);
     setOpen(false);
     onSelect(suggestion);
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (visible.length === 0) {
-      return;
-    }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const delta = event.key === "ArrowDown" ? 1 : -1;
-      setActive((current) => (current + delta + visible.length) % visible.length);
-    } else if (event.key === "Enter" && active >= 0) {
-      event.preventDefault();
-      choose(visible[active]);
-    } else if (event.key === "Escape") {
-      setOpen(false);
-    }
   }
 
   return (

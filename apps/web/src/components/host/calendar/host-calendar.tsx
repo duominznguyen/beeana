@@ -16,17 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { apiFetch } from "@/lib/api/client";
+import { addMonths, dayToDate, firstDayOf, lastDayOf, monthCells, monthOf, weekdayDates } from "@/lib/calendar/month";
 import { useJsonForm } from "@/lib/forms/use-json-form";
 import { cn } from "@/lib/utils";
-
-/** Ngày dạng "YYYY-MM-DD", tính theo UTC để không lệch múi giờ */
-function isoDay(year: number, month: number, day: number) {
-  return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
-}
-
-function daysInMonth(year: number, month: number) {
-  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-}
 
 function nightsBetween(from: string, to: string) {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
@@ -45,10 +37,7 @@ export function HostCalendar({ listingId, currency }: HostCalendarProps) {
   const t = useTranslations("HostCalendar");
   const format = useFormatter();
   const today = todayInVietnam();
-  const [month, setMonth] = useState(() => {
-    const [year, monthNumber] = today.split("-").map(Number);
-    return { year, month: monthNumber - 1 };
-  });
+  const [month, setMonth] = useState(() => monthOf(today));
   const [loaded, setLoaded] = useState<{ key: string; calendar: ListingCalendar } | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [version, setVersion] = useState(0);
@@ -57,8 +46,8 @@ export function HostCalendar({ listingId, currency }: HostCalendarProps) {
   const [action, setAction] = useState<string | null>(null);
 
   const monthKey = `${month.year}-${month.month}-${version}`;
-  const from = isoDay(month.year, month.month, 1);
-  const to = isoDay(month.year, month.month, daysInMonth(month.year, month.month));
+  const from = firstDayOf(month);
+  const to = lastDayOf(month);
   const calendar = loaded?.key === monthKey ? loaded.calendar : null;
 
   useEffect(() => {
@@ -108,33 +97,22 @@ export function HostCalendar({ listingId, currency }: HostCalendarProps) {
 
   function shiftMonth(delta: number) {
     setSelection(null);
-    setMonth(({ year, month: current }) => {
-      const next = new Date(Date.UTC(year, current + delta, 1));
-      return { year: next.getUTCFullYear(), month: next.getUTCMonth() };
-    });
+    setMonth((current) => addMonths(current, delta));
   }
 
   const days = new Map<string, CalendarDay>(calendar?.days.map((day) => [day.date, day]) ?? []);
-  const firstWeekday = (new Date(Date.UTC(month.year, month.month, 1)).getUTCDay() + 6) % 7;
-  const cells = [
-    ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth(month.year, month.month) }, (_, index) =>
-      isoDay(month.year, month.month, index + 1),
-    ),
-  ];
+  const cells = monthCells(month);
   const isCurrentMonth = from <= today && today <= to;
   const money = (value: number, compact = false) =>
     format.number(value, compact ? { notation: "compact", maximumFractionDigits: 1 } : { style: "currency", currency });
-  const weekdays = Array.from({ length: 7 }, (_, index) =>
-    format.dateTime(new Date(Date.UTC(2024, 0, 1 + index)), { weekday: "short", timeZone: "UTC" }),
-  );
+  const weekdays = weekdayDates().map((date) => format.dateTime(date, { weekday: "short", timeZone: "UTC" }));
 
   return (
     <div className="flex flex-col gap-8 lg:flex-row">
       <section className="flex flex-1 flex-col gap-4" aria-labelledby="calendar-month">
         <div className="flex items-center justify-between">
           <h2 id="calendar-month" className="text-xl font-semibold capitalize">
-            {format.dateTime(new Date(Date.UTC(month.year, month.month, 1)), {
+            {format.dateTime(dayToDate(from), {
               month: "long",
               year: "numeric",
               timeZone: "UTC",
