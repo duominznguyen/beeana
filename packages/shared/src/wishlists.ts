@@ -23,6 +23,10 @@ export const createWishlistSchema = z.object({
 });
 export type CreateWishlistInput = z.infer<typeof createWishlistSchema>;
 
+/** Danh sách của tôi; kèm listingId để biết danh sách nào đang chứa listing đó (hộp chọn khi thả tim) */
+export const wishlistsQuerySchema = z.object({ listingId: z.uuid().optional() });
+export type WishlistsQuery = z.infer<typeof wishlistsQuerySchema>;
+
 export const renameWishlistSchema = z.object({ name: wishlistName });
 export type RenameWishlistInput = z.infer<typeof renameWishlistSchema>;
 
@@ -36,6 +40,10 @@ export interface WishlistSummary {
   containsListing: boolean;
   shared: boolean;
   updatedAt: string;
+}
+
+export interface WishlistShare {
+  shareToken: string;
 }
 
 export interface WishlistDetail {

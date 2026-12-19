@@ -139,7 +139,7 @@ function required<T>(value: T | null, field: string): T {
 export class PublicListingMapper {
   constructor(private readonly storage: Storage) {}
 
-  private url(key: string): string {
+  url(key: string): string {
     return this.storage.disk(PUBLIC_DISK).url(key);
   }
 

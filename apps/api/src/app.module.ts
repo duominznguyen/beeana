@@ -18,6 +18,7 @@ import { GeocodingModule } from './geocoding/geocoding.module.js';
 import { HealthController } from './health/health.controller.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { ListingsModule } from './listings/listings.module.js';
+import { WishlistsModule } from './wishlists/wishlists.module.js';
 import { createMailOptions } from './mail/mail.config.js';
 import { NoticeMail } from './mail/notice.mail.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -65,6 +66,7 @@ import { UsersModule } from './users/users.module.js';
     AuthModule,
     ListingsModule,
     GeocodingModule,
+    WishlistsModule,
     IdentityModule,
     AdminModule,
   ],
