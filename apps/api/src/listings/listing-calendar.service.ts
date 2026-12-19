@@ -11,25 +11,15 @@ import {
   type ListingCalendar,
 } from '@beeana/shared';
 import { AppException } from '../common/errors/app.exception.js';
-import type { BookingStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { holdingBookings } from './listing-availability.js';
 import { lockListing } from './listing-locks.js';
-
-type Tx = Prisma.TransactionClient;
-
-/** Booking ở các trạng thái này giữ lịch (khớp ràng buộc "Booking_no_overlap" trong migration) */
-export const HOLDING_BOOKING_STATUSES: BookingStatus[] = [
-  'AWAITING_PAYMENT',
-  'PENDING_HOST_APPROVAL',
-  'CONFIRMED',
-  'COMPLETED',
-];
 
 const DAY_MS = 86_400_000;
 
 /**
  * Lịch & giá theo ngày (H3). Chỉ lưu những ngày có thiết lập riêng; ngày không có bản ghi là
- * đang mở và tính giá gốc. Đặt phòng (GĐ 3) phải khóa listing FOR UPDATE như ở đây, để việc chặn
+ * đang mở và tính giá gốc. Đặt phòng (GĐ 4) phải khóa listing FOR UPDATE như ở đây, để việc chặn
  * ngày và việc giữ ngày cho booking không chạy chồng lên nhau.
  */
 @Injectable()
@@ -50,7 +40,7 @@ export class ListingCalendarService {
       this.prisma.listingCalendarDay.findMany({
         where: { listingId, date: { gte: from, lte: to } },
       }),
-      this.holdingBookings(this.prisma, listingId, from, to),
+      holdingBookings(this.prisma, listingId, from, to),
     ]);
 
     const days = new Map<string, CalendarDay>();
@@ -114,7 +104,7 @@ export class ListingCalendarService {
           HttpStatus.CONFLICT,
         );
       }
-      if (input.isBlocked && (await this.holdingBookings(tx, listingId, from, to)).length > 0) {
+      if (input.isBlocked && (await holdingBookings(tx, listingId, from, to)).length > 0) {
         throw new AppException(
           ErrorCode.CALENDAR_DATES_BOOKED,
           'Some of these dates are already booked',
@@ -140,17 +130,5 @@ export class ListingCalendarService {
     });
 
     return this.get(hostId, listingId, { from: input.from, to: input.to });
-  }
-
-  private holdingBookings(db: Tx | PrismaService, listingId: string, from: Date, to: Date) {
-    return db.booking.findMany({
-      where: {
-        listingId,
-        status: { in: HOLDING_BOOKING_STATUSES },
-        checkIn: { lte: to },
-        checkOut: { gt: from },
-      },
-      select: { checkIn: true, checkOut: true },
-    });
   }
 }

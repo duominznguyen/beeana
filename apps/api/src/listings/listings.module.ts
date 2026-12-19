@@ -6,16 +6,23 @@ import { HostListingsService } from './host-listings.service.js';
 import { ListingCalendarService } from './listing-calendar.service.js';
 import { ListingPhotosService } from './listing-photos.service.js';
 import { ListingMapper } from './listing.mapper.js';
+import { PublicListingMapper } from './public-listing.mapper.js';
+import { PublicListingsController } from './public-listings.controller.js';
+import { PublicListingsService } from './public-listings.service.js';
+import { PricingModule } from '../pricing/pricing.module.js';
 
 @Module({
-  controllers: [HostListingsController, AmenitiesController],
+  imports: [PricingModule],
+  controllers: [HostListingsController, AmenitiesController, PublicListingsController],
   providers: [
     AmenitiesService,
     HostListingsService,
     ListingCalendarService,
     ListingMapper,
     ListingPhotosService,
+    PublicListingMapper,
+    PublicListingsService,
   ],
-  exports: [ListingMapper],
+  exports: [ListingMapper, PublicListingMapper],
 })
 export class ListingsModule {}

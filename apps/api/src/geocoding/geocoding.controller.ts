@@ -1,4 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { Public } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Throttle, minutes } from '@nestjs/throttler';
 import {
@@ -10,8 +11,10 @@ import {
 import { GeocodingService } from './geocoding.service.js';
 
 /**
- * Tìm địa chỉ cho bước "Vị trí" khi đăng chỗ ở. Cần đăng nhập, để không ai dùng API của Beeana
- * làm proxy miễn phí tới Photon/Nominatim (làm IP của Beeana bị chặn).
+ * Tìm địa chỉ cho bước "Vị trí" khi đăng chỗ ở và ô điểm đến khi khách tìm chỗ ở.
+ * Gợi ý (Photon) mở cho khách chưa đăng nhập; tra địa chỉ từ tọa độ (Nominatim, tối đa 1 request/giây)
+ * chỉ host dùng nên cần đăng nhập. Cả hai có giới hạn theo IP để API của Beeana không thành proxy
+ * miễn phí tới các dịch vụ này.
  */
 @Can.Anyone()
 @Throttle({ default: { limit: 60, ttl: minutes(1) } })
@@ -19,6 +22,7 @@ import { GeocodingService } from './geocoding.service.js';
 export class GeocodingController {
   constructor(private readonly geocodingService: GeocodingService) {}
 
+  @Public()
   @Get('search')
   search(@Query({ schema: geocodingSearchSchema }) query: GeocodingSearchQuery) {
     return this.geocodingService.search(query.q);
