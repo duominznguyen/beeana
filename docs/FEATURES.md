@@ -87,7 +87,7 @@ Người dùng báo cáo được listing, người dùng khác, đánh giá ho�
 ## 2. Phía khách
 
 ### G1. Tìm kiếm & lọc
-- Tìm theo địa điểm (Google Places Autocomplete), ngày nhận/trả phòng, số khách.
+- Tìm theo địa điểm (gợi ý từ Photon/OpenStreetMap, kèm danh sách điểm đến phổ biến), ngày nhận/trả phòng, số khách.
 - Bộ lọc:
   - khoảng giá;
   - loại phòng (nguyên căn / phòng riêng / phòng chung);
@@ -285,7 +285,7 @@ Bảng trên dựa theo Airbnb và được lưu dạng cấu hình. Cần đố
   - Bản đồ: MapLibre GL + tile vector OpenFreeMap (style `liberty`). Nhãn ưu tiên `name:vi`, ẩn lớp biên giới tranh chấp, ẩn nhãn gốc trong vùng Hoàng Sa/Trường Sa và thay bằng nhãn "Quần đảo … (Việt Nam)".
   - Gợi ý địa chỉ: Photon. Ghim → địa chỉ: Nominatim reverse. Cả hai gọi qua API (`/geocoding/*`) để cache và giới hạn tốc độ (Nominatim ≤ 1 request/giây).
   - Listing lưu `osmPlaceId` (dạng `N123`, `W456`, `R789`) để tham chiếu về OSM.
-  - Tìm theo khu vực bản đồ dùng cột `lat`/`lng` có index; chưa cần PostGIS.
+  - Tìm theo khung bản đồ lọc trên tọa độ **gần đúng** (`approxLatitude`/`approxLongitude`, có index), để không dò ra vị trí thật bằng cách thu nhỏ khung; chưa cần PostGIS. Response công khai không bao giờ có tọa độ thật, địa chỉ hay `osmPlaceId`; vòng tròn vị trí bán kính 500 m (độ lệch tối đa 400 m) nên luôn chứa điểm thật.
 - **Đăng nhập:** `@nestjs/authentication` (phiên lưu ở server, mật khẩu băm bằng scrypt, Google qua OIDC) và `@nestjs/authorization` (mọi route mặc định phải đăng nhập, quyền admin kiểm tra bằng policy). Web gọi API cùng origin qua `/api`, nên cookie phiên là cookie của trang web.
 - **Nhắn tin realtime:** WebSocket qua NestJS Gateway.
 - **Kiểm duyệt:** admin duyệt tay. Luồng duyệt chừa sẵn một bước kiểm tra tự động để sau này gắn quy tắc hoặc AI.

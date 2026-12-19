@@ -1,6 +1,6 @@
 # Beeana — Lộ trình MVP
 
-> Cập nhật: 2026-12-18 · Đặc tả tính năng: [FEATURES.md](FEATURES.md). Các mã C/G/H/A tham chiếu tới file đó.
+> Cập nhật: 2026-12-19 · Đặc tả tính năng: [FEATURES.md](FEATURES.md). Các mã C/G/H/A tham chiếu tới file đó.
 
 ## Nguyên tắc
 
@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 0 | Nền móng | — | S | Xong |
 | 1 | Tài khoản | C1, C2, C3, A2 cơ bản | M | Xong |
-| 2 | Host đăng listing | C5, C8, H1, H2, H3, A3, A8 | L | Xong, chờ review |
-| 3 | Khách tìm và xem | G1, G2, G3, G6 | M | |
+| 2 | Host đăng listing | C5, C8, H1, H2, H3, A3, A8 | L | Xong |
+| 3 | Khách tìm và xem | G1, G2, G3, G6 | M | Xong, chờ review |
 | 4 | Đặt phòng & thanh toán giả lập | G4, G5, H4, C4, A5 | L | Mốc **MVP lõi** |
 | 5 | Nhắn tin | G7, H5 | M | |
 | 6 | Sau chuyến đi & thu nhập | G8, H6, H7, H8 | M | Mốc **MVP đầy đủ** |

@@ -5,7 +5,7 @@
  *
  *   pnpm --filter @beeana/api db:seed           # cần chạy trước: tiện nghi, cấu hình
  *   pnpm --filter @beeana/api db:seed:demo      # tạo (hoặc tạo lại) dữ liệu demo
- *   pnpm --filter @beeana/api db:seed:demo -- --remove   # gỡ hết dữ liệu demo
+ *   pnpm --filter @beeana/api db:seed:demo --remove   # gỡ hết dữ liệu demo
  *
  * Không chạy trên production. Host demo không có mật khẩu nên không đăng nhập được.
  */

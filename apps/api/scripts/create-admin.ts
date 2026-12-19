@@ -1,7 +1,7 @@
 /**
  * Tạo tài khoản admin đầu tiên, hoặc cấp quyền admin cho một tài khoản đã có.
  *
- *   pnpm --filter @beeana/api admin:create -- --email admin@beeana.vn --first-name An --last-name Nguyễn
+ *   pnpm --filter @beeana/api admin:create --email admin@beeana.vn --first-name An --last-name Nguyễn
  *
  * Tài khoản mới: mật khẩu lấy từ biến môi trường ADMIN_PASSWORD, không có thì sinh ngẫu nhiên
  * và in ra một lần. Email được coi là đã xác minh. Tài khoản đã có: chỉ đổi role thành ADMIN.
