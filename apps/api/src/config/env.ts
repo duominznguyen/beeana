@@ -41,6 +41,13 @@ export const envSchema = z.object({
   SMTP_URL: z.url(),
   MAIL_FROM: z.string().min(1),
 
+  // Tìm địa chỉ (OpenStreetMap). Mặc định dùng server công khai, chỉ hợp với dev và lưu lượng nhỏ:
+  // Nominatim giới hạn 1 request/giây, Photon có thể chặn khi dùng nhiều. Production nên tự host.
+  GEOCODING_PHOTON_URL: z.url().default('https://photon.komoot.io'),
+  GEOCODING_NOMINATIM_URL: z.url().default('https://nominatim.openstreetmap.org'),
+  /** Các dịch vụ trên yêu cầu User-Agent nêu rõ ứng dụng. Mặc định: "Beeana (+<WEB_ORIGIN>)" */
+  GEOCODING_USER_AGENT: z.string().min(1).optional(),
+
   // Đăng nhập Google (OAuth client loại "Web application" trên Google Cloud Console).
   // Để trống cả hai thì tắt đăng nhập Google.
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),

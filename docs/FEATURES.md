@@ -281,9 +281,10 @@ Bảng trên dựa theo Airbnb và được lưu dạng cấu hình. Cần đố
 ## 6. Quyết định kỹ thuật đã chốt
 
 - **Thanh toán:** giả lập qua interface `PaymentProvider` (bản cài đặt `MockPaymentProvider`). Các trạng thái: giữ tiền → thu tiền / hủy giữ tiền → hoàn tiền. Payout do cron job tạo. Sau này thay bằng cổng thật mà không phải sửa logic đặt phòng.
-- **Bản đồ & địa chỉ:** Google Maps JavaScript API, Places API (New) Autocomplete + Place Details, Geocoding API.
-  - Autocomplete và Place Details dùng chung session token. Sau mỗi lần chọn địa chỉ phải tạo token mới.
-  - Place Details chỉ lấy `id,formattedAddress,addressComponents,location,viewport`, đều thuộc SKU Essentials. Không lấy `displayName` vì thuộc SKU Pro.
+- **Bản đồ & địa chỉ:** dữ liệu OpenStreetMap. Google Maps Platform không mở cho tài khoản thanh toán ở Việt Nam nên không dùng.
+  - Bản đồ: MapLibre GL + tile vector OpenFreeMap (style `liberty`). Nhãn ưu tiên `name:vi`, ẩn lớp biên giới tranh chấp, ẩn nhãn gốc trong vùng Hoàng Sa/Trường Sa và thay bằng nhãn "Quần đảo … (Việt Nam)".
+  - Gợi ý địa chỉ: Photon. Ghim → địa chỉ: Nominatim reverse. Cả hai gọi qua API (`/geocoding/*`) để cache và giới hạn tốc độ (Nominatim ≤ 1 request/giây).
+  - Listing lưu `osmPlaceId` (dạng `N123`, `W456`, `R789`) để tham chiếu về OSM.
   - Tìm theo khu vực bản đồ dùng cột `lat`/`lng` có index; chưa cần PostGIS.
 - **Đăng nhập:** `@nestjs/authentication` (phiên lưu ở server, mật khẩu băm bằng scrypt, Google qua OIDC) và `@nestjs/authorization` (mọi route mặc định phải đăng nhập, quyền admin kiểm tra bằng policy). Web gọi API cùng origin qua `/api`, nên cookie phiên là cookie của trang web.
 - **Nhắn tin realtime:** WebSocket qua NestJS Gateway.

@@ -1,5 +1,6 @@
 export * from './auth.js';
 export * from './errors.js';
+export * from './geocoding.js';
 export * from './identity.js';
 export * from './images.js';
 export * from './listings.js';

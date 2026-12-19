@@ -14,3 +14,7 @@ allowBuilds:
   "@swc/core": false
   # Script cài đặt chỉ để gửi thống kê lượt cài (kéo vào qua swagger-ui-dist)
   "@scarf/scarf": false
+
+# maplibre-gl 6.23.0 phát hành chưa đủ ngưỡng tuổi tối thiểu của pnpm; bỏ mục này khi đã đủ
+minimumReleaseAgeExclude:
+  - maplibre-gl@6.23.0

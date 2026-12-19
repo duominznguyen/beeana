@@ -74,7 +74,7 @@ export class ListingMapper {
       location:
         listing.formattedAddress && listing.latitude !== null && listing.longitude !== null
           ? {
-              googlePlaceId: listing.googlePlaceId,
+              osmPlaceId: listing.osmPlaceId,
               formattedAddress: listing.formattedAddress,
               addressLine: listing.addressLine ?? '',
               ward: listing.ward,

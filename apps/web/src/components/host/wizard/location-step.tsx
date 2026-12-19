@@ -2,27 +2,27 @@
 
 import { listingLocationSchema, type ListingDetail } from "@beeana/shared";
 import { InfoIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { TextField } from "@/components/forms/text-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { joinAddress } from "@/lib/listings/address";
-import { GoogleLocationPicker, type PickedLocation } from "./google-location-picker";
+import { Skeleton } from "@/components/ui/skeleton";
+import { applyFoundAddress, joinAddress, type AddressFields } from "@/lib/listings/address";
+import type { PickedLocation } from "./osm-location-picker";
 import { StepForm } from "./step-form";
 import { useStepSave } from "./use-step-save";
 
-const MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-/** Map ID để dùng AdvancedMarker; DEMO_MAP_ID của Google đủ cho môi trường dev */
-const MAPS_MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID";
-
-interface AddressState {
-  addressLine: string;
-  ward: string;
-  district: string;
-  province: string;
-  countryCode: string;
-  postalCode: string | null;
-}
+/** MapLibre đọc `window` khi import, nên chỉ tải trên trình duyệt */
+const OsmLocationPicker = dynamic(() => import("./osm-location-picker"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex flex-col gap-4">
+      <Skeleton className="h-14 w-full" />
+      <Skeleton className="h-80 w-full rounded-xl" />
+    </div>
+  ),
+});
 
 function toNumber(value: string): number | null {
   const parsed = Number.parseFloat(value.replace(",", "."));
@@ -30,13 +30,13 @@ function toNumber(value: string): number | null {
 }
 
 /**
- * Bước vị trí (H1). Có Google Maps key thì tìm địa chỉ và kéo ghim trên bản đồ; chưa có thì nhập
- * địa chỉ và tọa độ bằng tay. Khách chỉ thấy vị trí gần đúng cho tới khi đặt phòng thành công (G3).
+ * Bước vị trí (H1): tìm địa chỉ và kéo ghim trên bản đồ OpenStreetMap; bản đồ hỏng thì nhập địa chỉ và
+ * tọa độ bằng tay. Khách chỉ thấy vị trí gần đúng cho tới khi đặt phòng thành công (G3).
  */
 export function LocationStep({ listing }: { listing: ListingDetail }) {
   const t = useTranslations("Wizard.location");
   const initial = listing.location;
-  const [address, setAddress] = useState<AddressState>({
+  const [address, setAddress] = useState<AddressFields>({
     addressLine: initial?.addressLine ?? "",
     ward: initial?.ward ?? "",
     district: initial?.district ?? "",
@@ -44,31 +44,32 @@ export function LocationStep({ listing }: { listing: ListingDetail }) {
     countryCode: initial?.countryCode ?? "VN",
     postalCode: initial?.postalCode ?? null,
   });
-  const [googlePlaceId, setGooglePlaceId] = useState(initial?.googlePlaceId ?? null);
+  const [osmPlaceId, setOsmPlaceId] = useState(initial?.osmPlaceId ?? null);
   const [latitude, setLatitude] = useState(initial ? String(initial.latitude) : "");
   const [longitude, setLongitude] = useState(initial ? String(initial.longitude) : "");
-  /** Google Maps hỏng (key bị từ chối, lỗi tải): ẩn bản đồ, nhập tay như khi chưa cấu hình key */
+  /** Không tải được bản đồ: ẩn bản đồ, nhập tay */
   const [mapsUnavailable, setMapsUnavailable] = useState(false);
-  /** Không có gợi ý địa chỉ: vẫn giữ bản đồ nhưng cho sửa tọa độ bằng tay */
+  /** Không tìm / tra được địa chỉ: vẫn giữ bản đồ nhưng cho sửa tọa độ bằng tay */
   const [searchFailed, setSearchFailed] = useState(false);
-  const showMap = !!MAPS_API_KEY && !mapsUnavailable;
-  const coordinatesReadOnly = showMap && !searchFailed;
+  const coordinatesReadOnly = !mapsUnavailable && !searchFailed;
   const onUnavailable = useCallback(() => setMapsUnavailable(true), []);
   const onSearchFailed = useCallback(() => setSearchFailed(true), []);
   const form = useStepSave(listing.id, "location", listingLocationSchema);
   const lat = toNumber(latitude);
   const lng = toNumber(longitude);
 
-  function onPick({ position, googlePlaceId: placeId, address: found }: PickedLocation) {
+  function onPick({ position, osmPlaceId: placeId, addressLine, found }: PickedLocation) {
     setLatitude(position.lat.toFixed(7));
     setLongitude(position.lng.toFixed(7));
-    if (found) {
-      setGooglePlaceId(placeId);
-      setAddress(found);
+    if (placeId !== undefined) {
+      setOsmPlaceId(placeId);
+    }
+    if (addressLine || found !== undefined) {
+      setAddress((current) => applyFoundAddress(current, found ?? null, addressLine));
     }
   }
 
-  function field(name: keyof Omit<AddressState, "countryCode" | "postalCode">) {
+  function field(name: keyof Omit<AddressFields, "countryCode" | "postalCode">) {
     return {
       name,
       value: address[name],
@@ -88,7 +89,7 @@ export function LocationStep({ listing }: { listing: ListingDetail }) {
       onSave={() =>
         form.run({
           ...address,
-          googlePlaceId,
+          osmPlaceId,
           formattedAddress: joinAddress(address),
           latitude: lat as number,
           longitude: lng as number,
@@ -97,10 +98,8 @@ export function LocationStep({ listing }: { listing: ListingDetail }) {
       pending={form.pending}
       error={form.error}
     >
-      {MAPS_API_KEY && !mapsUnavailable ? (
-        <GoogleLocationPicker
-          apiKey={MAPS_API_KEY}
-          mapId={MAPS_MAP_ID}
+      {!mapsUnavailable ? (
+        <OsmLocationPicker
           position={lat !== null && lng !== null ? { lat, lng } : null}
           onPick={onPick}
           onUnavailable={onUnavailable}
@@ -109,7 +108,7 @@ export function LocationStep({ listing }: { listing: ListingDetail }) {
       ) : (
         <Alert>
           <InfoIcon />
-          <AlertDescription>{t(mapsUnavailable ? "mapsUnavailable" : "manualNotice")}</AlertDescription>
+          <AlertDescription>{t("mapsUnavailable")}</AlertDescription>
         </Alert>
       )}
 

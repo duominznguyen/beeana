@@ -1,53 +1,65 @@
+import type { ReverseGeocodingResult } from "@beeana/shared";
 import { describe, expect, it } from "vitest";
-import { joinAddress, parseAddress, type AddressComponent } from "./address";
+import { applyFoundAddress, joinAddress, type AddressFields } from "./address";
 
-const c = (long: string, types: string[], short = long): AddressComponent => ({ long, short, types });
+const empty: AddressFields = {
+  addressLine: "",
+  ward: "",
+  district: "",
+  province: "",
+  countryCode: "VN",
+  postalCode: null,
+};
 
-describe("parseAddress", () => {
-  it("tách địa chỉ có số nhà, phường, quận, thành phố", () => {
-    const parsed = parseAddress(
-      [
-        c("12", ["street_number"]),
-        c("Nguyễn Thái Học", ["route"]),
-        c("Minh An", ["sublocality_level_1", "sublocality", "political"]),
-        c("Hội An", ["administrative_area_level_2", "political"]),
-        c("Quảng Nam", ["administrative_area_level_1", "political"]),
-        c("Việt Nam", ["country", "political"], "VN"),
-        c("560000", ["postal_code"]),
-      ],
-      "12 Nguyễn Thái Học, Minh An, Hội An, Quảng Nam, Việt Nam",
-    );
-    expect(parsed).toEqual({
-      addressLine: "12 Nguyễn Thái Học",
-      ward: "Minh An",
-      district: "Hội An",
-      province: "Quảng Nam",
+const found = (overrides: Partial<ReverseGeocodingResult> = {}): ReverseGeocodingResult => ({
+  osmPlaceId: "N1",
+  houseNumber: "145",
+  road: "Trần Phú",
+  ward: "Phường Hội An",
+  district: null,
+  province: "Đà Nẵng",
+  countryCode: "VN",
+  postalCode: "51319",
+  ...overrides,
+});
+
+describe("applyFoundAddress", () => {
+  it("điền đường, phường, tỉnh nhưng không tự điền số nhà của nhà bên cạnh", () => {
+    expect(applyFoundAddress(empty, found())).toEqual({
+      addressLine: "Trần Phú",
+      ward: "Phường Hội An",
+      district: "",
+      province: "Đà Nẵng",
       countryCode: "VN",
-      postalCode: "560000",
+      postalCode: "51319",
     });
   });
 
-  it("không có tên đường thì lấy phần đầu địa chỉ, không có quận thì để trống", () => {
-    const parsed = parseAddress(
-      [
-        c("Phường Bến Thành", ["administrative_area_level_3", "political"]),
-        c("Hồ Chí Minh", ["administrative_area_level_1", "political"]),
-        c("Việt Nam", ["country"], "vn"),
-      ],
-      "Chợ Bến Thành, Phường Bến Thành, Hồ Chí Minh, Việt Nam",
-    );
-    expect(parsed.addressLine).toBe("Chợ Bến Thành");
-    expect(parsed.ward).toBe("Phường Bến Thành");
-    expect(parsed.district).toBe("");
-    expect(parsed.countryCode).toBe("VN");
-    expect(parsed.postalCode).toBeNull();
+  it("giữ số nhà host đã gõ khi ghim vẫn ở trên cùng con đường", () => {
+    const current = { ...empty, addressLine: "12 Trần Phú", ward: "Phường Hội An", district: "Hội An" };
+    expect(applyFoundAddress(current, found())).toMatchObject({ addressLine: "12 Trần Phú", district: "Hội An" });
+  });
+
+  it("đổi sang đường mới và bỏ quận cũ khi ghim sang phường khác", () => {
+    const current = { ...empty, addressLine: "12 Trần Phú", ward: "Phường Hội An", district: "Hội An" };
+    const moved = applyFoundAddress(current, found({ road: "Nguyễn Thái Học", ward: "Phường Hội An Tây" }));
+    expect(moved).toMatchObject({ addressLine: "Nguyễn Thái Học", ward: "Phường Hội An Tây", district: "" });
+  });
+
+  it("dùng số nhà + đường của gợi ý host vừa chọn", () => {
+    expect(applyFoundAddress(empty, found(), "49 Nguyễn Thái Học").addressLine).toBe("49 Nguyễn Thái Học");
+  });
+
+  it("không tra được địa chỉ thì giữ nguyên các ô", () => {
+    const current = { ...empty, addressLine: "12 Trần Phú", province: "Đà Nẵng" };
+    expect(applyFoundAddress(current, null)).toEqual(current);
   });
 });
 
 describe("joinAddress", () => {
-  it("bỏ qua phần trống", () => {
-    expect(joinAddress({ addressLine: "5 Lê Lợi ", ward: "", district: "Quận 1", province: "Hồ Chí Minh" })).toBe(
-      "5 Lê Lợi, Quận 1, Hồ Chí Minh",
-    );
+  it("bỏ các phần trống", () => {
+    expect(
+      joinAddress({ addressLine: "12 Trần Phú", ward: "Phường Hội An", district: "", province: "Đà Nẵng" }),
+    ).toBe("12 Trần Phú, Phường Hội An, Đà Nẵng");
   });
 });

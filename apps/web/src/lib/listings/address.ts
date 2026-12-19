@@ -1,11 +1,7 @@
-/** Một thành phần địa chỉ, gộp hai định dạng của Places API (New) và Geocoding API */
-export interface AddressComponent {
-  long: string;
-  short: string;
-  types: readonly string[];
-}
+import type { ReverseGeocodingResult } from "@beeana/shared";
 
-export interface ParsedAddress {
+/** Các ô địa chỉ host sửa ở bước "Vị trí" */
+export interface AddressFields {
   addressLine: string;
   ward: string;
   district: string;
@@ -14,42 +10,41 @@ export interface ParsedAddress {
   postalCode: string | null;
 }
 
-function pick(components: readonly AddressComponent[], ...types: string[]): AddressComponent | undefined {
-  for (const type of types) {
-    const found = components.find((component) => component.types.includes(type));
-    if (found) {
-      return found;
-    }
-  }
-  return undefined;
-}
+const normalize = (value: string) => value.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
 
 /**
- * Tách địa chỉ Google trả về thành các trường của listing, theo cách Google mô tả địa chỉ Việt Nam:
- * phường/xã là sublocality hoặc administrative_area_level_3, quận/huyện là administrative_area_level_2
- * (từ 7/2025 nhiều nơi không còn cấp này), tỉnh/thành phố là administrative_area_level_1.
- * Không có số nhà, tên đường thì lấy phần đầu của địa chỉ đầy đủ.
+ * Điền địa chỉ tra được tại vị trí ghim vào các ô host đang sửa.
+ * - Phường, tỉnh, mã bưu chính luôn theo vị trí mới.
+ * - Số nhà + tên đường: lấy `addressLine` nếu có (host vừa chọn một gợi ý). Không thì chỉ đổi khi tên
+ *   đường đã khác, và chỉ điền tên đường: số nhà OSM trả về là của đối tượng gần nhất, có thể là nhà
+ *   bên cạnh, nên để host tự gõ.
  */
-export function parseAddress(components: readonly AddressComponent[], formattedAddress: string): ParsedAddress {
-  const street = [pick(components, "street_number")?.long, pick(components, "route")?.long]
-    .filter(Boolean)
-    .join(" ");
-  const premise = pick(components, "premise", "establishment", "point_of_interest")?.long;
-  const ward = pick(components, "sublocality_level_1", "administrative_area_level_3", "sublocality", "neighborhood");
-  const district = pick(components, "administrative_area_level_2");
-  const province = pick(components, "administrative_area_level_1") ?? pick(components, "locality");
-
+export function applyFoundAddress(
+  current: AddressFields,
+  found: ReverseGeocodingResult | null,
+  addressLine?: string | null,
+): AddressFields {
+  const next = { ...current };
+  if (addressLine) {
+    next.addressLine = addressLine;
+  } else if (found?.road && !normalize(current.addressLine).includes(normalize(found.road))) {
+    next.addressLine = found.road;
+  }
+  if (!found) {
+    return next;
+  }
+  const sameWard = found.ward !== null && found.ward === current.ward;
   return {
-    addressLine: street || premise || formattedAddress.split(",")[0]?.trim() || "",
-    ward: ward?.long ?? "",
-    district: district?.long ?? "",
-    province: province?.long ?? "",
-    countryCode: pick(components, "country")?.short.toUpperCase() ?? "VN",
-    postalCode: pick(components, "postal_code")?.long ?? null,
+    ...next,
+    ward: found.ward ?? current.ward,
+    district: found.district ?? (sameWard ? current.district : ""),
+    province: found.province ?? current.province,
+    countryCode: found.countryCode,
+    postalCode: found.postalCode ?? current.postalCode,
   };
 }
 
-/** Địa chỉ đầy đủ ghép từ các trường đã sửa, vd "12 Nguyễn Thái Học, Minh An, Hội An, Quảng Nam" */
+/** Địa chỉ đầy đủ ghép từ các trường đã sửa, vd "12 Nguyễn Thái Học, Phường Hội An, Đà Nẵng" */
 export function joinAddress(parts: { addressLine: string; ward: string; district: string; province: string }) {
   return [parts.addressLine, parts.ward, parts.district, parts.province]
     .map((part) => part.trim())

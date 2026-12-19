@@ -66,8 +66,8 @@ Monorepo, Prisma schema và hạ tầng dev đã xong ở bước scaffold, trư
   - Luồng 5 bước, chụp selfie bằng camera, ảnh lưu vào bucket riêng tư.
   - Hàng đợi duyệt cho admin; mỗi lần admin xem ảnh đều ghi log.
 - **Wizard 10 bước, tự lưu nháp:**
-  - Nhập địa chỉ bằng Google Places (dùng session token).
-  - Kéo ghim chỉnh vị trí, Geocoding cập nhật lại địa chỉ.
+  - Nhập địa chỉ với gợi ý từ Photon (dữ liệu OpenStreetMap).
+  - Kéo ghim trên bản đồ MapLibre, Nominatim cập nhật lại phường/xã và tỉnh/thành.
   - Upload và sắp xếp ảnh, chọn tiện nghi.
 - **Quản lý listing:** xem trạng thái, sửa, tạm ẩn.
 - **Lịch & giá:** chặn ngày, giá theo ngày, số đêm tối thiểu/tối đa.
@@ -82,7 +82,7 @@ Monorepo, Prisma schema và hạ tầng dev đã xong ở bước scaffold, trư
   - Loại listing kín lịch hoặc không thỏa số đêm tối thiểu/tối đa.
   - Trả về tổng giá cho cả khoảng ngày.
 - **Module tính giá dùng chung:** giá theo đêm, giá riêng từng ngày, chỉ áp dụng mức giảm cao nhất. GĐ 4 dùng lại module này.
-- **Trang kết quả và bản đồ Google Maps:** marker hiện giá, kéo bản đồ thì tải lại kết quả.
+- **Trang kết quả và bản đồ (MapLibre + OpenStreetMap):** marker hiện giá, kéo bản đồ thì tải lại kết quả.
 - **Trang chi tiết listing:** vị trí gần đúng, lịch trống. Phần đánh giá để trống cho đến GĐ 6.
 - **Wishlist** và link chia sẻ.
 

@@ -143,11 +143,11 @@ export const listingTypeSchema = z.object({
 });
 export type ListingTypeInput = z.infer<typeof listingTypeSchema>;
 
-// Bước 2: vị trí (Google Places / Geocoding, hoặc nhập tay)
+// Bước 2: vị trí (gợi ý địa chỉ và bản đồ OpenStreetMap, hoặc nhập tay)
 
 export const listingLocationSchema = z.object({
-  /** Có khi địa chỉ được chọn từ gợi ý của Google */
-  googlePlaceId: optionalText(300).optional().default(null),
+  /** Đối tượng OpenStreetMap của địa chỉ đã chọn từ gợi ý, vd "N4887456421" (node), "W37770763" (way) */
+  osmPlaceId: optionalText(50).optional().default(null),
   formattedAddress: requiredText(300),
   /** Số nhà, tên đường */
   addressLine: requiredText(200),
@@ -374,7 +374,7 @@ export interface ListingRoomDto {
 }
 
 export interface ListingLocationDto {
-  googlePlaceId: string | null;
+  osmPlaceId: string | null;
   formattedAddress: string;
   addressLine: string;
   ward: string | null;

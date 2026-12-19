@@ -402,8 +402,9 @@ model Listing {
   propertyType PropertyType?
   roomType     RoomType?
 
-  // Bước 2: vị trí (Google Places / Geocoding)
-  googlePlaceId    String?
+  // Bước 2: vị trí (gợi ý địa chỉ OpenStreetMap hoặc nhập tay)
+  /// Đối tượng OSM của địa chỉ đã chọn, vd "N4887456421"
+  osmPlaceId       String?
   formattedAddress String?
   /// Số nhà, tên đường
   addressLine      String?

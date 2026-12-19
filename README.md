@@ -43,13 +43,17 @@ Chưa cấu hình thì web ẩn nút "Tiếp tục với Google", mọi thứ kh
 2. Authorized redirect URI: `http://localhost:3100/api/auth/oidc/google/callback` (khi deploy: `<WEB_ORIGIN>/api/auth/oidc/google/callback`).
 3. Điền `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trong `apps/api/.env` rồi chạy lại API.
 
-### Google Maps (tùy chọn)
+### Bản đồ (OpenStreetMap)
 
-Bước "Vị trí" khi đăng chỗ ở dùng Google Maps để gợi ý địa chỉ và kéo ghim trên bản đồ. Chưa cấu hình thì host nhập địa chỉ và tọa độ bằng tay. Để bật:
+Bước "Vị trí" khi đăng chỗ ở dùng bản đồ OpenStreetMap, không cần API key:
 
-1. Google Cloud Console → bật **Maps JavaScript API**, **Places API (New)** và **Geocoding API**.
-2. Tạo API key, giới hạn theo HTTP referrer (`http://localhost:3100/*`, khi deploy thêm domain thật) và chỉ cho gọi ba API trên.
-3. Điền `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` trong `apps/web/.env.local`, tùy chọn thêm `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` (Map Management; bỏ trống thì dùng `DEMO_MAP_ID`), rồi chạy lại web. Hai biến này được nhúng lúc build.
+- **Bản đồ:** MapLibre GL với tile vector của [OpenFreeMap](https://openfreemap.org). Nhãn hiển thị tên tiếng Việt khi OSM có, đường biên giới đang tranh chấp bị ẩn; ở Hoàng Sa và Trường Sa, nhãn gốc của OSM (có tên theo cách gọi nước khác) được thay bằng "Quần đảo Hoàng Sa/Trường Sa (Việt Nam)". Đổi nguồn tile bằng `NEXT_PUBLIC_MAP_STYLE_URL` trong `apps/web/.env.local`.
+- **Gợi ý địa chỉ:** [Photon](https://photon.komoot.io), gọi qua API (`GET /geocoding/search`).
+- **Ghim → địa chỉ:** [Nominatim](https://nominatim.org), gọi qua API (`GET /geocoding/reverse`).
+
+API cache kết quả (gợi ý 1 ngày, reverse 7 ngày) và giới hạn tốc độ: Nominatim tối đa 1 request/giây theo [chính sách sử dụng](https://operations.osmfoundation.org/policies/nominatim/), Photon 5 request/giây. Khi dịch vụ bận hoặc lỗi, host vẫn nhập địa chỉ và tọa độ bằng tay.
+
+Các server công cộng này hợp với dev và lượng truy cập nhỏ. Khi chạy thật nên tự host Photon/Nominatim (hoặc dùng nhà cung cấp trả phí) rồi đổi `GEOCODING_PHOTON_URL`, `GEOCODING_NOMINATIM_URL` trong `apps/api/.env`, và đặt `GEOCODING_USER_AGENT` có thông tin liên hệ. Bản đồ phải giữ dòng ghi công "© OpenStreetMap contributors".
 
 ## Cổng dịch vụ
 
