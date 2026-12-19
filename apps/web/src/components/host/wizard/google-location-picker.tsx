@@ -2,13 +2,15 @@
 
 import {
   AdvancedMarker,
+  APILoadingStatus,
   APIProvider,
   Map,
+  useApiLoadingStatus,
   useMap,
   useMapsLibrary,
   type MapMouseEvent,
 } from "@vis.gl/react-google-maps";
-import { MapPinIcon, SearchIcon } from "lucide-react";
+import { MapPinIcon, SearchIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Input } from "@/components/ui/input";
@@ -36,23 +38,36 @@ interface GoogleLocationPickerProps {
   mapId: string;
   position: LatLng | null;
   onPick: (location: PickedLocation) => void;
+  /** Google từ chối key hoặc không tải được Maps: bước vị trí chuyển sang nhập tay */
+  onUnavailable: () => void;
+  /** Không lấy được gợi ý địa chỉ (bản đồ có thể vẫn dùng được): mở cho nhập tọa độ tay */
+  onSearchFailed: () => void;
 }
 
 /**
  * Tìm địa chỉ bằng Places API (New) và chỉnh vị trí bằng cách kéo ghim trên bản đồ.
  * Mỗi lượt gõ tìm dùng chung một session token tới khi chọn xong một địa chỉ (Google tính phí theo session).
  */
-export function GoogleLocationPicker({ apiKey, mapId, position, onPick }: GoogleLocationPickerProps) {
+export function GoogleLocationPicker({
+  apiKey,
+  mapId,
+  position,
+  onPick,
+  onUnavailable,
+  onSearchFailed,
+}: GoogleLocationPickerProps) {
   const t = useTranslations("Wizard.location");
   const [focus, setFocus] = useState(0);
 
   return (
-    <APIProvider apiKey={apiKey} language="vi" region="VN">
+    <APIProvider apiKey={apiKey} language="vi" region="VN" onError={onUnavailable}>
+      <LoadingWatcher onUnavailable={onUnavailable} />
       <PlaceSearch
         onPick={(location) => {
           onPick(location);
           setFocus((value) => value + 1);
         }}
+        onFailed={onSearchFailed}
       />
       <div className="flex flex-col gap-2">
         <div className="h-80 overflow-hidden rounded-xl border">
@@ -65,6 +80,42 @@ export function GoogleLocationPicker({ apiKey, mapId, position, onPick }: Google
       </div>
     </APIProvider>
   );
+}
+
+declare global {
+  interface Window {
+    /** Google Maps gọi hàm toàn cục này khi xác thực key thất bại */
+    gm_authFailure?: () => void;
+  }
+}
+
+/**
+ * Báo lên khi Google từ chối key (sai giới hạn referrer/API, chưa bật API hoặc billing) hoặc không
+ * tải được Maps. Effect của component con chạy trước effect tải script của APIProvider, nên hook
+ * `gm_authFailure` đã có sẵn khi Google xác thực key.
+ */
+function LoadingWatcher({ onUnavailable }: { onUnavailable: () => void }) {
+  const status = useApiLoadingStatus();
+  const failed = status === APILoadingStatus.AUTH_FAILURE || status === APILoadingStatus.FAILED;
+
+  useEffect(() => {
+    const previous = window.gm_authFailure;
+    window.gm_authFailure = () => {
+      previous?.();
+      onUnavailable();
+    };
+    return () => {
+      window.gm_authFailure = previous;
+    };
+  }, [onUnavailable]);
+
+  useEffect(() => {
+    if (failed) {
+      onUnavailable();
+    }
+  }, [failed, onUnavailable]);
+
+  return null;
 }
 
 function PickerMap({
@@ -166,7 +217,13 @@ function useReverseGeocode() {
   };
 }
 
-function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void }) {
+function PlaceSearch({
+  onPick,
+  onFailed,
+}: {
+  onPick: (location: PickedLocation) => void;
+  onFailed: () => void;
+}) {
   const t = useTranslations("Wizard.location");
   const places = useMapsLibrary("places");
   const inputId = useId();
@@ -208,6 +265,7 @@ function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void })
           if (!cancelled) {
             setSuggestions([]);
             setFailed(true);
+            onFailed();
           }
         });
     }, 250);
@@ -215,7 +273,7 @@ function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void })
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [places, query]);
+  }, [places, query, onFailed]);
 
   async function select(prediction: google.maps.places.PlacePrediction) {
     setInput(prediction.text.text);
@@ -225,6 +283,7 @@ function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void })
       await place.fetchFields({ fields: ["id", "formattedAddress", "location", "addressComponents"] });
     } catch {
       setFailed(true);
+      onFailed();
       return;
     } finally {
       // Lấy chi tiết địa chỉ xong (dù lỗi) là hết một session; lần tìm sau dùng token mới
@@ -319,7 +378,8 @@ function PlaceSearch({ onPick }: { onPick: (location: PickedLocation) => void })
         ))}
       </ul>
       {failed && (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-destructive">
+          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {t("searchFailed")}
         </p>
       )}

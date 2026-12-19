@@ -3,7 +3,7 @@
 import { listingLocationSchema, type ListingDetail } from "@beeana/shared";
 import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { TextField } from "@/components/forms/text-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { joinAddress } from "@/lib/listings/address";
@@ -47,6 +47,14 @@ export function LocationStep({ listing }: { listing: ListingDetail }) {
   const [googlePlaceId, setGooglePlaceId] = useState(initial?.googlePlaceId ?? null);
   const [latitude, setLatitude] = useState(initial ? String(initial.latitude) : "");
   const [longitude, setLongitude] = useState(initial ? String(initial.longitude) : "");
+  /** Google Maps hỏng (key bị từ chối, lỗi tải): ẩn bản đồ, nhập tay như khi chưa cấu hình key */
+  const [mapsUnavailable, setMapsUnavailable] = useState(false);
+  /** Không có gợi ý địa chỉ: vẫn giữ bản đồ nhưng cho sửa tọa độ bằng tay */
+  const [searchFailed, setSearchFailed] = useState(false);
+  const showMap = !!MAPS_API_KEY && !mapsUnavailable;
+  const coordinatesReadOnly = showMap && !searchFailed;
+  const onUnavailable = useCallback(() => setMapsUnavailable(true), []);
+  const onSearchFailed = useCallback(() => setSearchFailed(true), []);
   const form = useStepSave(listing.id, "location", listingLocationSchema);
   const lat = toNumber(latitude);
   const lng = toNumber(longitude);
@@ -89,17 +97,19 @@ export function LocationStep({ listing }: { listing: ListingDetail }) {
       pending={form.pending}
       error={form.error}
     >
-      {MAPS_API_KEY ? (
+      {MAPS_API_KEY && !mapsUnavailable ? (
         <GoogleLocationPicker
           apiKey={MAPS_API_KEY}
           mapId={MAPS_MAP_ID}
           position={lat !== null && lng !== null ? { lat, lng } : null}
           onPick={onPick}
+          onUnavailable={onUnavailable}
+          onSearchFailed={onSearchFailed}
         />
       ) : (
         <Alert>
           <InfoIcon />
-          <AlertDescription>{t("manualNotice")}</AlertDescription>
+          <AlertDescription>{t(mapsUnavailable ? "mapsUnavailable" : "manualNotice")}</AlertDescription>
         </Alert>
       )}
 
@@ -124,7 +134,7 @@ export function LocationStep({ listing }: { listing: ListingDetail }) {
             label={t("latitude")}
             inputMode="decimal"
             value={latitude}
-            readOnly={!!MAPS_API_KEY}
+            readOnly={coordinatesReadOnly}
             onChange={(event) => setLatitude(event.target.value)}
             error={form.fieldErrors.latitude}
           />
@@ -133,7 +143,7 @@ export function LocationStep({ listing }: { listing: ListingDetail }) {
             label={t("longitude")}
             inputMode="decimal"
             value={longitude}
-            readOnly={!!MAPS_API_KEY}
+            readOnly={coordinatesReadOnly}
             onChange={(event) => setLongitude(event.target.value)}
             error={form.fieldErrors.longitude}
           />
