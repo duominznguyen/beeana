@@ -41,9 +41,10 @@ describe('Listings & identity verification (e2e)', () => {
     app = await createTestApp();
     prisma = app.get(PrismaService);
     const res = await http().get('/amenities').expect(200);
-    amenityIds = (res.body as AmenityGroupDto[]).flatMap((group) =>
-      group.amenities.slice(0, 1).map((amenity) => amenity.id),
-    );
+    amenityIds = (res.body as AmenityGroupDto[])
+      // Nhóm e2e_* là của test khác chạy song song (fixtures.ts), bị xóa khi test đó xong
+      .filter((group) => !group.key.startsWith('e2e_'))
+      .flatMap((group) => group.amenities.slice(0, 1).map((amenity) => amenity.id));
   });
 
   afterAll(async () => {
