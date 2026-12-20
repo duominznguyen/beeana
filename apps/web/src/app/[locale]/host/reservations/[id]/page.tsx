@@ -190,10 +190,12 @@ async function Reservation({ params }: Pick<ReservationPageProps, "params">) {
                   {price.refundAmount > 0 && (
                     <PriceRow label={t("refundedToGuest")} value={`−${amount(price.refundAmount)}`} />
                   )}
-                  <PriceRow
-                    label={t("hostFee", { percent: feePercent })}
-                    value={`−${amount(reservation.hostFeeAmount)}`}
-                  />
+                  {reservation.hostFeeAmount > 0 && (
+                    <PriceRow
+                      label={t("hostFee", { percent: feePercent })}
+                      value={`−${amount(reservation.hostFeeAmount)}`}
+                    />
+                  )}
                   <PriceRow
                     className="text-base font-semibold"
                     label={reservation.status === "PENDING_HOST_APPROVAL" ? t("payoutExpected") : t("payout")}
