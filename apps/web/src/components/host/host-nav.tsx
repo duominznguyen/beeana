@@ -10,17 +10,21 @@ const ITEMS = [
   { href: "/host/listings", key: "listings", exact: false },
 ] as const;
 
-/** Điều hướng chính của khu vực chủ nhà: Hôm nay, Đặt phòng, Chỗ ở */
-export function HostNav({ className }: { className?: string }) {
+/**
+ * Điều hướng chính của khu vực chủ nhà: Hôm nay, Đặt phòng, Chỗ ở.
+ * Không có `pathname` (lúc dựng khung tĩnh) thì không tô mục nào.
+ */
+export function HostNavLinks({ pathname }: { pathname?: string }) {
   const t = useTranslations("Host.nav");
-  const pathname = usePathname();
 
   return (
-    <nav aria-label={t("label")} className={cn("flex items-center gap-1", className)}>
+    <nav aria-label={t("label")} className="flex items-center gap-1">
       {ITEMS.map((item) => {
-        const active = item.exact
-          ? pathname === item.href
-          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const active =
+          pathname !== undefined &&
+          (item.exact
+            ? pathname === item.href
+            : pathname === item.href || pathname.startsWith(`${item.href}/`));
         return (
           <Link
             key={item.href}
@@ -37,4 +41,9 @@ export function HostNav({ className }: { className?: string }) {
       })}
     </nav>
   );
+}
+
+/** Đọc URL hiện tại nên phải đặt trong <Suspense> (fallback: HostNavLinks không có pathname) */
+export function HostNav() {
+  return <HostNavLinks pathname={usePathname()} />;
 }

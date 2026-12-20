@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { HostNav } from "@/components/host/host-nav";
+import { Suspense } from "react";
+import { HostNav, HostNavLinks } from "@/components/host/host-nav";
 import { AreaHeader } from "@/components/layout/area-header";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +19,11 @@ export default async function HostLayout({ children }: LayoutProps<"/[locale]/ho
         label={t("mode")}
         mode="host"
         exit={{ href: "/", label: t("switchToGuest") }}
-        nav={<HostNav />}
+        nav={
+          <Suspense fallback={<HostNavLinks />}>
+            <HostNav />
+          </Suspense>
+        }
       />
       <main className="flex flex-1 flex-col">{children}</main>
     </>
