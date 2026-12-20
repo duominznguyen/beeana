@@ -2,6 +2,8 @@ import { InMemoryMailTransport } from '@nestjs/mail';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import {
   ErrorCode,
+  type AdminBookingDetail,
+  type AdminBookingListItem,
   type BookingPreview,
   type CancellationPreview,
   type CreatedBooking,
@@ -721,6 +723,88 @@ describe('Bookings (e2e)', () => {
         staying,
       ]);
     });
+  });
+
+  it('lets admins look up any booking with its payments and history', async () => {
+    const host = await fx.user('adm-host');
+    const guest = await fx.user('adm-guest');
+    const admin = await fx.user('adm-admin', { role: 'ADMIN' });
+    const listingId = await fx.listing(host.id, DA_LAT, { instantBook: true, title: 'Nhà tra cứu' });
+
+    const created = (await book(guest, listingId, day(60), day(62))).body as CreatedBooking;
+    await pay(guest, created.paymentId, 'FAILURE').expect(200);
+    const retry = (
+      await http()
+        .post(`/bookings/${created.bookingId}/payment-attempts`)
+        .set('Cookie', guest.cookie)
+        .expect(201)
+    ).body as CreatedBooking;
+    await pay(guest, retry.paymentId).expect(200);
+    await http().post(`/trips/${created.bookingId}/cancel`).set('Cookie', guest.cookie).send({}).expect(200);
+    const abandoned = (await book(guest, listingId, day(70), day(71))).body as CreatedBooking;
+
+    await http().get('/admin/bookings').set('Cookie', guest.cookie).expect(403);
+    await http().get(`/admin/bookings/${created.bookingId}`).set('Cookie', host.cookie).expect(403);
+    await http().get('/admin/bookings?cursor=abc').set('Cookie', admin.cookie).expect(400);
+
+    const byCode = await http()
+      .get('/admin/bookings')
+      .query({ q: created.code.toLowerCase() })
+      .set('Cookie', admin.cookie)
+      .expect(200);
+    expect((byCode.body as Paginated<AdminBookingListItem>).items).toEqual([
+      expect.objectContaining({
+        id: created.bookingId,
+        status: 'CANCELLED_BY_GUEST',
+        listing: { id: listingId, title: 'Nhà tra cứu' },
+        guest: expect.objectContaining({ id: guest.id, email: guest.email }),
+        host: expect.objectContaining({ id: host.id, email: host.email }),
+      }),
+    ]);
+    // Cả booking bỏ dở ở cổng (chưa có submittedAt) cũng tra được
+    const byEmail = await http()
+      .get('/admin/bookings')
+      .query({ q: guest.email.toUpperCase() })
+      .set('Cookie', admin.cookie)
+      .expect(200);
+    expect(
+      (byEmail.body as Paginated<AdminBookingListItem>).items.map((item) => [
+        item.id,
+        item.submittedAt === null,
+      ]),
+    ).toEqual([
+      [abandoned.bookingId, true],
+      [created.bookingId, false],
+    ]);
+    const awaiting = await http()
+      .get('/admin/bookings')
+      .query({ q: 'Nhà tra cứu', status: 'AWAITING_PAYMENT' })
+      .set('Cookie', admin.cookie)
+      .expect(200);
+    expect((awaiting.body as Paginated<AdminBookingListItem>).items.map((item) => item.id)).toEqual([
+      abandoned.bookingId,
+    ]);
+
+    const detail = (
+      await http().get(`/admin/bookings/${created.bookingId}`).set('Cookie', admin.cookie).expect(200)
+    ).body as AdminBookingDetail;
+    expect(detail.payments.map((payment) => [payment.status, payment.refunds.length])).toEqual([
+      ['FAILED', 0],
+      ['CAPTURED', 1],
+    ]);
+    expect(detail.payments[1]).toMatchObject({
+      provider: 'mock',
+      providerRef: expect.stringMatching(/^mock_auth_/),
+    });
+    expect(detail.payments[1].refunds[0]).toMatchObject({ amount: detail.totalPrice, status: 'SUCCEEDED' });
+    expect(detail).toMatchObject({ hostFeeBps: 1500, hostPayout: 0, payout: null });
+    expect(detail.history.map((entry) => entry.action)).toEqual([
+      'booking.cancelled_by_guest',
+      'booking.confirmed',
+      'booking.payment_failed',
+      'booking.created',
+    ]);
+    expect(detail.history[0].actor).toMatchObject({ id: guest.id });
   });
 
   it('completes stays once check-out time has passed', async () => {

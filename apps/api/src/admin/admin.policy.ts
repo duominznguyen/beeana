@@ -25,4 +25,9 @@ export class AdminPolicy {
   reviewIdentity(user: AuthUser | null) {
     return isAdmin(user);
   }
+
+  /** Tra cứu booking và giao dịch (A5) */
+  manageBookings(user: AuthUser | null) {
+    return isAdmin(user);
+  }
 }

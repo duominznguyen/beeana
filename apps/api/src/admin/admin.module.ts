@@ -3,6 +3,8 @@ import { ListingsModule } from '../listings/listings.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AdminPolicy } from './admin.policy.js';
+import { AdminBookingsController } from './admin-bookings.controller.js';
+import { AdminBookingsService } from './admin-bookings.service.js';
 import { AdminIdentityController } from './admin-identity.controller.js';
 import { AdminIdentityService } from './admin-identity.service.js';
 import { AdminListingsController } from './admin-listings.controller.js';
@@ -18,7 +20,14 @@ import { AdminUsersService } from './admin-users.service.js';
     AdminUsersController,
     AdminListingsController,
     AdminIdentityController,
+    AdminBookingsController,
   ],
-  providers: [AdminPolicy, AdminUsersService, AdminListingsService, AdminIdentityService],
+  providers: [
+    AdminPolicy,
+    AdminUsersService,
+    AdminListingsService,
+    AdminIdentityService,
+    AdminBookingsService,
+  ],
 })
 export class AdminModule {}

@@ -36,7 +36,13 @@ export class GuestFixtures {
 
   async user(
     label: string,
-    options: { emailVerified?: boolean; identityVerified?: boolean; superhost?: boolean; signIn?: boolean } = {},
+    options: {
+      emailVerified?: boolean;
+      identityVerified?: boolean;
+      superhost?: boolean;
+      role?: 'ADMIN';
+      signIn?: boolean;
+    } = {},
   ): Promise<{ id: string; email: string; cookie: string }> {
     const email = uniqueEmail(label);
     const user = await this.prisma.user.create({
@@ -45,6 +51,7 @@ export class GuestFixtures {
         emailVerifiedAt: options.emailVerified === false ? null : new Date(),
         identityVerifiedAt: options.identityVerified === false ? null : new Date(),
         isSuperhost: options.superhost ?? false,
+        role: options.role ?? 'USER',
         passwordHash: await this.app.get(PasswordHasher).hash(PASSWORD),
         firstName: 'Lan',
         lastName: 'Trần',
