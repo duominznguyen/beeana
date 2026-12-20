@@ -2,6 +2,7 @@
 
 import {
   CANCELLATION_POLICIES,
+  LISTING_CHECK_IN_INSTRUCTIONS_MAX_LENGTH,
   LISTING_RULES_MAX_LENGTH,
   listingRulesSchema,
   type CancellationPolicy,
@@ -35,6 +36,7 @@ export function RulesStep({ listing }: { listing: ListingDetail }) {
     eventsAllowed: listing.eventsAllowed,
   });
   const [additional, setAdditional] = useState(listing.additionalRules ?? "");
+  const [instructions, setInstructions] = useState(listing.checkInInstructions ?? "");
   const form = useStepSave(listing.id, "rules", listingRulesSchema);
 
   return (
@@ -51,6 +53,7 @@ export function RulesStep({ listing }: { listing: ListingDetail }) {
           checkOutTime: checkOut,
           ...rules,
           additionalRules: additional,
+          checkInInstructions: instructions,
         })
       }
       pending={form.pending}
@@ -137,6 +140,18 @@ export function RulesStep({ listing }: { listing: ListingDetail }) {
         onChange={(event) => setAdditional(event.target.value)}
         placeholder={t("additionalPlaceholder")}
         error={form.fieldErrors.additionalRules}
+      />
+
+      <TextAreaField
+        name="checkInInstructions"
+        label={t("instructions")}
+        description={t("instructionsHint")}
+        rows={4}
+        maxLength={LISTING_CHECK_IN_INSTRUCTIONS_MAX_LENGTH}
+        value={instructions}
+        onChange={(event) => setInstructions(event.target.value)}
+        placeholder={t("instructionsPlaceholder")}
+        error={form.fieldErrors.checkInInstructions}
       />
     </StepForm>
   );

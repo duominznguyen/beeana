@@ -2,6 +2,7 @@
 
 import {
   ArrowLeftRightIcon,
+  CalendarCheckIcon,
   HeartIcon,
   LogOutIcon,
   LuggageIcon,
@@ -88,10 +89,17 @@ export function UserMenuDropdown({ mode, user }: UserMenuDropdownProps) {
           <UserRoundSearchIcon />
           {t("profile")}
         </DropdownMenuLinkItem>
-        <DropdownMenuLinkItem render={<Link href="/trips" />}>
-          <LuggageIcon />
-          {t("trips")}
-        </DropdownMenuLinkItem>
+        {mode === "host" ? (
+          <DropdownMenuLinkItem render={<Link href="/host/reservations" />}>
+            <CalendarCheckIcon />
+            {t("reservations")}
+          </DropdownMenuLinkItem>
+        ) : (
+          <DropdownMenuLinkItem render={<Link href="/trips" />}>
+            <LuggageIcon />
+            {t("trips")}
+          </DropdownMenuLinkItem>
+        )}
         <DropdownMenuLinkItem render={<Link href="/wishlists" />}>
           <HeartIcon />
           {t("wishlists")}

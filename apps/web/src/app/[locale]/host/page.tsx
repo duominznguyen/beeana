@@ -1,17 +1,19 @@
-import type { HostOverview } from "@beeana/shared";
+import type { HostOverview, Paginated, ReservationListItem } from "@beeana/shared";
 import { ArrowRightIcon, HomeIcon, IdCardIcon, MailWarningIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CreateListingButton } from "@/components/host/create-listing-button";
 import { ListingCard } from "@/components/host/listing-card";
+import { ReservationRow } from "@/components/host/reservation-row";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import { serverApiFetch } from "@/lib/api/server";
 import { requireUser } from "@/lib/auth/session";
 import { getHostOverview } from "@/lib/listings/server";
 
-/** Trang "Hôm nay" của chủ nhà: việc cần làm và các chỗ ở. Đặt phòng sẽ được thêm ở GĐ 3. */
+/** Trang "Hôm nay" của chủ nhà: việc cần làm (yêu cầu đặt phòng chờ trả lời, nhắc xác minh) và các chỗ ở */
 export default async function HostTodayPage() {
   const t = await getTranslations("Host");
 
@@ -30,6 +32,8 @@ export default async function HostTodayPage() {
     </div>
   );
 }
+
+const PENDING_PREVIEW = 3;
 
 async function TodayContent({ todayLabel }: { todayLabel: string }) {
   const [user, overview, t] = await Promise.all([
@@ -52,6 +56,10 @@ async function TodayContent({ todayLabel }: { todayLabel: string }) {
       </div>
 
       <Reminders overview={overview} />
+
+      <Suspense fallback={null}>
+        <PendingRequests />
+      </Suspense>
 
       {overview.listings.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-16 text-center">
@@ -79,6 +87,35 @@ async function TodayContent({ todayLabel }: { todayLabel: string }) {
         </section>
       )}
     </>
+  );
+}
+
+/** Yêu cầu đặt phòng chờ trả lời, hạn gần nhất trước. Không có thì ẩn cả mục. */
+async function PendingRequests() {
+  const [page, t] = await Promise.all([
+    serverApiFetch<Paginated<ReservationListItem>>(`/host/reservations?tab=pending&limit=${PENDING_PREVIEW}`),
+    getTranslations("Host"),
+  ]);
+  if (page.items.length === 0) {
+    return null;
+  }
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-xl font-semibold">{t("pendingRequests")}</h2>
+        <Link href="/host/reservations" className={buttonVariants({ variant: "link", className: "px-0" })}>
+          {t("allReservations")}
+          <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
+        </Link>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {page.items.map((reservation) => (
+          <li key={reservation.id}>
+            <ReservationRow reservation={reservation} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

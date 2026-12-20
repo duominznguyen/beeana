@@ -14,11 +14,13 @@ interface AreaHeaderProps {
   mode: Exclude<UserMenuMode, "guest">;
   /** Link chuyển về khu vực khách */
   exit: { href: string; label: string };
+  /** Điều hướng của khu vực: cạnh logo trên màn hình rộng, thành hàng riêng bên dưới trên màn hình hẹp */
+  nav?: ReactNode;
   children?: ReactNode;
 }
 
 /** Header của khu vực chủ nhà và khu vực quản trị */
-export async function AreaHeader({ label, mode, exit, children }: AreaHeaderProps) {
+export async function AreaHeader({ label, mode, exit, nav, children }: AreaHeaderProps) {
   const t = await getTranslations("Header");
 
   return (
@@ -29,6 +31,7 @@ export async function AreaHeader({ label, mode, exit, children }: AreaHeaderProp
             <Logo />
           </Link>
           <Badge variant="outline">{label}</Badge>
+          {nav && <div className="ml-2 hidden md:block">{nav}</div>}
           {children}
         </div>
         <nav className="flex items-center gap-1 sm:gap-2">
@@ -40,6 +43,11 @@ export async function AreaHeader({ label, mode, exit, children }: AreaHeaderProp
           </Suspense>
         </nav>
       </div>
+      {nav && (
+        <div className="border-t md:hidden">
+          <div className="mx-auto w-full max-w-7xl overflow-x-auto px-4 py-2 sm:px-6">{nav}</div>
+        </div>
+      )}
     </header>
   );
 }
