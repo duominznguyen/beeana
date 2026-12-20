@@ -66,6 +66,29 @@ API cache kết quả (gợi ý 1 ngày, reverse 7 ngày) và giới hạn tốc
 
 Các server công cộng này hợp với dev và lượng truy cập nhỏ. Khi chạy thật nên tự host Photon/Nominatim (hoặc dùng nhà cung cấp trả phí) rồi đổi `GEOCODING_PHOTON_URL`, `GEOCODING_NOMINATIM_URL` trong `apps/api/.env`, và đặt `GEOCODING_USER_AGENT` có thông tin liên hệ. Bản đồ phải giữ dòng ghi công "© OpenStreetMap contributors".
 
+### Đặt phòng và thanh toán giả lập
+
+Chưa nối cổng thanh toán thật, không có tiền thật nào được chuyển. Khi khách bấm nút cuối ở trang đặt phòng, API tạo booking `AWAITING_PAYMENT` (giữ lịch 15 phút) rồi chuyển khách tới trang cổng giả lập `/payments/mock/<paymentId>`, không có ô nhập số thẻ, chỉ có ba nút:
+
+- **Thanh toán thành công:** Instant Book thì thu tiền và xác nhận ngay. Request to Book thì chỉ giữ tiền và gửi yêu cầu tới host; host có 24 giờ để chấp nhận (thu tiền) hoặc từ chối (nhả khoản giữ).
+- **Mô phỏng thất bại:** booking vẫn giữ lịch, khách thử lại được cho tới khi hết hạn.
+- **Hủy:** booking hết hạn ngay, lịch được nhả.
+
+Khách cần email đã xác minh và danh tính đã được duyệt mới đặt được. Mọi lệnh gửi tới cổng (giữ, thu, nhả, hoàn tiền) đi qua interface `PaymentProvider` (`apps/api/src/payments/`); hiện chỉ có `MockPaymentProvider`. Thời hạn giữ lịch, thời hạn host trả lời, phí host và bảng chính sách hủy đọc từ bảng `SystemSetting` (`booking.*`, `cancellation.policies`), giá trị mặc định nằm ở `apps/api/src/settings/setting-defaults.ts`.
+
+### Việc định kỳ (cron)
+
+API chạy cron ngay trong tiến trình (`@nestjs/schedule`, `apps/api/src/bookings/bookings.jobs.ts`):
+
+- **Mỗi phút:** hết hạn booking chưa thanh toán đã quá hạn giữ lịch, và yêu cầu đặt phòng host chưa trả lời quá 24 giờ (nhả khoản giữ, báo cho cả hai bên).
+- **Mỗi giờ:** chuyển đặt phòng đã qua giờ trả phòng sang `COMPLETED`.
+
+Mỗi job chọn dòng bằng `FOR UPDATE SKIP LOCKED`, nên chạy nhiều instance API cũng không xử lý trùng. Tắt bằng `CRON_ENABLED=false` trong `apps/api/.env`; test e2e tắt sẵn và gọi thẳng các hàm của job.
+
+### Thông báo
+
+Sự kiện đặt phòng (đặt mới, yêu cầu mới, chấp nhận, từ chối, hết hạn, hủy), kết quả xác minh danh tính và kết quả duyệt listing tạo thông báo trong app (chuông ở header, trang `/notifications`) kèm email. Thông báo được ghi trong cùng transaction với thay đổi trạng thái; email gửi sau khi commit, gửi lỗi thì chỉ ghi log, không làm hỏng thao tác. Web dựng câu chữ và đường dẫn từ `type` + `data` (namespace `Notifications`), nên đổi lời văn không cần sửa dữ liệu đã lưu. Chuông tải lại số chưa đọc mỗi 60 giây và khi tab được focus; realtime qua WebSocket để GĐ 5.
+
 ## Cổng dịch vụ
 
 | Dịch vụ | Địa chỉ |
@@ -122,6 +145,7 @@ Database (`pnpm --filter @beeana/api <lệnh>`):
 - **Upload file:** trình duyệt PUT thẳng lên MinIO bằng URL ký sẵn (`signedUpload`), không đi qua API. Bucket `beeana-public` cho phép đọc công khai, còn bucket `beeana-private` chỉ đọc được qua URL ký có hạn (`signedUrl`).
 - **Tìm kiếm và riêng tư vị trí:** API công khai (`/listings/search`, `/listings/:id`, lịch trống, báo giá, wishlist chia sẻ) chỉ trả listing `PUBLISHED` của host còn hoạt động, và không bao giờ trả tọa độ thật, địa chỉ hay `osmPlaceId`. Lọc theo khung bản đồ chạy trên tọa độ gần đúng (lệch 150–400 m) để không dò được vị trí thật. Lịch công khai chỉ cho biết ngày còn trống hay không, không phân biệt ngày host chặn với ngày đã có khách.
 - **Tính giá** (`apps/api/src/pricing/`): tổng giá từng đêm (giá riêng của ngày nếu có, không thì giá cơ bản), trừ đi **một** mức giảm cao nhất trong các mức đủ điều kiện (tuần, tháng, khai trương). Tìm kiếm, trang chi tiết và đặt phòng (GĐ 4) dùng chung module này. Ngưỡng và tỷ lệ đọc từ bảng `SystemSetting`, cache 60 giây.
+- **Chống đặt trùng:** `POST /bookings` khóa dòng listing (`FOR UPDATE`) rồi mới kiểm tra lịch, nên hai khách đặt cùng ngày thì chỉ một người thành công, người kia nhận `LISTING_DATES_UNAVAILABLE`. Exclusion constraint `Booking_no_overlap` là lưới an toàn cuối cùng. Mọi chuyển trạng thái booking (host chấp nhận, cron hết hạn, khách hủy...) khóa dòng `Booking` rồi đọc lại trạng thái; bên đến sau nhận `BOOKING_STATUS_CONFLICT`. Mỗi chuyển trạng thái ghi một dòng `AuditLog` (`entityType: 'Booking'`), dùng làm dòng thời gian ở trang admin.
 - **URL trang tìm kiếm** là nguồn sự thật: đổi bộ lọc hay trang thì thêm một mục lịch sử (nút Back quay lại được), kéo bản đồ thì chỉ thay URL hiện tại. Bản đồ phân biệt lần di chuyển do code (fit theo điểm đến) với lần do người dùng kéo, và chờ người dùng dừng tay 350 ms mới tải lại kết quả.
 - **Xuất bản listing:** listing chỉ `PUBLISHED` khi admin đã duyệt **và** host đã xác minh danh tính; duyệt cái nào sau thì thao tác đó chuyển listing sang `PUBLISHED`. Mọi transaction có thể xuất bản đều khóa dòng `User` của host trước rồi mới khóa listing (`apps/api/src/listings/listing-locks.ts`), nên hai admin duyệt song song không bỏ sót listing nào. Listing đã duyệt thì host sửa được ngay, không phải duyệt lại; đang chờ duyệt hoặc bị đình chỉ thì không sửa được.
 - **Ảnh xác minh danh tính** nằm trong bucket riêng tư. Mỗi lần admin mở một hồ sơ, API ghi `identity.document.viewed` (kèm IP) vào `AuditLog` trước khi ký URL ảnh có hạn 5 phút.

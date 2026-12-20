@@ -16,8 +16,8 @@
 | 0 | Nền móng | — | S | Xong |
 | 1 | Tài khoản | C1, C2, C3, A2 cơ bản | M | Xong |
 | 2 | Host đăng listing | C5, C8, H1, H2, H3, A3, A8 | L | Xong |
-| 3 | Khách tìm và xem | G1, G2, G3, G6 | M | Xong, chờ review |
-| 4 | Đặt phòng & thanh toán giả lập | G4, G5, H4, C4, A5 | L | Mốc **MVP lõi** |
+| 3 | Khách tìm và xem | G1, G2, G3, G6 | M | Xong |
+| 4 | Đặt phòng & thanh toán giả lập | G4, G5, H4, C4, A5 | L | Xong, chờ review. Mốc **MVP lõi** |
 | 5 | Nhắn tin | G7, H5 | M | |
 | 6 | Sau chuyến đi & thu nhập | G8, H6, H7, H8 | M | Mốc **MVP đầy đủ** |
 | 7 | Quản trị & sẵn sàng ra mắt | A1, A4, A6, A7, C7 | M | |

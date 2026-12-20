@@ -115,7 +115,7 @@ Người dùng báo cáo được listing, người dùng khác, đánh giá ho�
 ### G4. Đặt phòng & thanh toán giả lập
 - Bảng giá chi tiết: số đêm × giá, mức giảm được áp dụng, tổng tiền. **Không có phí dịch vụ phía khách.**
 - **Instant Book:** "Xác nhận và thanh toán" → trang thanh toán giả lập → booking được xác nhận ngay.
-- **Request to Book:** nhập lời nhắn cho host → "Gửi yêu cầu đặt phòng" → tiền được giữ → host có 24h để chấp nhận (thu tiền) hoặc từ chối (trả lại tiền giữ). Quá hạn thì yêu cầu tự hủy.
+- **Request to Book:** nhập lời nhắn cho host → "Gửi yêu cầu đặt phòng" → trang thanh toán giả lập giữ tiền → host có 24h để chấp nhận (thu tiền) hoặc từ chối (trả lại tiền giữ). Quá hạn thì yêu cầu tự hủy.
 - **Chặn khi khách chưa xác minh danh tính:**
   - Nút bước cuối bị khóa: "Xác nhận và thanh toán" với Instant Book, "Gửi yêu cầu đặt phòng" với Request to Book.
   - Chưa gửi hồ sơ: hiện nút "Xác minh danh tính để tiếp tục", dẫn sang luồng C8.
@@ -156,7 +156,7 @@ Mỗi bước tự lưu nháp để quay lại làm tiếp.
 6. Tiêu đề, mô tả
 7. Giá mỗi đêm; giảm giá theo tuần, theo tháng, khuyến mãi khai trương
 8. Hình thức đặt (Instant Book / Request to Book) và yêu cầu với khách
-9. Chính sách hủy, nội quy, giờ check-in/out
+9. Chính sách hủy, nội quy, giờ check-in/out, hướng dẫn nhận phòng (cách vào nhà, mã cửa, wifi…; chỉ khách có booking đã xác nhận mới thấy)
 10. Gửi duyệt (cần email đã xác minh)
 
 Listing chỉ được **xuất bản** khi đủ cả hai điều kiện: **admin đã duyệt** và **host đã xác minh danh tính**.
@@ -251,9 +251,11 @@ Hàng đợi hồ sơ; xem ảnh giấy tờ và selfie cạnh nhau; duyệt ho�
 tạm tính        = tổng giá các đêm (giá riêng của ngày nếu có, không thì giá gốc)
 giảm giá        = MỨC CAO NHẤT trong các mức đủ điều kiện (tuần / tháng / khai trương), không cộng dồn
 khách trả       = tạm tính − giảm giá
-phí host        = khách trả × % phí host
-host nhận       = khách trả − phí host − tiền đã hoàn cho khách (nếu có)
+phí host        = (khách trả − tiền đã hoàn cho khách) × % phí host, làm tròn
+host nhận       = khách trả − tiền đã hoàn cho khách − phí host
 ```
+
+- Phí host tính trên số tiền khách thực trả sau khi hoàn, nên hoàn 100% thì phí host bằng 0 và host nhận 0 (không bao giờ âm). Phí và số host nhận được tính lại mỗi khi booking bị hủy.
 
 - Giá được tính ở server và lưu cố định vào booking lúc đặt.
 - Khuyến mãi khai trương: host bật khi tạo listing. Chỉ đếm booking đã xác nhận; booking bị hủy thì trả lại suất khuyến mãi.
@@ -267,7 +269,10 @@ host nhận       = khách trả − phí host − tiền đã hoàn cho khách 
 | Firm | hủy ≥ 30 ngày trước | 7–30 ngày: hoàn 50% | < 7 ngày |
 | Strict | hủy trong 48h sau khi đặt và còn ≥ 14 ngày đến check-in | ≥ 7 ngày: hoàn 50% | < 7 ngày |
 
-Bảng trên dựa theo Airbnb và được lưu dạng cấu hình. Cần đối chiếu với trang chính sách hiện hành của Airbnb trước khi chốt. Bản MVP chỉ cho hủy trước check-in.
+Bảng trên dựa theo Airbnb và được lưu dạng cấu hình (`cancellation.policies`). Đã đối chiếu ngày 20/12/2026 qua các nguồn bên thứ ba (không tìm được trang chính thức của Airbnb): Airbnb hiện dùng Flexible / Moderate / Limited / Firm, còn Strict chỉ dành cho host được mời. Beeana giữ nguyên bảng 4 chính sách trên cho MVP. Bản MVP chỉ cho hủy trước check-in.
+
+- Mốc tính là **giờ nhận phòng** theo múi giờ của listing (giờ check-in sớm nhất host đặt, mặc định 14:00). Mốc "48h sau khi đặt" của Strict tính từ lúc khách hoàn tất bước thanh toán.
+- Flexible hủy sát giờ: phần không hoàn của đêm đầu = giá đêm đầu × khách trả / tạm tính, để mức giảm giá được chia đều cho các đêm.
 
 ### Các quy tắc khác
 - **Chống đặt trùng:**
