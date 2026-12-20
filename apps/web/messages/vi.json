@@ -27,7 +27,8 @@
       "trips": "Chuyến đi",
       "trip": "Chi tiết chuyến đi",
       "hostReservations": "Đặt phòng",
-      "hostReservation": "Chi tiết đặt phòng"
+      "hostReservation": "Chi tiết đặt phòng",
+      "adminBookings": "Đặt phòng"
     }
   },
   "Common": {
@@ -267,6 +268,7 @@
       "overview": "Tổng quan",
       "listings": "Duyệt chỗ ở",
       "identity": "Xác minh danh tính",
+      "bookings": "Đặt phòng",
       "users": "Người dùng",
       "backToSite": "Về trang Beeana"
     },
@@ -346,6 +348,20 @@
       "listing_unlisted": "Chủ nhà tạm ẩn chỗ ở",
       "listing_relisted": "Chủ nhà hiện lại chỗ ở",
       "listing_published": "Chỗ ở bắt đầu hiển thị (chủ nhà đã xác minh danh tính)",
+      "booking_created": "Khách bấm đặt phòng, lịch được giữ chờ thanh toán",
+      "booking_payment_failed": "Thanh toán thất bại",
+      "booking_confirmed": "Thanh toán thành công, đặt phòng được xác nhận",
+      "booking_requested": "Đã giữ tiền, yêu cầu được gửi tới chủ nhà",
+      "booking_accepted": "Chủ nhà chấp nhận yêu cầu, tiền giữ được thu",
+      "booking_declined": "Chủ nhà từ chối yêu cầu, tiền giữ được nhả",
+      "booking_withdrawn": "Khách rút yêu cầu, tiền giữ được nhả",
+      "booking_cancelled_by_guest": "Khách hủy đặt phòng",
+      "booking_cancelled_by_host": "Chủ nhà hủy đặt phòng, hoàn 100% cho khách",
+      "booking_completed": "Chuyến đi hoàn thành",
+      "booking_expired_payment": "Hết thời gian thanh toán, lịch được nhả",
+      "booking_expired_cancelled": "Khách hủy ở cổng thanh toán, lịch được nhả",
+      "booking_expired_superseded": "Khách đặt lại cùng chỗ ở, đặt phòng chưa thanh toán này bị thay",
+      "booking_expired_host_response": "Chủ nhà không trả lời kịp, tiền giữ được nhả",
       "unknown": "Thao tác khác ({action})",
       "empty": "Chưa có thao tác nào.",
       "by": "bởi {name}",
@@ -1286,6 +1302,70 @@
         "confirm": "Hủy đặt phòng"
       }
     }
+  },
+  "AdminBookings": {
+    "title": "Đặt phòng",
+    "all": "Tất cả",
+    "filter": "Lọc theo trạng thái",
+    "search": "Tìm đặt phòng",
+    "searchPlaceholder": "Mã đặt phòng, email khách hoặc chủ nhà, tên chỗ ở",
+    "searchSubmit": "Tìm",
+    "empty": "Không có đặt phòng nào khớp.",
+    "booking": "Đặt phòng",
+    "guest": "Khách",
+    "host": "Chủ nhà",
+    "stay": "Ngày ở",
+    "guests": "Số khách",
+    "total": "Tổng tiền",
+    "status": "Trạng thái",
+    "back": "Đặt phòng",
+    "stayTitle": "Chuyến đi",
+    "cancellation": "Chính sách hủy",
+    "guestMessage": "Lời nhắn của khách",
+    "reason": "Lý do hủy hoặc từ chối",
+    "createdAt": "Tạo lúc",
+    "submittedAt": "Hoàn tất thanh toán lúc",
+    "expiresAt": "Hạn hiện tại",
+    "confirmedAt": "Xác nhận lúc",
+    "declinedAt": "Từ chối lúc",
+    "cancelledAt": "Hủy lúc",
+    "completedAt": "Hoàn thành lúc",
+    "moneyTitle": "Tiền",
+    "refunded": "Đã hoàn cho khách",
+    "hostFee": "Phí chủ nhà ({percent})",
+    "hostPayout": "Chủ nhà nhận",
+    "payoutPaid": "Đã chi trả {amount} cho chủ nhà lúc {date}.",
+    "payoutScheduled": "Sẽ chi trả {amount} cho chủ nhà lúc {date}.",
+    "noPayout": "Chưa có lịch chi trả cho chủ nhà (chi trả giả lập có ở giai đoạn sau).",
+    "paymentsTitle": "Giao dịch",
+    "noPayments": "Chưa có lần thanh toán nào.",
+    "paymentCreated": "Tạo {date}",
+    "paymentStep": {
+      "authorizedAt": "Giữ tiền {date}",
+      "capturedAt": "Thu tiền {date}",
+      "voidedAt": "Nhả tiền {date}",
+      "failedAt": "Thất bại {date}"
+    },
+    "paymentStatus": {
+      "PENDING": "Chờ thanh toán",
+      "AUTHORIZED": "Đã giữ tiền",
+      "CAPTURED": "Đã thu",
+      "VOIDED": "Đã nhả",
+      "FAILED": "Thất bại"
+    },
+    "refundStatus": {
+      "PENDING": "đang xử lý",
+      "SUCCEEDED": "thành công",
+      "FAILED": "thất bại"
+    },
+    "refundLine": "Hoàn {amount} ({status}) lúc {date}",
+    "failureReason": {
+      "card_declined": "Thẻ bị từ chối (mô phỏng)",
+      "expired": "Hết thời gian giữ chỗ",
+      "cancelled": "Khách hủy ở cổng thanh toán",
+      "superseded": "Khách đặt lại, lần thanh toán này bị thay"
+    },
+    "historyTitle": "Lịch sử"
   },
   "Wishlists": {
     "title": "Danh sách yêu thích",

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "@/i18n/navigation";
 
 interface AdminSearchProps {
-  pathname: "/admin/listings";
+  pathname: "/admin/listings" | "/admin/bookings";
   label: string;
   placeholder: string;
   submit: string;

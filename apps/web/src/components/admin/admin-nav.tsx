@@ -1,6 +1,6 @@
 "use client";
 
-import { HouseIcon, IdCardIcon, LayoutDashboardIcon, UsersIcon } from "lucide-react";
+import { CalendarCheckIcon, HouseIcon, IdCardIcon, LayoutDashboardIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/admin", key: "overview", icon: LayoutDashboardIcon },
   { href: "/admin/listings", key: "listings", icon: HouseIcon },
   { href: "/admin/identity", key: "identity", icon: IdCardIcon },
+  { href: "/admin/bookings", key: "bookings", icon: CalendarCheckIcon },
   { href: "/admin/users", key: "users", icon: UsersIcon },
 ] as const;
 
