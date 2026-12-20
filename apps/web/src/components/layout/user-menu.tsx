@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUserOrNull } from "@/lib/auth/session";
 import { UserMenuDropdown, type UserMenuMode } from "./user-menu-dropdown";
 
 /**
- * Góc phải header: menu tài khoản khi đã đăng nhập, nút đăng nhập/đăng ký khi chưa.
+ * Góc phải header: chuông thông báo và menu tài khoản khi đã đăng nhập, nút đăng nhập/đăng ký khi chưa.
  * Đọc phiên nên phải đặt trong <Suspense>.
  */
 export async function UserMenu({ mode }: { mode: UserMenuMode }) {
@@ -26,16 +27,19 @@ export async function UserMenu({ mode }: { mode: UserMenuMode }) {
   }
 
   return (
-    <UserMenuDropdown
-      mode={mode}
-      user={{
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        avatarUrl: user.avatarUrl,
-        isAdmin: user.role === "ADMIN",
-      }}
-    />
+    <>
+      <NotificationBell />
+      <UserMenuDropdown
+        mode={mode}
+        user={{
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          avatarUrl: user.avatarUrl,
+          isAdmin: user.role === "ADMIN",
+        }}
+      />
+    </>
   );
 }

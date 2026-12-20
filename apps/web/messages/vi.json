@@ -20,7 +20,8 @@
       "adminListings": "Duyệt chỗ ở",
       "adminIdentity": "Xác minh danh tính",
       "search": "Tìm chỗ ở",
-      "wishlists": "Danh sách yêu thích"
+      "wishlists": "Danh sách yêu thích",
+      "notifications": "Thông báo"
     }
   },
   "Common": {
@@ -33,7 +34,9 @@
     "becomeHost": "Cho thuê chỗ ở qua Beeana",
     "login": "Đăng nhập",
     "signup": "Đăng ký",
-    "openUserMenu": "Mở menu tài khoản"
+    "openUserMenu": "Mở menu tài khoản",
+    "notifications": "Thông báo",
+    "unreadNotifications": "Thông báo, {count, plural, =0 {không có thông báo mới} other {# thông báo chưa đọc}}"
   },
   "Footer": {
     "rights": "© Beeana",
@@ -1025,5 +1028,38 @@
     "cancel": "Hủy",
     "sharedBy": "Danh sách của {name}",
     "sharedEmpty": "Danh sách này chưa có chỗ ở nào."
+  },
+  "Notifications": {
+    "title": "Thông báo",
+    "markAllRead": "Đánh dấu tất cả là đã đọc",
+    "viewAll": "Xem tất cả thông báo",
+    "empty": "Bạn chưa có thông báo nào.",
+    "loadFailed": "Không tải được thông báo. Vui lòng thử lại.",
+    "loadMore": "Xem thêm",
+    "unread": "Chưa đọc",
+    "messages": {
+      "bookingConfirmedGuest": "Đặt phòng tại {title} ({dates}) đã được xác nhận. Xem địa chỉ và hướng dẫn nhận phòng.",
+      "bookingConfirmedHost": "{name} đã đặt {title} ({dates}).",
+      "requestReceived": "{name} gửi yêu cầu đặt {title} ({dates}). Hãy trả lời trước {deadline}.",
+      "requestAccepted": "{name} đã chấp nhận yêu cầu đặt {title} ({dates}).",
+      "requestDeclined": "{name} không thể nhận yêu cầu đặt {title} ({dates}). Khoản tiền giữ đã được hoàn lại.",
+      "requestExpiredGuest": "Yêu cầu đặt {title} ({dates}) đã hết hạn vì host chưa trả lời. Khoản tiền giữ đã được hoàn lại.",
+      "requestExpiredHost": "Yêu cầu của {name} đặt {title} ({dates}) đã hết hạn vì chưa được trả lời.",
+      "withdrawnGuest": "Bạn đã rút yêu cầu đặt {title} ({dates}). Khoản tiền giữ đã được hoàn lại.",
+      "withdrawnHost": "{name} đã rút yêu cầu đặt {title} ({dates}).",
+      "cancelledByGuestGuest": "Bạn đã hủy đặt phòng tại {title} ({dates}). Số tiền được hoàn: {refund}.",
+      "cancelledByGuestHost": "{name} đã hủy đặt phòng tại {title} ({dates}). Các ngày này đã được mở lại.",
+      "cancelledByHostGuest": "{name} đã hủy đặt phòng tại {title} ({dates}). Bạn được hoàn toàn bộ {refund}.",
+      "cancelledByHostHost": "Bạn đã hủy đặt phòng của {name} tại {title} ({dates}).",
+      "identityVerifiedResume": "Danh tính của bạn đã được xác minh. Tiếp tục đặt {title} ({dates}).",
+      "identityVerifiedPublished": "Danh tính của bạn đã được xác minh và {count} chỗ ở đã duyệt vừa được công khai.",
+      "identityVerified": "Danh tính của bạn đã được xác minh. Giờ bạn có thể đặt phòng.",
+      "identityRejected": "Hồ sơ xác minh danh tính chưa được duyệt: {reason}",
+      "listingApproved": "{title} đã được duyệt. Xác minh danh tính để công khai chỗ ở.",
+      "listingPublished": "{title} đã được công khai, khách đã có thể đặt.",
+      "listingRejected": "{title} chưa được duyệt: {reason}",
+      "listingSuspended": "{title} đã bị tạm ẩn: {reason}",
+      "generic": "Bạn có một thông báo mới."
+    }
   }
 }
