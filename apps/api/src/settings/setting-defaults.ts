@@ -44,6 +44,8 @@ export const SETTING_DEFAULTS = {
   'review.windowDays': 14,
   /** Payout giả lập được chi sau check-in bao lâu */
   'payout.delayHoursAfterCheckIn': 24,
+  /** Email báo tin nhắn mới chỉ gửi sau chừng này phút nếu người nhận vẫn chưa đọc */
+  'message.emailDelayMinutes': 5,
   'discount.weeklyMinNights': 7,
   'discount.monthlyMinNights': 28,
   'discount.newListingPromo': { percent: 20, bookings: 3 },

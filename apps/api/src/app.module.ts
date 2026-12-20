@@ -21,6 +21,7 @@ import { IdentityModule } from './identity/identity.module.js';
 import { ListingsModule } from './listings/listings.module.js';
 import { WishlistsModule } from './wishlists/wishlists.module.js';
 import { createMailOptions } from './mail/mail.config.js';
+import { MessagingModule } from './messaging/messaging.module.js';
 import { NoticeMail } from './mail/notice.mail.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -79,6 +80,7 @@ import { UsersModule } from './users/users.module.js';
     WishlistsModule,
     IdentityModule,
     NotificationsModule,
+    MessagingModule,
     BookingsModule,
     AdminModule,
   ],

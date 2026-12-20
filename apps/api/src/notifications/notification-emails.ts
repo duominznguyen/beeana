@@ -94,6 +94,16 @@ export function renderNotificationEmail(
         action: { label: body.actionLabel, url: recipient.url },
       };
     }
+    case 'NEW_MESSAGE': {
+      const { senderName, listingTitle, preview, count } = content.data;
+      return {
+        subject: `Tin nhắn mới từ ${senderName} · ${listingTitle}`,
+        heading: count > 1 ? `${senderName} đã gửi ${count} tin nhắn` : `${senderName} đã nhắn tin cho bạn`,
+        paragraphs: [greeting, `“${preview}”`],
+        action: { label: 'Trả lời', url: recipient.url },
+        footnote: 'Mỗi cuộc trò chuyện chỉ gửi một email cho tới khi bạn mở tin nhắn trên Beeana.',
+      };
+    }
     default:
       return null;
   }

@@ -122,6 +122,25 @@ describe('renderNotificationEmail', () => {
     expect(render({ type: 'LISTING_SUSPENDED', data }).body).toContain('tạm ẩn');
   });
 
+  it('quotes the latest message and counts the unread ones', () => {
+    const data = {
+      audience: 'host' as const,
+      conversationId: 'c1',
+      listingTitle: 'Nhà gỗ',
+      senderName: 'Khoa',
+      preview: 'Nhà còn trống cuối tuần này không?',
+      count: 1,
+    };
+    const single = renderNotificationEmail({ type: 'NEW_MESSAGE', data }, recipient)!;
+    expect(single.subject).toBe('Tin nhắn mới từ Khoa · Nhà gỗ');
+    expect(single.heading).toBe('Khoa đã nhắn tin cho bạn');
+    expect(single.paragraphs).toContain('“Nhà còn trống cuối tuần này không?”');
+    expect(single.action).toEqual({ label: 'Trả lời', url: recipient.url });
+    expect(
+      renderNotificationEmail({ type: 'NEW_MESSAGE', data: { ...data, count: 3 } }, recipient)!.heading,
+    ).toBe('Khoa đã gửi 3 tin nhắn');
+  });
+
   it('has no email for types without one yet', () => {
     expect(renderNotificationEmail({ type: 'PAYOUT_PAID', data: {} }, recipient)).toBeNull();
   });
@@ -158,6 +177,16 @@ describe('notificationPath', () => {
     expect(notificationPath({ type: 'IDENTITY_VERIFIED', data: {} })).toBe('/account/identity-verification');
     expect(notificationPath({ type: 'IDENTITY_REJECTED', data: { resume } })).toBe(
       '/account/identity-verification?listingId=l1&checkIn=2027-01-04&checkOut=2027-01-06&guests=2',
+    );
+  });
+
+  it('links new messages to the inbox of the recipient', () => {
+    const data = { conversationId: 'c1', listingTitle: 'Nhà', senderName: 'Khoa', preview: 'Chào', count: 1 };
+    expect(notificationPath({ type: 'NEW_MESSAGE', data: { ...data, audience: 'host' } })).toBe(
+      '/host/inbox/c1',
+    );
+    expect(notificationPath({ type: 'NEW_MESSAGE', data: { ...data, audience: 'guest' } })).toBe(
+      '/messages/c1',
     );
   });
 
