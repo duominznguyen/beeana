@@ -2,9 +2,9 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { APPROX_LOCATION_RADIUS_METERS, type GeoPosition } from "@beeana/shared";
-import { Layer, Map as MapView, NavigationControl, Source } from "@vis.gl/react-maplibre";
+import { Layer, Map as MapView, Marker, NavigationControl, Source } from "@vis.gl/react-maplibre";
 import type { StyleSpecification } from "maplibre-gl";
-import { TriangleAlertIcon } from "lucide-react";
+import { MapPinIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,8 +17,9 @@ const CIRCLE_COLOR = "#c2410c";
 /**
  * Khu vực có chỗ ở: vòng tròn quanh vị trí gần đúng, đủ rộng để chứa vị trí thật.
  * Không cho phóng quá gần để vòng tròn không bị hiểu là một địa chỉ cụ thể.
+ * `exact`: vị trí thật, ghim chính xác (chỉ cho khách có đặt phòng đã xác nhận).
  */
-export default function LocationMap({ position }: { position: GeoPosition }) {
+export default function LocationMap({ position, exact = false }: { position: GeoPosition; exact?: boolean }) {
   const t = useTranslations("ListingPage");
   const [style, setStyle] = useState<StyleSpecification | null>(null);
   const [failed, setFailed] = useState(false);
@@ -60,10 +61,10 @@ export default function LocationMap({ position }: { position: GeoPosition }) {
     <MapView
       mapLib={maplibre}
       mapStyle={style}
-      initialViewState={{ longitude: position.lng, latitude: position.lat, zoom: 14 }}
+      initialViewState={{ longitude: position.lng, latitude: position.lat, zoom: exact ? 16 : 14 }}
       style={{ width: "100%", height: "100%" }}
       minZoom={9}
-      maxZoom={15}
+      maxZoom={exact ? 19 : 15}
       scrollZoom={false}
       dragRotate={false}
       touchPitch={false}
@@ -75,10 +76,20 @@ export default function LocationMap({ position }: { position: GeoPosition }) {
       onError={() => !loaded && setFailed(true)}
     >
       <NavigationControl position="top-right" showCompass={false} />
-      <Source id="listing-area" type="geojson" data={circle}>
-        <Layer id="listing-area-fill" type="fill" paint={{ "fill-color": CIRCLE_COLOR, "fill-opacity": 0.18 }} />
-        <Layer id="listing-area-line" type="line" paint={{ "line-color": CIRCLE_COLOR, "line-width": 2 }} />
-      </Source>
+      {exact ? (
+        <Marker latitude={position.lat} longitude={position.lng} anchor="bottom">
+          <MapPinIcon
+            className="size-10 fill-primary text-primary-foreground drop-shadow-md"
+            strokeWidth={1.5}
+            aria-label={t("exactPin")}
+          />
+        </Marker>
+      ) : (
+        <Source id="listing-area" type="geojson" data={circle}>
+          <Layer id="listing-area-fill" type="fill" paint={{ "fill-color": CIRCLE_COLOR, "fill-opacity": 0.18 }} />
+          <Layer id="listing-area-line" type="line" paint={{ "line-color": CIRCLE_COLOR, "line-width": 2 }} />
+        </Source>
+      )}
     </MapView>
   );
 }

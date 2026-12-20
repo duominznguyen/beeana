@@ -23,7 +23,9 @@
       "wishlists": "Danh sách yêu thích",
       "notifications": "Thông báo",
       "checkout": "Xác nhận đặt phòng",
-      "mockGateway": "Cổng thanh toán giả lập"
+      "mockGateway": "Cổng thanh toán giả lập",
+      "trips": "Chuyến đi",
+      "trip": "Chi tiết chuyến đi"
     }
   },
   "Common": {
@@ -106,6 +108,7 @@
   "UserMenu": {
     "account": "Tài khoản",
     "profile": "Hồ sơ công khai",
+    "trips": "Chuyến đi",
     "wishlists": "Danh sách yêu thích",
     "hostMode": "Chuyển sang chế độ chủ nhà",
     "guestMode": "Chuyển sang chế độ khách",
@@ -945,6 +948,7 @@
     "noAmenities": "Chủ nhà chưa liệt kê tiện nghi.",
     "location": "Vị trí",
     "locationHint": "Vòng tròn là khu vực có chỗ ở. Địa chỉ chính xác được gửi cho bạn sau khi đặt phòng thành công.",
+    "exactPin": "Vị trí chính xác của chỗ ở",
     "mapUnavailable": "Không tải được bản đồ.",
     "rules": "Nội quy",
     "checkInWindow": "Nhận phòng từ {start} đến {end}",
@@ -1084,6 +1088,100 @@
     "rebook": "Quay lại chỗ ở",
     "closedTitle": "Lần thanh toán này đã đóng",
     "closed": "Xem trạng thái mới nhất của đặt phòng ở trang chuyến đi."
+  },
+  "Booking": {
+    "status": {
+      "AWAITING_PAYMENT": "Chờ thanh toán",
+      "PENDING_HOST_APPROVAL": "Chờ chủ nhà xác nhận",
+      "CONFIRMED": "Đã xác nhận",
+      "COMPLETED": "Đã hoàn thành",
+      "DECLINED": "Bị từ chối",
+      "EXPIRED": "Đã hết hạn",
+      "CANCELLED_BY_GUEST": "Khách đã hủy",
+      "CANCELLED_BY_HOST": "Chủ nhà đã hủy"
+    }
+  },
+  "Trips": {
+    "title": "Chuyến đi",
+    "tabsLabel": "Lọc chuyến đi",
+    "tabs": {
+      "upcoming": "Sắp tới",
+      "past": "Đã qua",
+      "cancelled": "Đã hủy"
+    },
+    "empty": {
+      "upcoming": "Bạn chưa có chuyến đi nào sắp tới.",
+      "past": "Bạn chưa có chuyến đi nào đã hoàn thành.",
+      "cancelled": "Không có đặt phòng nào bị hủy, từ chối hay hết hạn."
+    },
+    "startSearching": "Bắt đầu tìm chỗ ở",
+    "hostedBy": "Chủ nhà: {name}",
+    "respondBy": "Chủ nhà trả lời trước {deadline}",
+    "firstPage": "Trang đầu",
+    "nextPage": "Trang sau",
+    "backToTrips": "Chuyến đi",
+    "code": "Mã đặt phòng",
+    "details": "Chi tiết chuyến đi",
+    "checkIn": "Nhận phòng",
+    "checkOut": "Trả phòng",
+    "guests": "Khách",
+    "guestCount": "{count} khách",
+    "whereTitle": "Địa điểm",
+    "addressHidden": "Địa chỉ chính xác và hướng dẫn nhận phòng sẽ hiện ở đây khi đặt phòng được xác nhận.",
+    "instructionsTitle": "Hướng dẫn nhận phòng",
+    "noInstructions": "Chủ nhà chưa thêm hướng dẫn. Hãy liên hệ chủ nhà trước ngày nhận phòng.",
+    "rulesTitle": "Nội quy",
+    "hostTitle": "Chủ nhà",
+    "yourMessage": "Lời nhắn của bạn",
+    "cancellationTitle": "Chính sách hủy",
+    "cancelClosed": "Đã qua giờ nhận phòng nên không thể hủy đặt phòng này.",
+    "priceTitle": "Chi tiết giá",
+    "paid": "Đã thanh toán",
+    "held": "Đang giữ",
+    "refunded": "Đã hoàn",
+    "heldHint": "Khoản giữ chỉ bị thu khi chủ nhà chấp nhận, và được nhả ngay nếu chủ nhà từ chối, không trả lời kịp hoặc bạn rút yêu cầu.",
+    "notice": {
+      "awaitingPaymentTitle": "Chưa hoàn tất thanh toán",
+      "awaitingPayment": "Những ngày này được giữ cho bạn tới {deadline}. Hoàn tất thanh toán để gửi đặt phòng.",
+      "continuePayment": "Tiếp tục thanh toán",
+      "unpaidTitle": "Đặt phòng chưa được gửi",
+      "unpaid": "Đặt phòng đã hết thời gian giữ chỗ trước khi thanh toán xong, nên chưa được gửi tới chủ nhà. Bạn không bị trừ tiền.",
+      "pendingTitle": "Đang chờ chủ nhà trả lời",
+      "pending": "{name} có tới {deadline} để trả lời. Số tiền {held} đang được giữ và chỉ bị thu khi chủ nhà chấp nhận.",
+      "confirmedTitle": "Đặt phòng đã được xác nhận",
+      "confirmed": "Địa chỉ chính xác và hướng dẫn nhận phòng ở bên dưới. Chúc bạn có chuyến đi vui vẻ!",
+      "completedTitle": "Chuyến đi đã kết thúc",
+      "completed": "Cảm ơn bạn đã ở cùng {name}.",
+      "declinedTitle": "Chủ nhà đã từ chối yêu cầu",
+      "reason": "Lý do: {reason}",
+      "released": "Khoản giữ đã được nhả, bạn không bị trừ tiền.",
+      "searchAgain": "Tìm chỗ ở khác",
+      "requestExpiredTitle": "Yêu cầu đã hết hạn",
+      "requestExpired": "{name} không trả lời kịp. Khoản giữ đã được nhả, bạn không bị trừ tiền.",
+      "cancelledByGuestTitle": "Bạn đã hủy đặt phòng",
+      "cancelledByGuest": "Đã hoàn {refund} theo chính sách hủy.",
+      "cancelledNoRefund": "Theo chính sách hủy, đặt phòng này không được hoàn tiền.",
+      "withdrawnTitle": "Bạn đã rút yêu cầu",
+      "cancelledByHostTitle": "Chủ nhà đã hủy đặt phòng",
+      "cancelledByHost": "Bạn được hoàn toàn bộ {refund}."
+    },
+    "cancel": {
+      "trigger": "Hủy đặt phòng",
+      "title": "Hủy đặt phòng?",
+      "withdrawTrigger": "Rút yêu cầu",
+      "withdrawTitle": "Rút yêu cầu đặt phòng?",
+      "loading": "Đang tính số tiền được hoàn...",
+      "withdrawDescription": "Khoản giữ {total} sẽ được nhả ngay và chủ nhà sẽ nhận được thông báo.",
+      "refund": "Nếu hủy bây giờ, bạn được hoàn {refund} trên tổng {total} ({percent}%).",
+      "refundExceptFirstNight": "Nếu hủy bây giờ, bạn được hoàn {refund} trên tổng {total}: toàn bộ trừ đêm đầu.",
+      "noRefund": "Theo chính sách hủy, hủy bây giờ sẽ không được hoàn tiền.",
+      "scheduleTitle": "Các mốc hoàn tiền",
+      "reason": "Lý do (không bắt buộc)",
+      "reasonHint": "Chủ nhà sẽ thấy lý do này.",
+      "keep": "Giữ đặt phòng",
+      "confirm": "Xác nhận hủy",
+      "withdrawConfirm": "Rút yêu cầu"
+    }
   },
   "Wishlists": {
     "title": "Danh sách yêu thích",

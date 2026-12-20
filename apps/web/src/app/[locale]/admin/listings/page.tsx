@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { StatusTabs } from "@/components/admin/status-tabs";
+import { StatusTabs } from "@/components/layout/status-tabs";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
