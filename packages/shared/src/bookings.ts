@@ -205,6 +205,7 @@ export interface MockPaymentSession {
     id: string;
     code: string;
     status: BookingStatus;
+    listingId: string;
     listingTitle: string;
     checkIn: string;
     checkOut: string;

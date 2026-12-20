@@ -511,6 +511,7 @@ function toSession(payment: SessionPayment): MockPaymentSession {
       id: booking.id,
       code: booking.code,
       status: booking.status,
+      listingId: booking.listingId,
       listingTitle: booking.listing.title ?? '',
       checkIn: toDay(booking.checkIn),
       checkOut: toDay(booking.checkOut),

@@ -156,7 +156,7 @@ describe('Bookings (e2e)', () => {
         status: 'PENDING',
         intent: 'CAPTURE',
         amount: quote.quote.total,
-        booking: { code: created.code, status: 'AWAITING_PAYMENT', checkIn: day(30), guestCount: 2 },
+        booking: { code: created.code, status: 'AWAITING_PAYMENT', listingId, checkIn: day(30), guestCount: 2 },
       });
       // Người khác không mở được cổng hay chuyến đi
       await http().get(`/payments/mock/${created.paymentId}`).set('Cookie', outsider.cookie).expect(404);
