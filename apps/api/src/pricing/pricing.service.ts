@@ -81,13 +81,14 @@ export class PricingService {
     return byListing;
   }
 
-  /** Báo giá một listing. Không kiểm tra lịch trống, số đêm hay quyền xem: việc của nơi gọi. */
+  /**
+   * Báo giá một listing. Không kiểm tra lịch trống, số đêm hay quyền xem: việc của nơi gọi.
+   * Truy vấn chạy lần lượt: trong một transaction mọi truy vấn đi chung một kết nối, không chạy song song được.
+   */
   async quote(db: Db, listingId: string, checkIn: string, checkOut: string): Promise<StayQuote> {
-    const [row, rules, overrides] = await Promise.all([
-      db.listing.findUnique({ where: { id: listingId }, select: pricingSelect }),
-      this.rules(),
-      this.overrides(db, [listingId], checkIn, checkOut),
-    ]);
+    const row = await db.listing.findUnique({ where: { id: listingId }, select: pricingSelect });
+    const rules = await this.rules();
+    const overrides = await this.overrides(db, [listingId], checkIn, checkOut);
     if (!row) {
       throw new NotFoundException();
     }

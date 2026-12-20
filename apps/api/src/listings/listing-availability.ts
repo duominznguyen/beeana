@@ -27,13 +27,40 @@ export function holdingBookings(db: Db, listingId: string, from: Date, to: Date)
   });
 }
 
+export interface AvailabilityOptions {
+  /**
+   * Khách đang xem trang đặt phòng: booking chờ thanh toán của chính khách này không tính là kín,
+   * vì bấm đặt lại thì booking dở đó được thay thế (khách quay lại từ cổng thanh toán).
+   */
+  guestId?: string;
+  now?: Date;
+}
+
+/**
+ * Booking đang giữ lịch. Booking chờ thanh toán đã quá hạn thì không tính (cron sắp nhả,
+ * và đặt phòng mới nhả ngay trong transaction của nó).
+ */
+function holdingBookingWhere({ guestId, now = new Date() }: AvailabilityOptions): Prisma.BookingWhereInput {
+  return {
+    status: { in: HOLDING_BOOKING_STATUSES },
+    NOT: [
+      { status: 'AWAITING_PAYMENT', expiresAt: { lte: now } },
+      ...(guestId ? [{ status: 'AWAITING_PAYMENT' as const, guestId }] : []),
+    ],
+  };
+}
+
 /**
  * Điều kiện để listing nhận được kỳ ở từ `checkIn` tới `checkOut`: số đêm trong khoảng
  * tối thiểu/tối đa, không đêm nào bị host chặn hay đã có booking giữ. Ngày trả phòng không phải
  * một đêm của kỳ ở, nên trùng ngày nhận phòng của booking khác vẫn được.
  * Dùng chung cho tìm kiếm, báo giá và đặt phòng (GĐ 4).
  */
-export function stayAvailableWhere(checkIn: string, checkOut: string): Prisma.ListingWhereInput {
+export function stayAvailableWhere(
+  checkIn: string,
+  checkOut: string,
+  options: AvailabilityOptions = {},
+): Prisma.ListingWhereInput {
   const nights = daysBetween(checkIn, checkOut);
   const start = toDate(checkIn);
   const end = toDate(checkOut);
@@ -42,7 +69,7 @@ export function stayAvailableWhere(checkIn: string, checkOut: string): Prisma.Li
     maxNights: { gte: nights },
     calendarDays: { none: { isBlocked: true, date: { gte: start, lt: end } } },
     bookings: {
-      none: { status: { in: HOLDING_BOOKING_STATUSES }, checkIn: { lt: end }, checkOut: { gt: start } },
+      none: { ...holdingBookingWhere(options), checkIn: { lt: end }, checkOut: { gt: start } },
     },
   };
 }
@@ -55,6 +82,7 @@ export async function assertStayBookable(
   db: Db,
   listing: { id: string; maxGuests: number; minNights: number; maxNights: number },
   stay: { checkIn: string; checkOut: string; guests: number },
+  options: AvailabilityOptions = {},
 ): Promise<void> {
   if (stay.guests > listing.maxGuests) {
     throw new AppException(
@@ -72,7 +100,7 @@ export async function assertStayBookable(
     );
   }
   const available = await db.listing.count({
-    where: { id: listing.id, ...stayAvailableWhere(stay.checkIn, stay.checkOut) },
+    where: { id: listing.id, ...stayAvailableWhere(stay.checkIn, stay.checkOut, options) },
   });
   if (available === 0) {
     throw new AppException(

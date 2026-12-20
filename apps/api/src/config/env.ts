@@ -21,6 +21,11 @@ export const envSchema = z.object({
    * đứng sau proxy. Mặc định chỉ tin proxy trên cùng máy (Next.js khi dev).
    */
   TRUST_PROXY: z.string().default('loopback'),
+  /**
+   * Chạy cron job (hết hạn booking chờ thanh toán / chờ host, hoàn tất chuyến đi). Job chọn dòng bằng
+   * SKIP LOCKED nên nhiều tiến trình cùng bật vẫn an toàn. Test e2e tắt để tự gọi job.
+   */
+  CRON_ENABLED: z.stringbool().default(true),
 
   DATABASE_URL: z.url(),
 

@@ -36,13 +36,13 @@ export class GuestFixtures {
 
   async user(
     label: string,
-    options: { identityVerified?: boolean; superhost?: boolean; signIn?: boolean } = {},
-  ): Promise<{ id: string; cookie: string }> {
+    options: { emailVerified?: boolean; identityVerified?: boolean; superhost?: boolean; signIn?: boolean } = {},
+  ): Promise<{ id: string; email: string; cookie: string }> {
     const email = uniqueEmail(label);
     const user = await this.prisma.user.create({
       data: {
         email,
-        emailVerifiedAt: new Date(),
+        emailVerifiedAt: options.emailVerified === false ? null : new Date(),
         identityVerifiedAt: options.identityVerified === false ? null : new Date(),
         isSuperhost: options.superhost ?? false,
         passwordHash: await this.app.get(PasswordHasher).hash(PASSWORD),
@@ -52,7 +52,7 @@ export class GuestFixtures {
     });
     this.userIds.push(user.id);
     if (options.signIn === false) {
-      return { id: user.id, cookie: '' };
+      return { id: user.id, email, cookie: '' };
     }
     const res = await request(this.app.getHttpServer())
       .post('/auth/sign-in')
@@ -60,7 +60,7 @@ export class GuestFixtures {
       .expect(200);
     const header = res.headers['set-cookie'] as unknown as string[];
     const cookie = header.find((value) => value.startsWith('__Host-sid='))!.split(';')[0];
-    return { id: user.id, cookie };
+    return { id: user.id, email, cookie };
   }
 
   /** Một nhóm tiện nghi riêng cho lần chạy, trả về key của từng tiện nghi theo tên ngắn */
@@ -145,10 +145,17 @@ export class GuestFixtures {
     return listing.id;
   }
 
-  /** Booking giữ các đêm từ `checkIn` tới trước `checkOut` */
-  async booking(listingId: string, hostId: string, guestId: string, checkIn: string, checkOut: string) {
+  /** Booking đã xác nhận giữ các đêm từ `checkIn` tới trước `checkOut` (không có lần thanh toán) */
+  async booking(
+    listingId: string,
+    hostId: string,
+    guestId: string,
+    checkIn: string,
+    checkOut: string,
+    data: Partial<Prisma.BookingUncheckedCreateInput> = {},
+  ): Promise<string> {
     const nights = Math.round((toDate(checkOut).getTime() - toDate(checkIn).getTime()) / 86_400_000);
-    await this.prisma.booking.create({
+    const booking = await this.prisma.booking.create({
       data: {
         code: `E2E${randomUUID().slice(0, 7).toUpperCase()}`,
         listingId,
@@ -168,13 +175,26 @@ export class GuestFixtures {
         hostFeeAmount: 150_000n,
         hostPayout: 850_000n,
         cancellationPolicy: 'FLEXIBLE',
+        submittedAt: new Date(),
+        confirmedAt: new Date(),
+        ...data,
       },
     });
+    return booking.id;
   }
 
   async cleanup(): Promise<void> {
     const prisma = this.prisma;
-    await prisma.booking.deleteMany({ where: { listingId: { in: this.listingIds } } });
+    const bookings = await prisma.booking.findMany({
+      where: { OR: [{ listingId: { in: this.listingIds } }, { guestId: { in: this.userIds } }] },
+      select: { id: true },
+    });
+    const bookingIds = bookings.map((booking) => booking.id);
+    await prisma.review.deleteMany({ where: { bookingId: { in: bookingIds } } });
+    await prisma.refund.deleteMany({ where: { payment: { bookingId: { in: bookingIds } } } });
+    await prisma.payment.deleteMany({ where: { bookingId: { in: bookingIds } } });
+    await prisma.auditLog.deleteMany({ where: { entityType: 'Booking', entityId: { in: bookingIds } } });
+    await prisma.booking.deleteMany({ where: { id: { in: bookingIds } } });
     await prisma.wishlist.deleteMany({ where: { userId: { in: this.userIds } } });
     await prisma.listing.deleteMany({ where: { id: { in: this.listingIds } } });
     await prisma.amenity.deleteMany({ where: { id: { in: this.amenityIds } } });

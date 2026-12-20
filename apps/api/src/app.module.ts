@@ -11,9 +11,10 @@ import { AdminModule } from './admin/admin.module.js';
 import { accountEmail } from './auth/account-email.js';
 import { createAuthenticationOptions } from './auth/auth.config.js';
 import { AuthModule } from './auth/auth.module.js';
+import { BookingsModule } from './bookings/bookings.module.js';
 import { ApiExceptionFilter } from './common/errors/api-exception.filter.js';
 import { createValidationPipe } from './common/errors/validation.js';
-import { envSchema } from './config/env.js';
+import { envSchema, type Env } from './config/env.js';
 import { GeocodingModule } from './geocoding/geocoding.module.js';
 import { HealthController } from './health/health.controller.js';
 import { IdentityModule } from './identity/identity.module.js';
@@ -42,8 +43,13 @@ import { UsersModule } from './users/users.module.js';
       inject: [ConfigService],
       useFactory: createMailOptions,
     }),
-    // Cron job của các giai đoạn sau (hết hạn booking, payout, công bố đánh giá...)
-    ScheduleModule.forRoot(),
+    // Cron job (hết hạn booking, hoàn tất chuyến đi; sau này payout, công bố đánh giá...)
+    ScheduleModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        cronJobs: config.get('CRON_ENABLED', { infer: true }),
+      }),
+    }),
     // Mỗi request tính vào cả hai giới hạn. Route đăng nhập, gửi email đặt giới hạn chặt hơn bằng @Throttle().
     ThrottlerModule.forRoot([
       // Theo IP, mọi route
@@ -70,6 +76,7 @@ import { UsersModule } from './users/users.module.js';
     WishlistsModule,
     IdentityModule,
     NotificationsModule,
+    BookingsModule,
     AdminModule,
   ],
   controllers: [HealthController],
