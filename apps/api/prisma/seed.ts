@@ -8,73 +8,11 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
+import { SETTING_DEFAULTS } from '../src/settings/setting-defaults.js';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
-
-// ---------------------------------------------------------------------------
-// Cấu hình hệ thống: giá trị mặc định theo docs/FEATURES.md, mục 5
-// ---------------------------------------------------------------------------
-
-const SYSTEM_SETTINGS: Record<string, Prisma.InputJsonValue> = {
-  /** Phí host, basis points (1500 = 15%) */
-  'booking.hostFeeBps': 1500,
-  /** Hạn host trả lời Request to Book */
-  'booking.requestResponseHours': 24,
-  /** Thời gian giữ lịch khi khách đang ở bước thanh toán (Instant Book) */
-  'booking.paymentWindowMinutes': 15,
-  /** Hạn viết đánh giá sau check-out */
-  'review.windowDays': 14,
-  /** Payout giả lập được chi sau check-in bao lâu */
-  'payout.delayHoursAfterCheckIn': 24,
-  'discount.weeklyMinNights': 7,
-  'discount.monthlyMinNights': 28,
-  'discount.newListingPromo': { percent: 20, bookings: 3 },
-  /**
-   * Chính sách hủy (khách hủy trước check-in).
-   * tiers xét từ trên xuống; khớp tier đầu tiên có số giờ trước check-in >= minHoursBeforeCheckIn.
-   * gracePeriod: hủy trong N giờ sau khi đặt VÀ còn >= M ngày tới check-in thì hoàn 100%.
-   */
-  'cancellation.policies': {
-    FLEXIBLE: {
-      tiers: [
-        { minHoursBeforeCheckIn: 24, refundPercent: 100 },
-        { minHoursBeforeCheckIn: 0, refundPercent: 100, excludeFirstNight: true },
-      ],
-    },
-    MODERATE: {
-      tiers: [
-        { minHoursBeforeCheckIn: 5 * 24, refundPercent: 100 },
-        { minHoursBeforeCheckIn: 0, refundPercent: 50 },
-      ],
-    },
-    FIRM: {
-      tiers: [
-        { minHoursBeforeCheckIn: 30 * 24, refundPercent: 100 },
-        { minHoursBeforeCheckIn: 7 * 24, refundPercent: 50 },
-        { minHoursBeforeCheckIn: 0, refundPercent: 0 },
-      ],
-    },
-    STRICT: {
-      gracePeriod: { hoursAfterBooking: 48, minDaysBeforeCheckIn: 14 },
-      tiers: [
-        { minHoursBeforeCheckIn: 7 * 24, refundPercent: 50 },
-        { minHoursBeforeCheckIn: 0, refundPercent: 0 },
-      ],
-    },
-  },
-  /** Tiêu chí Superhost (H8), xét trên dữ liệu 12 tháng gần nhất */
-  'superhost.criteria': {
-    minRatingAvg: 4.8,
-    minCompletedStays: 10,
-    /** Hoặc ít nhất 3 chuyến với tổng >= 100 đêm */
-    altMinStays: 3,
-    altMinNights: 100,
-    maxCancellationRate: 0.01,
-    minResponseRate: 0.9,
-  },
-};
 
 // ---------------------------------------------------------------------------
 // Tiện nghi: icon là tên icon của lucide (kebab-case)
@@ -174,15 +112,15 @@ const AMENITY_GROUPS: GroupSeed[] = [
 ];
 
 async function seedSystemSettings() {
-  for (const [key, value] of Object.entries(SYSTEM_SETTINGS)) {
+  for (const [key, value] of Object.entries(SETTING_DEFAULTS)) {
     // update rỗng: giữ nguyên giá trị admin đã chỉnh
     await prisma.systemSetting.upsert({
       where: { key },
-      create: { key, value },
+      create: { key, value: value as Prisma.InputJsonValue },
       update: {},
     });
   }
-  console.log(`✔ ${Object.keys(SYSTEM_SETTINGS).length} system settings`);
+  console.log(`✔ ${Object.keys(SETTING_DEFAULTS).length} system settings`);
 }
 
 async function seedAmenities() {

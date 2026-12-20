@@ -95,6 +95,7 @@ export function listingStepNumber(step: ListingStep): number {
 export const LISTING_TITLE_MAX_LENGTH = 50;
 export const LISTING_DESCRIPTION_MAX_LENGTH = 2000;
 export const LISTING_RULES_MAX_LENGTH = 1000;
+export const LISTING_CHECK_IN_INSTRUCTIONS_MAX_LENGTH = 2000;
 export const LISTING_MAX_GUESTS = 16;
 export const LISTING_MAX_ROOMS = 30;
 export const LISTING_MAX_BATHROOMS = 50;
@@ -272,6 +273,8 @@ export const listingRulesSchema = z.object({
   smokingAllowed: z.boolean(),
   eventsAllowed: z.boolean(),
   additionalRules: optionalText(LISTING_RULES_MAX_LENGTH),
+  /** Hướng dẫn nhận phòng (mã cửa, chỗ để xe...): chỉ khách đã được xác nhận mới thấy. Bỏ trống key thì giữ nguyên. */
+  checkInInstructions: optionalText(LISTING_CHECK_IN_INSTRUCTIONS_MAX_LENGTH).optional(),
 });
 export type ListingRulesInput = z.input<typeof listingRulesSchema>;
 
@@ -426,6 +429,7 @@ export interface ListingDetail {
   smokingAllowed: boolean;
   eventsAllowed: boolean;
   additionalRules: string | null;
+  checkInInstructions: string | null;
 
   /** Lý do bị từ chối hoặc bị admin ẩn */
   moderationReason: string | null;

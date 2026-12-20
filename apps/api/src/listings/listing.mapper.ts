@@ -129,6 +129,7 @@ export class ListingMapper {
       smokingAllowed: listing.smokingAllowed,
       eventsAllowed: listing.eventsAllowed,
       additionalRules: listing.additionalRules,
+      checkInInstructions: listing.checkInInstructions,
 
       moderationReason: listing.moderationReason,
       submittedAt: listing.submittedAt?.toISOString() ?? null,

@@ -370,6 +370,9 @@ model IdentityVerification {
   dateOfBirth     DateTime                   @db.Date
   status          IdentityVerificationStatus @default(PENDING)
   rejectionReason String?
+  /// Kỳ ở khách đang đặt dở khi gửi hồ sơ: { listingId, checkIn, checkOut, guests }.
+  /// Khi được duyệt, thông báo có link quay lại trang đặt phòng (C4).
+  resumeStay      Json?
   reviewedById    String?                    @db.Uuid
   reviewedAt      DateTime?
   /// Thời điểm gửi hồ sơ
@@ -451,15 +454,17 @@ model Listing {
   maxNights                          Int     @default(365)
 
   // Bước 9: chính sách hủy, nội quy, giờ nhận/trả phòng
-  cancellationPolicy CancellationPolicy @default(FLEXIBLE)
+  cancellationPolicy  CancellationPolicy @default(FLEXIBLE)
   /// Định dạng "HH:mm"
-  checkInStartTime   String?
-  checkInEndTime     String?
-  checkOutTime       String?
-  petsAllowed        Boolean            @default(false)
-  smokingAllowed     Boolean            @default(false)
-  eventsAllowed      Boolean            @default(false)
-  additionalRules    String?
+  checkInStartTime    String?
+  checkInEndTime      String?
+  checkOutTime        String?
+  petsAllowed         Boolean            @default(false)
+  smokingAllowed      Boolean            @default(false)
+  eventsAllowed       Boolean            @default(false)
+  additionalRules     String?
+  /// Hướng dẫn nhận phòng (mã cửa, chỗ để xe...): chỉ khách có booking đã xác nhận mới thấy
+  checkInInstructions String?
 
   // Kiểm duyệt (A3)
   submittedAt      DateTime?
@@ -640,6 +645,9 @@ model Booking {
 
   /// Hạn thanh toán (AWAITING_PAYMENT) hoặc hạn host trả lời (PENDING_HOST_APPROVAL)
   expiresAt          DateTime?
+  /// Lúc khách hoàn tất bước thanh toán: đã trả (Instant Book) hoặc đã giữ tiền (Request to Book).
+  /// null = bỏ dở ở cổng thanh toán, không hiện ở trang Chuyến đi và trang host.
+  submittedAt        DateTime?
   confirmedAt        DateTime?
   declinedAt         DateTime?
   cancelledAt        DateTime?

@@ -1,17 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-
-/**
- * Giá trị mặc định khi bảng SystemSetting chưa có key (vd chưa chạy seed).
- * Phải khớp với prisma/seed.ts và docs/FEATURES.md mục 5.
- */
-const DEFAULTS = {
-  'discount.weeklyMinNights': 7,
-  'discount.monthlyMinNights': 28,
-  'discount.newListingPromo': { percent: 20, bookings: 3 },
-} satisfies Record<string, unknown>;
-
-type SettingKey = keyof typeof DEFAULTS;
+import { SETTING_DEFAULTS, type SettingKey, type SettingValue } from './setting-defaults.js';
 
 /** Giữ giá trị đã đọc trong khoảng này: tìm kiếm đọc cấu hình ở mọi request */
 const CACHE_TTL_MS = 60_000;
@@ -26,17 +15,17 @@ export class SettingsService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async get<K extends SettingKey>(key: K): Promise<(typeof DEFAULTS)[K]> {
+  async get<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
     const cached = this.cache.get(key);
     if (cached && cached.expiresAt > Date.now()) {
-      return cached.value as (typeof DEFAULTS)[K];
+      return cached.value as SettingValue<K>;
     }
     const row = await this.prisma.systemSetting.findUnique({ where: { key } });
     if (!row && !this.warned.has(key)) {
       this.warned.add(key);
       this.logger.warn(`System setting "${key}" is missing, using the default (run db:seed)`);
     }
-    const value = row ? (row.value as (typeof DEFAULTS)[K]) : DEFAULTS[key];
+    const value = row ? (row.value as SettingValue<K>) : SETTING_DEFAULTS[key];
     this.cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
     return value;
   }
