@@ -159,6 +159,14 @@ enum MessageType {
   SYSTEM
 }
 
+/// Loại lượt khách chờ host trả lời (H8)
+enum HostResponseKind {
+  /// Tin hỏi đầu tiên của khách trong hội thoại
+  INQUIRY
+  /// Yêu cầu đặt phòng (Request to Book)
+  BOOKING_REQUEST
+}
+
 enum ReviewType {
   GUEST_TO_HOST // khách đánh giá chỗ ở / host
   HOST_TO_GUEST // host đánh giá khách
@@ -254,6 +262,7 @@ model User {
   hostConversations    Conversation[]        @relation("HostConversations")
   payouts              Payout[]
   superhostEvaluations SuperhostEvaluation[]
+  hostResponses        HostResponse[]
 
   // Phía khách
   guestBookings      Booking[]      @relation("GuestBookings")
@@ -658,13 +667,15 @@ model Booking {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  listing  Listing   @relation(fields: [listingId], references: [id])
-  guest    User      @relation("GuestBookings", fields: [guestId], references: [id])
-  host     User      @relation("HostBookings", fields: [hostId], references: [id])
-  payments Payment[]
-  payout   Payout?
-  reviews  Review[]
-  messages Message[]
+  listing      Listing       @relation(fields: [listingId], references: [id])
+  guest        User          @relation("GuestBookings", fields: [guestId], references: [id])
+  host         User          @relation("HostBookings", fields: [hostId], references: [id])
+  payments     Payment[]
+  payout       Payout?
+  reviews      Review[]
+  messages     Message[]
+  /// Lượt chờ host trả lời yêu cầu đặt phòng (Request to Book)
+  hostResponse HostResponse?
 
   @@index([listingId, checkIn])
   @@index([guestId, checkIn])
@@ -794,20 +805,25 @@ model WishlistItem {
 
 /// Hội thoại giữa một khách và host về một listing, dùng chung trước và sau khi đặt.
 model Conversation {
-  id              String    @id @default(uuid(7)) @db.Uuid
-  listingId       String    @db.Uuid
-  guestId         String    @db.Uuid
-  hostId          String    @db.Uuid
-  lastMessageAt   DateTime?
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  listingId          String    @db.Uuid
+  guestId            String    @db.Uuid
+  hostId             String    @db.Uuid
+  /// Tin mới nhất (kể cả tin hệ thống): sắp xếp hộp thư
+  lastMessageAt      DateTime
+  /// Tin USER mới nhất của từng bên: so với lúc bên kia đọc để biết còn tin chưa đọc
+  lastGuestMessageAt DateTime?
+  lastHostMessageAt  DateTime?
   /// Trạng thái đã đọc của từng bên
-  guestLastReadAt DateTime?
-  hostLastReadAt  DateTime?
-  createdAt       DateTime  @default(now())
+  guestLastReadAt    DateTime?
+  hostLastReadAt     DateTime?
+  createdAt          DateTime  @default(now())
 
-  listing  Listing   @relation(fields: [listingId], references: [id])
-  guest    User      @relation("GuestConversations", fields: [guestId], references: [id])
-  host     User      @relation("HostConversations", fields: [hostId], references: [id])
-  messages Message[]
+  listing       Listing        @relation(fields: [listingId], references: [id])
+  guest         User           @relation("GuestConversations", fields: [guestId], references: [id])
+  host          User           @relation("HostConversations", fields: [hostId], references: [id])
+  messages      Message[]
+  hostResponses HostResponse[]
 
   @@unique([listingId, guestId])
   @@index([guestId, lastMessageAt])
@@ -823,6 +839,8 @@ model Message {
   body           String
   /// Tin hệ thống gắn với booking, vd "Yêu cầu đặt phòng đã được chấp nhận"
   bookingId      String?     @db.Uuid
+  /// Dữ liệu của tin hệ thống ({ event, code, checkIn, ... }): web dựng câu theo người xem; body là câu dự phòng
+  data           Json?
   createdAt      DateTime    @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -830,6 +848,30 @@ model Message {
   booking      Booking?     @relation(fields: [bookingId], references: [id], onDelete: SetNull)
 
   @@index([conversationId, createdAt])
+}
+
+/// Một lượt khách chờ host trả lời: tin hỏi đầu tiên hoặc yêu cầu đặt phòng.
+/// Dùng để tính tỷ lệ và thời gian phản hồi khi xét Superhost (H8, GĐ 6).
+model HostResponse {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  conversationId String           @db.Uuid
+  hostId         String           @db.Uuid
+  kind           HostResponseKind
+  /// Yêu cầu đặt phòng (BOOKING_REQUEST)
+  bookingId      String?          @unique @db.Uuid
+  /// Lúc khách gửi tin hỏi hoặc gửi yêu cầu
+  requestedAt    DateTime
+  /// Lúc host nhắn lại hoặc chấp nhận/từ chối yêu cầu; null khi chưa trả lời
+  respondedAt    DateTime?
+  createdAt      DateTime         @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  host         User         @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  booking      Booking?     @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  /// Mỗi hội thoại chỉ có một lượt tin hỏi đầu tiên
+  @@unique([conversationId], map: "HostResponse_one_inquiry_per_conversation", where: { kind: "INQUIRY" })
+  @@index([hostId, requestedAt])
 }
 
 // ============================================================================
@@ -878,18 +920,21 @@ model Review {
 // ============================================================================
 
 model Notification {
-  id        String           @id @default(uuid(7)) @db.Uuid
-  userId    String           @db.Uuid
-  type      NotificationType
+  id         String           @id @default(uuid(7)) @db.Uuid
+  userId     String           @db.Uuid
+  type       NotificationType
   /// Tham số để dựng nội dung theo ngôn ngữ của người nhận (C6), vd { "bookingId": "...", "listingTitle": "..." }
-  data      Json
-  readAt    DateTime?
-  createdAt DateTime         @default(now())
+  data       Json
+  readAt     DateTime?
+  /// Email được hoãn tới lúc này (tin nhắn mới: chỉ gửi nếu vẫn chưa đọc); null khi không còn email chờ gửi
+  emailDueAt DateTime?
+  createdAt  DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
+  @@index([emailDueAt])
 }
 
 model Report {

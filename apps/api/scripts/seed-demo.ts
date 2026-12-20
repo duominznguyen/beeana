@@ -318,7 +318,16 @@ async function removeDemo(): Promise<number> {
   const listingIds = (
     await prisma.listing.findMany({ where: { hostId: { in: hostIds } }, select: { id: true } })
   ).map((listing) => listing.id);
-  await prisma.booking.deleteMany({ where: { listingId: { in: listingIds } } });
+  // Dữ liệu khách tạo trên listing demo (đặt phòng, tin nhắn) chặn xóa listing: gỡ trước
+  const bookingWhere = { listingId: { in: listingIds } };
+  await prisma.conversation.deleteMany({
+    where: { OR: [{ listingId: { in: listingIds } }, { hostId: { in: hostIds } }] },
+  });
+  await prisma.review.deleteMany({ where: { booking: bookingWhere } });
+  await prisma.payout.deleteMany({ where: { booking: bookingWhere } });
+  await prisma.refund.deleteMany({ where: { payment: { booking: bookingWhere } } });
+  await prisma.payment.deleteMany({ where: { booking: bookingWhere } });
+  await prisma.booking.deleteMany({ where: bookingWhere });
   const { count } = await prisma.listing.deleteMany({ where: { id: { in: listingIds } } });
   await prisma.user.deleteMany({ where: { id: { in: hostIds } } });
   return count;

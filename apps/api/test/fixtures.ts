@@ -201,6 +201,16 @@ export class GuestFixtures {
     await prisma.refund.deleteMany({ where: { payment: { bookingId: { in: bookingIds } } } });
     await prisma.payment.deleteMany({ where: { bookingId: { in: bookingIds } } });
     await prisma.auditLog.deleteMany({ where: { entityType: 'Booking', entityId: { in: bookingIds } } });
+    // Hội thoại chặn xóa listing và user; tin nhắn, lượt chờ trả lời xóa theo hội thoại
+    await prisma.conversation.deleteMany({
+      where: {
+        OR: [
+          { listingId: { in: this.listingIds } },
+          { guestId: { in: this.userIds } },
+          { hostId: { in: this.userIds } },
+        ],
+      },
+    });
     await prisma.booking.deleteMany({ where: { id: { in: bookingIds } } });
     await prisma.wishlist.deleteMany({ where: { userId: { in: this.userIds } } });
     await prisma.listing.deleteMany({ where: { id: { in: this.listingIds } } });
