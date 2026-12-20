@@ -9,6 +9,7 @@ import {
   identityUploadRequestSchema,
   type IdentityDocumentType,
   type IdentityImageKind,
+  type ResumeStay,
 } from "@beeana/shared";
 import { ArrowLeftIcon, CheckCircle2Icon, ImageUpIcon, LockIcon, ShieldCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -38,8 +39,9 @@ interface UploadedImage {
 /**
  * Xác minh danh tính (C8), 5 bước: giới thiệu → loại giấy tờ → ảnh giấy tờ → selfie → thông tin.
  * Ảnh được upload ngay khi chọn/chụp, vào kho riêng tư; hồ sơ chỉ được tạo ở bước cuối.
+ * `resumeStay`: kỳ ở khách đang đặt dở, gửi kèm hồ sơ để thông báo duyệt có link quay lại trang đặt.
  */
-export function IdentityWizard() {
+export function IdentityWizard({ resumeStay = null }: { resumeStay?: ResumeStay | null }) {
   const t = useTranslations("Identity");
   const router = useRouter();
   const validationMessage = useValidationMessage();
@@ -122,6 +124,7 @@ export function IdentityWizard() {
       selfieImageKey: images.selfie?.key ?? "",
       legalFullName,
       dateOfBirth,
+      resumeStay,
     });
   }
 
@@ -135,7 +138,9 @@ export function IdentityWizard() {
       {step === "intro" && (
         <section className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">{t("intro.title")}</h2>
-          <p className="text-muted-foreground">{t("intro.description")}</p>
+          <p className="text-muted-foreground">
+            {resumeStay ? t("intro.descriptionGuest") : t("intro.description")}
+          </p>
           <ul className="flex flex-col gap-3">
             {(["document", "selfie", "details"] as const).map((item) => (
               <li key={item} className="flex items-start gap-3">

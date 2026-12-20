@@ -3,22 +3,22 @@
 import {
   CALENDAR_MAX_RANGE_DAYS,
   addDays,
-  daysBetween,
+  checkoutPath,
   todayInVietnam,
   type ListingAvailability,
-  type NightlyRate,
   type StayQuote,
 } from "@beeana/shared";
 import { TriangleAlertIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { PriceBreakdown } from "@/components/booking/price-breakdown";
 import { StayCalendar } from "@/components/calendar/stay-calendar";
 import { Stepper } from "@/components/forms/stepper";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
 import { dayToDate, monthOf } from "@/lib/calendar/month";
 import { canCheckIn, canCheckOut, type StayDates, type StayRules } from "@/lib/calendar/stay-range";
@@ -31,6 +31,8 @@ export interface BookingPanelListing {
   currency: string;
   basePrice: number;
   maxGuests: number;
+  /** Tắt thì nút là "Yêu cầu đặt phòng": chủ nhà phải chấp nhận */
+  instantBook: boolean;
   minNights: number;
   maxNights: number;
   weeklyDiscountPercent: number | null;
@@ -41,20 +43,6 @@ export interface BookingPanelListing {
 }
 
 type Loaded<T> = { key: string; data: T; error?: undefined } | { key: string; data?: undefined; error: unknown };
-
-/** Các đêm cùng giá liền nhau gộp thành một dòng: "1.200.000 ₫ × 5 đêm" */
-function groupRates(rates: NightlyRate[]) {
-  const groups: { price: number; nights: number }[] = [];
-  for (const rate of rates) {
-    const last = groups.at(-1);
-    if (last && last.price === rate.price) {
-      last.nights++;
-    } else {
-      groups.push({ price: rate.price, nights: 1 });
-    }
-  }
-  return groups;
-}
 
 /** Ghi ngày và số khách lên URL (không gọi server), để tải lại trang hay gửi link vẫn giữ lựa chọn */
 function syncUrl(dates: StayDates, guests: number) {
@@ -74,7 +62,7 @@ function syncUrl(dates: StayDates, guests: number) {
 }
 
 /**
- * Chọn ngày, số khách và xem giá (G3). Đặt phòng trực tuyến có ở GĐ 4, nên nút đặt đang tắt.
+ * Chọn ngày, số khách và xem giá (G3), rồi sang trang đặt phòng (G4).
  * Ngày và số khách lấy từ URL (trang kết quả tìm kiếm truyền sang).
  */
 export function BookingPanel({ listing }: { listing: BookingPanelListing }) {
@@ -177,6 +165,7 @@ export function BookingPanel({ listing }: { listing: BookingPanelListing }) {
   const quoted = currentQuote?.data ?? null;
   const day = (value: string | null) =>
     value ? format.dateTime(dayToDate(value), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : t("addDate");
+  const bookLabel = listing.instantBook ? t("book") : t("requestToBook");
   const strong = (chunks: ReactNode) => <strong className="text-xl font-semibold">{chunks}</strong>;
   const offers = [
     listing.weeklyDiscountPercent && t("weeklyOffer", { percent: listing.weeklyDiscountPercent, nights: listing.weeklyDiscountMinNights }),
@@ -261,10 +250,27 @@ export function BookingPanel({ listing }: { listing: BookingPanelListing }) {
         </div>
       </div>
 
-      <Button size="lg" className="h-12 w-full text-base" disabled>
-        {t("book")}
-      </Button>
-      <p className="text-center text-sm text-muted-foreground">{t("comingSoon")}</p>
+      {quoted ? (
+        <>
+          <Link
+            href={checkoutPath({ listingId: listing.id, checkIn: quoted.checkIn, checkOut: quoted.checkOut, guests })}
+            className={buttonVariants({ size: "lg", className: "h-12 w-full text-base" })}
+          >
+            {bookLabel}
+          </Link>
+          <p className="text-center text-sm text-muted-foreground">{t("notChargedYet")}</p>
+        </>
+      ) : (
+        // Chưa chọn ngày: nút mở lịch. Đang hỏi giá hoặc hỏi giá lỗi: nút tắt
+        <Button
+          size="lg"
+          className="h-12 w-full text-base"
+          disabled={quoteKey !== null}
+          onClick={() => setCalendarOpen(true)}
+        >
+          {quoteKey ? bookLabel : t("checkAvailability")}
+        </Button>
+      )}
 
       {!quoteKey ? (
         <p className="text-sm text-muted-foreground">{t("pickDates")}</p>
@@ -279,28 +285,15 @@ export function BookingPanel({ listing }: { listing: BookingPanelListing }) {
           {errorMessage(currentQuote.error)}
         </p>
       ) : (
-        <dl className="flex flex-col gap-2 text-sm">
-          {groupRates(quoted.nightlyRates).map((group, index) => (
-            <div key={index} className="flex justify-between gap-4">
-              <dt>{t("nightsLine", { price: price(group.price, listing.currency), count: group.nights })}</dt>
-              <dd className="tabular-nums">{price(group.price * group.nights, listing.currency)}</dd>
-            </div>
-          ))}
-          {quoted.discount && (
-            <div className="flex justify-between gap-4 text-emerald-700 dark:text-emerald-400">
-              <dt>
-                {t(`discount.${quoted.discount.type}`, { percent: quoted.discount.percent })}
-              </dt>
-              <dd className="tabular-nums">−{price(quoted.discount.amount, listing.currency)}</dd>
-            </div>
-          )}
-          <Separator className="my-2" />
-          <div className="flex justify-between gap-4 text-base font-semibold">
-            <dt>{t("total", { nights: daysBetween(quoted.checkIn, quoted.checkOut) })}</dt>
-            <dd className="tabular-nums">{price(quoted.total, listing.currency)}</dd>
-          </div>
+        <div className="flex flex-col gap-2">
+          <PriceBreakdown
+            currency={listing.currency}
+            nightlyRates={quoted.nightlyRates}
+            discount={quoted.discount}
+            total={quoted.total}
+          />
           <p className="text-xs text-muted-foreground">{t("noFees")}</p>
-        </dl>
+        </div>
       )}
 
       {offers.length > 0 && (
