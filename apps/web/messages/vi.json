@@ -28,7 +28,10 @@
       "trip": "Chi tiết chuyến đi",
       "hostReservations": "Đặt phòng",
       "hostReservation": "Chi tiết đặt phòng",
-      "adminBookings": "Đặt phòng"
+      "adminBookings": "Đặt phòng",
+      "messages": "Tin nhắn",
+      "hostInbox": "Hộp thư",
+      "conversation": "Hội thoại"
     }
   },
   "Common": {
@@ -43,7 +46,9 @@
     "signup": "Đăng ký",
     "openUserMenu": "Mở menu tài khoản",
     "notifications": "Thông báo",
-    "unreadNotifications": "Thông báo, {count, plural, =0 {không có thông báo mới} other {# thông báo chưa đọc}}"
+    "unreadNotifications": "Thông báo, {count, plural, =0 {không có thông báo mới} other {# thông báo chưa đọc}}",
+    "messages": "Tin nhắn",
+    "unreadMessages": "Tin nhắn, {count, plural, =0 {không có tin mới} other {# hội thoại chưa đọc}}"
   },
   "Footer": {
     "rights": "© Beeana",
@@ -114,6 +119,8 @@
     "profile": "Hồ sơ công khai",
     "trips": "Chuyến đi",
     "reservations": "Đặt phòng",
+    "messages": "Tin nhắn",
+    "inbox": "Hộp thư",
     "wishlists": "Danh sách yêu thích",
     "hostMode": "Chuyển sang chế độ chủ nhà",
     "guestMode": "Chuyển sang chế độ khách",
@@ -256,6 +263,7 @@
     "nav": {
       "label": "Điều hướng chủ nhà",
       "today": "Hôm nay",
+      "inbox": "Hộp thư",
       "reservations": "Đặt phòng",
       "listings": "Chỗ ở"
     },
@@ -1445,5 +1453,88 @@
       "newMessages": "{name} đã gửi {count} tin nhắn về {title}. Tin mới nhất: “{preview}”",
       "generic": "Bạn có một thông báo mới."
     }
+  },
+  "Messages": {
+    "title": "Tin nhắn",
+    "empty": "Chưa có tin nhắn nào. Khi bạn hỏi chủ nhà hoặc đặt phòng, cuộc trò chuyện sẽ hiện ở đây.",
+    "startSearching": "Tìm chỗ ở",
+    "loadMore": "Xem thêm",
+    "loadFailed": "Không tải được tin nhắn. Hãy thử lại.",
+    "unreadCount": "{count, plural, other {# hội thoại chưa đọc}}",
+    "unread": "Chưa đọc",
+    "you": "Bạn: {text}",
+    "stages": {
+      "INQUIRY": "Đang hỏi",
+      "PENDING": "Chờ duyệt",
+      "UPCOMING": "Sắp tới",
+      "CURRENT": "Đang ở",
+      "PAST": "Đã qua",
+      "CANCELLED": "Đã hủy"
+    },
+    "backToInbox": "Tất cả tin nhắn",
+    "viewListing": "Xem chỗ ở",
+    "viewBooking": "Xem đặt phòng",
+    "bookingSummary": "{dates} · {guests, plural, other {# khách}}",
+    "listingUnpublished": "Chỗ ở này hiện không còn công khai, hai bên vẫn nhắn tin được.",
+    "logLabel": "Tin nhắn với {name}",
+    "loadOlder": "Tải tin cũ hơn",
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "noMessages": "Chưa có tin nhắn nào trong cuộc trò chuyện này.",
+    "seen": "Đã xem",
+    "sending": "Đang gửi…",
+    "sendFailed": "Không gửi được.",
+    "resend": "Gửi lại",
+    "discard": "Bỏ",
+    "composerLabel": "Tin nhắn cho {name}",
+    "composerPlaceholder": "Nhập tin nhắn…",
+    "composerHint": "Enter để gửi, Shift + Enter để xuống dòng.",
+    "send": "Gửi",
+    "charactersLeft": "Còn {count} ký tự",
+    "reason": "Lý do: {reason}",
+    "system": {
+      "requestedGuest": "Bạn đã gửi yêu cầu đặt phòng {dates} cho {guests, plural, other {# khách}}.{hasDeadline, select, yes { Chủ nhà sẽ trả lời trước {deadline}.} other {}}",
+      "requestedHost": "{name} gửi yêu cầu đặt phòng {dates} cho {guests, plural, other {# khách}}.{hasDeadline, select, yes { Hãy trả lời trước {deadline}.} other {}}",
+      "confirmedGuest": "Đặt phòng {dates} cho {guests, plural, other {# khách}} đã được xác nhận.",
+      "confirmedHost": "{name} đã đặt phòng {dates} cho {guests, plural, other {# khách}}.",
+      "acceptedGuest": "{name} đã chấp nhận yêu cầu đặt phòng {dates}. Đặt phòng đã được xác nhận.",
+      "acceptedHost": "Bạn đã chấp nhận yêu cầu đặt phòng {dates}.",
+      "declinedGuest": "{name} đã từ chối yêu cầu đặt phòng {dates}. Khoản tiền giữ đã được hoàn lại.",
+      "declinedHost": "Bạn đã từ chối yêu cầu đặt phòng {dates}.",
+      "expiredGuest": "Yêu cầu đặt phòng {dates} đã hết hạn vì chủ nhà chưa trả lời. Khoản tiền giữ đã được hoàn lại.",
+      "expiredHost": "Yêu cầu đặt phòng {dates} đã hết hạn vì chưa được trả lời.",
+      "withdrawnGuest": "Bạn đã rút yêu cầu đặt phòng {dates}. Khoản tiền giữ đã được hoàn lại.",
+      "withdrawnHost": "{name} đã rút yêu cầu đặt phòng {dates}.",
+      "cancelledByGuestGuest": "Bạn đã hủy đặt phòng {dates}. Số tiền được hoàn: {refund}.",
+      "cancelledByGuestHost": "{name} đã hủy đặt phòng {dates}. Các ngày này đã được mở lại.",
+      "cancelledByHostGuest": "{name} đã hủy đặt phòng {dates}. Bạn được hoàn toàn bộ {refund}.",
+      "cancelledByHostHost": "Bạn đã hủy đặt phòng {dates} của {name}."
+    }
+  },
+  "HostInbox": {
+    "title": "Hộp thư",
+    "tabsLabel": "Lọc hội thoại",
+    "filters": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "inquiry": "Đang hỏi",
+      "pending": "Chờ duyệt",
+      "upcoming": "Sắp tới",
+      "current": "Đang ở",
+      "past": "Đã qua",
+      "cancelled": "Đã hủy"
+    },
+    "empty": {
+      "all": "Chưa có tin nhắn nào. Khi khách hỏi về chỗ ở hoặc đặt phòng, cuộc trò chuyện sẽ hiện ở đây.",
+      "unread": "Bạn đã đọc hết tin nhắn.",
+      "inquiry": "Không có khách nào đang hỏi mà chưa đặt phòng.",
+      "pending": "Không có yêu cầu đặt phòng nào đang chờ bạn.",
+      "upcoming": "Không có hội thoại nào với khách sắp tới.",
+      "current": "Không có hội thoại nào với khách đang ở.",
+      "past": "Không có hội thoại nào với khách đã ở.",
+      "cancelled": "Không có hội thoại nào có đặt phòng đã hủy, bị từ chối hay hết hạn."
+    },
+    "listingFilter": "Chỗ ở",
+    "allListings": "Tất cả chỗ ở"
   }
 }

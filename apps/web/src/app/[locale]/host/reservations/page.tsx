@@ -9,7 +9,7 @@ import { CalendarIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { ReservationListingFilter } from "@/components/host/reservation-listing-filter";
+import { ListingFilter } from "@/components/host/listing-filter";
 import { ReservationRow } from "@/components/host/reservation-row";
 import { StatusTabs } from "@/components/layout/status-tabs";
 import { buttonVariants } from "@/components/ui/button";
@@ -71,7 +71,14 @@ async function ReservationList({ searchParams }: { searchParams: SearchParams })
         label={t("tabsLabel")}
       />
       {listings.length > 1 && (
-        <ReservationListingFilter listings={listings} current={listingId ?? null} tab={tab} />
+        <ListingFilter
+          pathname="/host/reservations"
+          listings={listings}
+          current={listingId ?? null}
+          query={{ tab }}
+          label={t("listingFilter")}
+          allLabel={t("allListings")}
+        />
       )}
       {page.items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-16 text-center">

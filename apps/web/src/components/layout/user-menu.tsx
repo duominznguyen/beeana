@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { MessagesButton } from "@/components/messages/messages-button";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -6,7 +7,8 @@ import { getCurrentUserOrNull } from "@/lib/auth/session";
 import { UserMenuDropdown, type UserMenuMode } from "./user-menu-dropdown";
 
 /**
- * Góc phải header: chuông thông báo và menu tài khoản khi đã đăng nhập, nút đăng nhập/đăng ký khi chưa.
+ * Góc phải header: tin nhắn (khu vực khách; khu vực chủ nhà có mục Hộp thư trên thanh điều hướng),
+ * chuông thông báo và menu tài khoản khi đã đăng nhập, nút đăng nhập/đăng ký khi chưa.
  * Đọc phiên nên phải đặt trong <Suspense>.
  */
 export async function UserMenu({ mode }: { mode: UserMenuMode }) {
@@ -28,6 +30,7 @@ export async function UserMenu({ mode }: { mode: UserMenuMode }) {
 
   return (
     <>
+      {mode === "guest" && <MessagesButton />}
       <NotificationBell />
       <UserMenuDropdown
         mode={mode}

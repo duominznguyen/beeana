@@ -2,7 +2,13 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 interface StatusTabsProps {
-  pathname: "/admin/listings" | "/admin/identity" | "/admin/bookings" | "/trips" | "/host/reservations";
+  pathname:
+    | "/admin/listings"
+    | "/admin/identity"
+    | "/admin/bookings"
+    | "/trips"
+    | "/host/reservations"
+    | "/host/inbox";
   current: string;
   items: { value: string; label: string }[];
   /** Tên tham số trên URL chứa tab đang chọn */

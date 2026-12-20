@@ -6,6 +6,7 @@ import {
   HeartIcon,
   LogOutIcon,
   LuggageIcon,
+  MessageCircleIcon,
   ShieldIcon,
   UserIcon,
   UserRoundSearchIcon,
@@ -23,10 +24,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { UnreadBadge } from "@/components/messages/unread-badge";
 import { UserAvatar } from "@/components/user-avatar";
 import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
 import { hardNavigate } from "@/lib/auth/redirect";
+import { useUnreadConversations } from "@/lib/messages/unread-store";
 
 /** Khu vực đang xem, để menu đưa ra lối chuyển sang khu vực khác */
 export type UserMenuMode = "guest" | "host" | "admin";
@@ -49,6 +52,7 @@ export function UserMenuDropdown({ mode, user }: UserMenuDropdownProps) {
   const tCommon = useTranslations("Common");
   const locale = useLocale();
   const [signingOut, setSigningOut] = useState(false);
+  const unread = useUnreadConversations();
 
   async function signOut() {
     setSigningOut(true);
@@ -98,6 +102,19 @@ export function UserMenuDropdown({ mode, user }: UserMenuDropdownProps) {
           <DropdownMenuLinkItem render={<Link href="/trips" />}>
             <LuggageIcon />
             {t("trips")}
+          </DropdownMenuLinkItem>
+        )}
+        {mode === "host" ? (
+          <DropdownMenuLinkItem render={<Link href="/host/inbox" />}>
+            <MessageCircleIcon />
+            {t("inbox")}
+            <UnreadBadge count={unread.host} className="ml-auto" />
+          </DropdownMenuLinkItem>
+        ) : (
+          <DropdownMenuLinkItem render={<Link href="/messages" />}>
+            <MessageCircleIcon />
+            {t("messages")}
+            <UnreadBadge count={unread.guest} className="ml-auto" />
           </DropdownMenuLinkItem>
         )}
         <DropdownMenuLinkItem render={<Link href="/wishlists" />}>
