@@ -33,3 +33,33 @@ export function eachNight(checkIn: string, checkOut: string): string[] {
   }
   return nights;
 }
+
+/** Độ lệch (ms) của giờ địa phương ở `timeZone` so với UTC tại thời điểm `date` */
+function timeZoneOffset(date: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
+  const local = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'), part('second'));
+  return local - Math.floor(date.getTime() / 1000) * 1000;
+}
+
+/**
+ * Thời điểm (Date) của giờ `time` ("HH:mm") ngày `day` theo giờ địa phương ở `timeZone`,
+ * vd giờ nhận phòng 14:00 ngày 2027-01-04 ở Asia/Ho_Chi_Minh → 2027-01-04T07:00:00Z.
+ */
+export function zonedInstant(day: string, time: string, timeZone: string): Date {
+  const wallClock = new Date(`${day}T${time}:00Z`);
+  const offset = timeZoneOffset(wallClock, timeZone);
+  const instant = new Date(wallClock.getTime() - offset);
+  // Múi giờ có giờ mùa hè: độ lệch tại thời điểm thật có thể khác độ lệch tại lần đoán đầu
+  const actualOffset = timeZoneOffset(instant, timeZone);
+  return actualOffset === offset ? instant : new Date(wallClock.getTime() - actualOffset);
+}

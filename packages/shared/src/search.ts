@@ -83,11 +83,12 @@ const listField = <T extends z.ZodType<string>>(item: T, max: number) =>
     z.array(item).max(max, { error: M.outOfRange }).optional(),
   );
 
-const countField = (min: number, max: number) =>
+/** Số nguyên trong query string (chuỗi → số) */
+export const countField = (min: number, max: number) =>
   z.coerce.number().int({ error: M.outOfRange }).min(min, { error: M.outOfRange }).max(max, { error: M.outOfRange });
 
 /** Ngày nhận/trả phòng: có cả hai hoặc không có cả hai; không ở quá khứ; tối đa 365 đêm */
-function refineStay<T extends { checkIn?: string; checkOut?: string }>(schema: z.ZodType<T>) {
+export function refineStay<T extends { checkIn?: string; checkOut?: string }>(schema: z.ZodType<T>) {
   return schema
     .refine((data) => (data.checkIn === undefined) === (data.checkOut === undefined), {
       path: ['checkOut'],

@@ -68,6 +68,26 @@ export const ErrorCode = {
   IDENTITY_ALREADY_VERIFIED: 'IDENTITY_ALREADY_VERIFIED',
   /** Admin duyệt/từ chối hồ sơ không còn ở trạng thái chờ duyệt */
   IDENTITY_STATUS_CONFLICT: 'IDENTITY_STATUS_CONFLICT',
+
+  // Đặt phòng & thanh toán (GĐ 4)
+  /** Khách chưa xác minh danh tính nên chưa hoàn tất được booking */
+  IDENTITY_NOT_VERIFIED: 'IDENTITY_NOT_VERIFIED',
+  /** Đặt chỗ ở của chính mình */
+  BOOKING_OWN_LISTING: 'BOOKING_OWN_LISTING',
+  /** Giá đã đổi so với giá khách thấy khi bấm đặt */
+  BOOKING_PRICE_CHANGED: 'BOOKING_PRICE_CHANGED',
+  /** Request to Book phải có lời nhắn cho host */
+  BOOKING_MESSAGE_REQUIRED: 'BOOKING_MESSAGE_REQUIRED',
+  /** Đang có quá nhiều booking chờ thanh toán */
+  BOOKING_TOO_MANY_PENDING: 'BOOKING_TOO_MANY_PENDING',
+  /** Thao tác không hợp với trạng thái hiện tại của booking (vd chấp nhận yêu cầu đã hết hạn) */
+  BOOKING_STATUS_CONFLICT: 'BOOKING_STATUS_CONFLICT',
+  /** Hết thời gian giữ lịch để thanh toán */
+  BOOKING_PAYMENT_EXPIRED: 'BOOKING_PAYMENT_EXPIRED',
+  /** Đã qua giờ nhận phòng nên không hủy được nữa */
+  BOOKING_CANCEL_CLOSED: 'BOOKING_CANCEL_CLOSED',
+  /** Lần thanh toán đã được xử lý (thành công, thất bại hoặc bị hủy) */
+  PAYMENT_STATUS_CONFLICT: 'PAYMENT_STATUS_CONFLICT',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

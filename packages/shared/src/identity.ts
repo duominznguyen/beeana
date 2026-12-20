@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { imageUploadRequestSchema } from './images.js';
-import { dateField } from './listings.js';
+import { LISTING_MAX_GUESTS, dateField } from './listings.js';
 import { paginationQuerySchema } from './pagination.js';
 import { ValidationMessage as M } from './validation.js';
 
@@ -45,6 +45,20 @@ export function todayInVietnam(now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now);
 }
 
+/**
+ * Kỳ ở khách đang đặt dở khi bị yêu cầu xác minh danh tính (G4, C4). Lưu cùng hồ sơ để khi được duyệt,
+ * thông báo có link quay lại đúng trang đặt phòng. Không kiểm tra ngày quá khứ: trang đặt tự xử lý.
+ */
+export const resumeStaySchema = z
+  .object({
+    listingId: z.uuid(),
+    checkIn: dateField,
+    checkOut: dateField,
+    guests: z.number().int().min(1).max(LISTING_MAX_GUESTS),
+  })
+  .refine((data) => data.checkIn < data.checkOut, { path: ['checkOut'], error: M.dateRangeInvalid });
+export type ResumeStay = z.infer<typeof resumeStaySchema>;
+
 export const identitySubmitSchema = z
   .object({
     documentType: z.enum(IDENTITY_DOCUMENT_TYPES, { error: M.required }),
@@ -60,6 +74,7 @@ export const identitySubmitSchema = z
     dateOfBirth: dateField.refine((value) => ageOn(value, todayInVietnam()) >= IDENTITY_MIN_AGE, {
       error: M.tooYoung,
     }),
+    resumeStay: resumeStaySchema.nullable().optional(),
   })
   .refine((data) => !identityDocumentNeedsBack(data.documentType) || data.backImageKey !== null, {
     path: ['backImageKey'],

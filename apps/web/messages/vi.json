@@ -87,6 +87,15 @@
     "IDENTITY_PENDING_EXISTS": "Bạn đã có một hồ sơ đang chờ duyệt.",
     "IDENTITY_ALREADY_VERIFIED": "Danh tính của bạn đã được xác minh.",
     "IDENTITY_STATUS_CONFLICT": "Hồ sơ này đã được xử lý. Vui lòng tải lại trang.",
+    "IDENTITY_NOT_VERIFIED": "Bạn cần xác minh danh tính trước khi đặt phòng.",
+    "BOOKING_OWN_LISTING": "Bạn không thể đặt chỗ ở của chính mình.",
+    "BOOKING_PRICE_CHANGED": "Giá đã thay đổi. Hãy xem lại tổng tiền mới trước khi đặt.",
+    "BOOKING_MESSAGE_REQUIRED": "Hãy viết lời nhắn cho chủ nhà khi gửi yêu cầu đặt phòng.",
+    "BOOKING_TOO_MANY_PENDING": "Bạn đang có quá nhiều đặt phòng chờ thanh toán. Hãy hoàn tất hoặc chờ chúng hết hạn rồi thử lại.",
+    "BOOKING_STATUS_CONFLICT": "Đặt phòng này đã thay đổi trạng thái. Vui lòng tải lại trang.",
+    "BOOKING_PAYMENT_EXPIRED": "Đã hết thời gian giữ chỗ để thanh toán. Hãy đặt lại.",
+    "BOOKING_CANCEL_CLOSED": "Đã qua giờ nhận phòng nên không thể hủy đặt phòng này.",
+    "PAYMENT_STATUS_CONFLICT": "Lần thanh toán này đã được xử lý. Vui lòng tải lại trang.",
     "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
   },
   "UserMenu": {
