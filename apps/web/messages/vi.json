@@ -1441,6 +1441,8 @@
       "listingPublished": "{title} đã được công khai, khách đã có thể đặt.",
       "listingRejected": "{title} chưa được duyệt: {reason}",
       "listingSuspended": "{title} đã bị tạm ẩn: {reason}",
+      "newMessage": "{name} nhắn tin về {title}: “{preview}”",
+      "newMessages": "{name} đã gửi {count} tin nhắn về {title}. Tin mới nhất: “{preview}”",
       "generic": "Bạn có một thông báo mới."
     }
   }

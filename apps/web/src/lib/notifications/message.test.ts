@@ -82,6 +82,22 @@ describe("notificationMessage", () => {
     expect(text({ type: "IDENTITY_VERIFIED", data: { publishedListings: 2 } }, format)).toContain("2 chỗ ở");
   });
 
+  it("quotes new messages and counts them when there are several", () => {
+    const data = {
+      audience: "host" as const,
+      conversationId: "c1",
+      listingTitle: "Nhà gỗ",
+      senderName: "Khoa",
+      preview: "Nhà còn trống không?",
+      count: 1,
+    };
+    expect(text({ type: "NEW_MESSAGE", data }, format)).toBe(
+      "Khoa nhắn tin về Nhà gỗ: “Nhà còn trống không?”",
+    );
+    expect(text({ type: "NEW_MESSAGE", data: { ...data, count: 3 } }, format)).toContain("đã gửi 3 tin nhắn");
+    expect(notificationPath({ type: "NEW_MESSAGE", data })).toBe("/host/inbox/c1");
+  });
+
   it("explains listing moderation results", () => {
     const data = { listingId: "l1", listingTitle: "Nhà gỗ", reason: "Ảnh mờ" };
     expect(text({ type: "LISTING_REJECTED", data }, format)).toContain("Ảnh mờ");

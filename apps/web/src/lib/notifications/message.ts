@@ -94,6 +94,13 @@ export function notificationMessage(
         values: { title: notification.data.listingTitle, reason: notification.data.reason ?? "" },
       };
     }
+    case "NEW_MESSAGE": {
+      const { senderName, listingTitle, preview, count } = notification.data;
+      return {
+        key: count > 1 ? "newMessages" : "newMessage",
+        values: { name: senderName, title: listingTitle, preview, count },
+      };
+    }
     default:
       return { key: "generic", values: {} };
   }

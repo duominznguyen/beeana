@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
+import { useRealtimeEvent, useRealtimeReconnect } from "@/lib/realtime/use-realtime-event";
 import {
   NOTIFICATIONS_CHANGED_EVENT,
   NotificationItem,
@@ -16,8 +17,8 @@ import {
   notifyNotificationsChanged,
 } from "./notification-item";
 
-/** Hỏi lại số chưa đọc mỗi phút; realtime qua WebSocket có ở GĐ 5 */
-const POLL_MS = 60_000;
+/** Số chưa đọc cập nhật qua WebSocket; vẫn hỏi lại thưa thớt phòng khi kết nối realtime không có */
+const POLL_MS = 5 * 60_000;
 const POPOVER_LIMIT = 10;
 
 /** Chuông trên header: số thông báo chưa đọc và 10 thông báo mới nhất */
@@ -53,6 +54,15 @@ export function NotificationBell() {
       .then((page) => setItems(page.items))
       .catch(() => setFailed(true));
   }
+
+  // Có thông báo mới (hoặc vừa đọc ở tab khác): cập nhật số, và danh sách nếu đang mở
+  useRealtimeEvent("notifications.changed", () => {
+    refreshCount();
+    if (open) {
+      load();
+    }
+  });
+  useRealtimeReconnect(refreshCount);
 
   function changeOpen(next: boolean) {
     setOpen(next);

@@ -1,7 +1,7 @@
 "use client";
 
 import { notificationPath, type NotificationDto } from "@beeana/shared";
-import { BellIcon, CalendarDaysIcon, HouseIcon, IdCardIcon } from "lucide-react";
+import { BellIcon, CalendarDaysIcon, HouseIcon, IdCardIcon, MessageCircleIcon } from "lucide-react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
@@ -35,6 +35,9 @@ function NotificationIcon({ type }: { type: NotificationDto["type"] }) {
   }
   if (type.startsWith("LISTING_")) {
     return <HouseIcon className={className} aria-hidden="true" />;
+  }
+  if (type === "NEW_MESSAGE") {
+    return <MessageCircleIcon className={className} aria-hidden="true" />;
   }
   return <BellIcon className={className} aria-hidden="true" />;
 }
