@@ -5,6 +5,7 @@ import {
   type AdminListingListItem,
   type AdminListingsQuery,
   type ListingHostDto,
+  type ListingNotificationType,
   type ListingStatus,
   type Paginated,
 } from '@beeana/shared';
@@ -17,6 +18,7 @@ import {
   type LockedListing,
 } from '../listings/listing-locks.js';
 import { ListingMapper, listingCoverInclude, listingDetailInclude } from '../listings/listing.mapper.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UsersService } from '../users/users.service.js';
 
@@ -28,7 +30,7 @@ const SUSPENDABLE_STATUSES: readonly ListingStatus[] = ['APPROVED', 'PUBLISHED',
 /**
  * Duyệt listing (A3). Duyệt xong, listing công khai ngay nếu host đã xác minh danh tính;
  * nếu chưa thì chờ ở APPROVED và tự công khai khi hồ sơ danh tính được duyệt.
- * Mọi thao tác đều ghi AuditLog.
+ * Mọi thao tác đều ghi AuditLog và báo cho host (thông báo + email).
  */
 @Injectable()
 export class AdminListingsService {
@@ -36,6 +38,7 @@ export class AdminListingsService {
     private readonly prisma: PrismaService,
     private readonly mapper: ListingMapper,
     private readonly usersService: UsersService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -114,11 +117,11 @@ export class AdminListingsService {
   }
 
   async approve(adminId: string, id: string): Promise<AdminListingDetail> {
-    await this.prisma.$transaction(async (tx) => {
+    const notifications = await this.prisma.$transaction(async (tx) => {
       const { listing, identityVerified } = await this.lockWithHost(tx, id);
       this.ensureStatus(listing, ['PENDING_REVIEW'], 'approve');
       const now = new Date();
-      await tx.listing.update({
+      const updated = await tx.listing.update({
         where: { id },
         data: {
           ...approvedListingData(listing, identityVerified, now),
@@ -129,30 +132,34 @@ export class AdminListingsService {
         },
       });
       await this.audit(tx, adminId, 'listing.approved', id, { published: identityVerified });
+      return this.notifyHost(tx, updated, identityVerified ? 'LISTING_PUBLISHED' : 'LISTING_APPROVED');
     });
+    await this.notifications.dispatch(notifications);
     return this.detail(id);
   }
 
   async reject(adminId: string, id: string, reason: string): Promise<AdminListingDetail> {
-    await this.prisma.$transaction(async (tx) => {
+    const notifications = await this.prisma.$transaction(async (tx) => {
       const listing = await this.lock(tx, id);
       this.ensureStatus(listing, ['PENDING_REVIEW'], 'reject');
       const now = new Date();
-      await tx.listing.update({
+      const updated = await tx.listing.update({
         where: { id },
         data: { status: 'REJECTED', moderationReason: reason, reviewedById: adminId, reviewedAt: now },
       });
       await this.audit(tx, adminId, 'listing.rejected', id, { reason });
+      return this.notifyHost(tx, updated, 'LISTING_REJECTED', reason);
     });
+    await this.notifications.dispatch(notifications);
     return this.detail(id);
   }
 
   /** Ẩn listing vi phạm: khách không còn thấy, host không sửa được cho tới khi admin gỡ ẩn */
   async suspend(adminId: string, id: string, reason: string): Promise<AdminListingDetail> {
-    await this.prisma.$transaction(async (tx) => {
+    const notifications = await this.prisma.$transaction(async (tx) => {
       const listing = await this.lock(tx, id);
       this.ensureStatus(listing, SUSPENDABLE_STATUSES, 'suspend');
-      await tx.listing.update({
+      const updated = await tx.listing.update({
         where: { id },
         data: { status: 'SUSPENDED', moderationReason: reason },
       });
@@ -160,20 +167,24 @@ export class AdminListingsService {
         reason,
         previousStatus: listing.status,
       });
+      return this.notifyHost(tx, updated, 'LISTING_SUSPENDED', reason);
     });
+    await this.notifications.dispatch(notifications);
     return this.detail(id);
   }
 
   async restore(adminId: string, id: string): Promise<AdminListingDetail> {
-    await this.prisma.$transaction(async (tx) => {
+    const notifications = await this.prisma.$transaction(async (tx) => {
       const { listing, identityVerified } = await this.lockWithHost(tx, id);
       this.ensureStatus(listing, ['SUSPENDED'], 'restore');
-      await tx.listing.update({
+      const updated = await tx.listing.update({
         where: { id },
         data: { ...approvedListingData(listing, identityVerified), moderationReason: null },
       });
       await this.audit(tx, adminId, 'listing.restored', id, { published: identityVerified });
+      return this.notifyHost(tx, updated, identityVerified ? 'LISTING_PUBLISHED' : 'LISTING_APPROVED');
     });
+    await this.notifications.dispatch(notifications);
     return this.detail(id);
   }
 
@@ -203,6 +214,21 @@ export class AdminListingsService {
         HttpStatus.CONFLICT,
       );
     }
+  }
+
+  private notifyHost(
+    tx: Tx,
+    listing: { id: string; hostId: string; title: string | null },
+    type: ListingNotificationType,
+    reason?: string,
+  ) {
+    return this.notifications.create(tx, [
+      {
+        userId: listing.hostId,
+        type,
+        data: { listingId: listing.id, listingTitle: listing.title ?? '', reason: reason ?? null },
+      },
+    ]);
   }
 
   private audit(

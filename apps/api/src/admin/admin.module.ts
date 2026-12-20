@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ListingsModule } from '../listings/listings.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AdminPolicy } from './admin.policy.js';
 import { AdminIdentityController } from './admin-identity.controller.js';
@@ -11,7 +12,7 @@ import { AdminUsersController } from './admin-users.controller.js';
 import { AdminUsersService } from './admin-users.service.js';
 
 @Module({
-  imports: [UsersModule, ListingsModule],
+  imports: [UsersModule, ListingsModule, NotificationsModule],
   controllers: [
     AdminOverviewController,
     AdminUsersController,

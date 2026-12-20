@@ -59,6 +59,30 @@ export const resumeStaySchema = z
   .refine((data) => data.checkIn < data.checkOut, { path: ['checkOut'], error: M.dateRangeInvalid });
 export type ResumeStay = z.infer<typeof resumeStaySchema>;
 
+/** Trang đặt phòng của kỳ ở đang dở (đường dẫn chưa có tiền tố ngôn ngữ) */
+export function checkoutPath(stay: ResumeStay): string {
+  const query = new URLSearchParams({
+    checkIn: stay.checkIn,
+    checkOut: stay.checkOut,
+    guests: String(stay.guests),
+  });
+  return `/book/${stay.listingId}?${query}`;
+}
+
+/** Trang xác minh danh tính, mang theo kỳ ở đang đặt dở để duyệt xong quay lại đúng trang đặt */
+export function identityVerificationPath(stay?: ResumeStay | null): string {
+  if (!stay) {
+    return '/account/identity-verification';
+  }
+  const query = new URLSearchParams({
+    listingId: stay.listingId,
+    checkIn: stay.checkIn,
+    checkOut: stay.checkOut,
+    guests: String(stay.guests),
+  });
+  return `/account/identity-verification?${query}`;
+}
+
 export const identitySubmitSchema = z
   .object({
     documentType: z.enum(IDENTITY_DOCUMENT_TYPES, { error: M.required }),

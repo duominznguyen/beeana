@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ResumeStay } from './identity.js';
+import { checkoutPath, identityVerificationPath, type ResumeStay } from './identity.js';
 import { paginationQuerySchema } from './pagination.js';
 
 /*
@@ -59,6 +59,8 @@ export interface BookingNotificationData {
   counterpartName: string;
   /** Ai hủy (BOOKING_CANCELLED) */
   cancelledBy?: 'guest' | 'host';
+  /** Khách rút yêu cầu khi host chưa trả lời: tiền mới chỉ giữ, nay được nhả toàn bộ */
+  withdrawn?: boolean;
   currency?: string;
   /** Số tiền hoàn cho khách (BOOKING_CANCELLED) */
   refundAmount?: number;
@@ -89,19 +91,20 @@ interface NotificationBase {
   createdAt: string;
 }
 
-export type NotificationDto = NotificationBase &
-  (
-    | { type: BookingNotificationType; data: BookingNotificationData }
-    | { type: 'IDENTITY_VERIFIED' | 'IDENTITY_REJECTED'; data: IdentityNotificationData }
-    | { type: ListingNotificationType; data: ListingNotificationData }
-    | {
-        type: Exclude<
-          NotificationType,
-          BookingNotificationType | ListingNotificationType | 'IDENTITY_VERIFIED' | 'IDENTITY_REJECTED'
-        >;
-        data: Record<string, unknown>;
-      }
-  );
+/** Loại và dữ liệu của một thông báo; `data` có kiểu theo `type` */
+export type NotificationContent =
+  | { type: BookingNotificationType; data: BookingNotificationData }
+  | { type: 'IDENTITY_VERIFIED' | 'IDENTITY_REJECTED'; data: IdentityNotificationData }
+  | { type: ListingNotificationType; data: ListingNotificationData }
+  | {
+      type: Exclude<
+        NotificationType,
+        BookingNotificationType | ListingNotificationType | 'IDENTITY_VERIFIED' | 'IDENTITY_REJECTED'
+      >;
+      data: Record<string, unknown>;
+    };
+
+export type NotificationDto = NotificationBase & NotificationContent;
 
 export const notificationsQuerySchema = paginationQuerySchema.extend({
   unread: z.stringbool().optional(),
@@ -110,4 +113,42 @@ export type NotificationsQuery = z.infer<typeof notificationsQuerySchema>;
 
 export interface UnreadNotificationCount {
   count: number;
+}
+
+/**
+ * Trang mà thông báo dẫn tới (chưa có tiền tố ngôn ngữ). Web dùng cho link trong app,
+ * API dùng cho nút trong email, nên hai nơi luôn dẫn về cùng một chỗ.
+ */
+export function notificationPath(notification: NotificationContent): string {
+  switch (notification.type) {
+    case 'BOOKING_CONFIRMED':
+    case 'BOOKING_REQUEST_RECEIVED':
+    case 'BOOKING_REQUEST_ACCEPTED':
+    case 'BOOKING_REQUEST_DECLINED':
+    case 'BOOKING_REQUEST_EXPIRED':
+    case 'BOOKING_CANCELLED': {
+      const { audience, bookingId } = notification.data;
+      return audience === 'host' ? `/host/reservations/${bookingId}` : `/trips/${bookingId}`;
+    }
+    case 'IDENTITY_VERIFIED': {
+      const { resume, publishedListings } = notification.data;
+      if (resume) {
+        return checkoutPath(resume);
+      }
+      return publishedListings ? '/host/listings' : identityVerificationPath();
+    }
+    case 'IDENTITY_REJECTED':
+      return identityVerificationPath(notification.data.resume);
+    case 'LISTING_APPROVED':
+      // Đã duyệt nhưng host chưa xác minh danh tính nên chưa công khai
+      return identityVerificationPath();
+    case 'LISTING_PUBLISHED':
+      return `/rooms/${notification.data.listingId}`;
+    case 'LISTING_REJECTED':
+      return `/host/listings/${notification.data.listingId}/edit/review`;
+    case 'LISTING_SUSPENDED':
+      return '/host/listings';
+    default:
+      return '/notifications';
+  }
 }

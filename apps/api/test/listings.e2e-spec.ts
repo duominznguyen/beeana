@@ -1,4 +1,5 @@
 import { PasswordHasher } from '@nestjs/authentication';
+import { InMemoryMailTransport } from '@nestjs/mail';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Storage } from '@nestjs/storage';
 import {
@@ -11,9 +12,12 @@ import {
   type ListingCalendar,
   type ListingDetail,
   type MyIdentityVerification,
+  type NotificationDto,
+  type Paginated,
 } from '@beeana/shared';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
+import { NoticeMail } from '../src/mail/notice.mail.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { PRIVATE_DISK, PUBLIC_DISK } from '../src/storage/storage.config.js';
 import { createTestApp, uniqueEmail } from './helpers.js';
@@ -34,11 +38,12 @@ function day(offset: number) {
 describe('Listings & identity verification (e2e)', () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
+  const mailbox = new InMemoryMailTransport();
   const userIds: string[] = [];
   let amenityIds: string[] = [];
 
   beforeAll(async () => {
-    app = await createTestApp();
+    app = await createTestApp({ mailbox });
     prisma = app.get(PrismaService);
     const res = await http().get('/amenities').expect(200);
     amenityIds = (res.body as AmenityGroupDto[])
@@ -79,6 +84,12 @@ describe('Listings & identity verification (e2e)', () => {
 
   const http = () => request(app.getHttpServer());
 
+  /** Thông báo của một user, mới nhất trước */
+  async function notificationsOf(cookie: string): Promise<NotificationDto[]> {
+    const res = await http().get('/notifications').set('Cookie', cookie).expect(200);
+    return (res.body as Paginated<NotificationDto>).items;
+  }
+
   async function createUser(
     label: string,
     options: { role?: 'ADMIN'; emailVerified?: boolean; identityVerified?: boolean } = {},
@@ -99,7 +110,7 @@ describe('Listings & identity verification (e2e)', () => {
     const res = await http().post('/auth/sign-in').send({ email, password: PASSWORD }).expect(200);
     const header = res.headers['set-cookie'] as unknown as string[];
     const cookie = header.find((value) => value.startsWith('__Host-sid='))!.split(';')[0];
-    return { id: user.id, cookie };
+    return { id: user.id, email, cookie };
   }
 
   async function putToSignedUrl(ticket: ImageUploadTicket) {
@@ -217,7 +228,7 @@ describe('Listings & identity verification (e2e)', () => {
     return id;
   }
 
-  async function submitIdentity(cookie: string) {
+  async function submitIdentity(cookie: string, extra: object = {}) {
     const keys: Record<string, string> = {};
     for (const kind of ['front', 'back', 'selfie']) {
       const res = await http()
@@ -238,6 +249,7 @@ describe('Listings & identity verification (e2e)', () => {
         selfieImageKey: keys.selfie,
         legalFullName: 'Nguyễn Văn An',
         dateOfBirth: '1995-04-12',
+        ...extra,
       });
   }
 
@@ -386,6 +398,14 @@ describe('Listings & identity verification (e2e)', () => {
         .expect(200);
       expect(approved.body.status).toBe('APPROVED');
       expect(approved.body.host.identityVerified).toBe(false);
+      const [listingApproved] = await notificationsOf(host.cookie);
+      expect(listingApproved).toMatchObject({
+        type: 'LISTING_APPROVED',
+        data: { listingId: id, listingTitle: approved.body.title },
+        readAt: null,
+      });
+      const approvedMail = mailbox.assertSent({ to: host.email, mail: NoticeMail });
+      expect(approvedMail.link('/vi/account/identity-verification')).toBeTruthy();
 
       // Hồ sơ danh tính
       const submitted = await submitIdentity(host.cookie);
@@ -431,6 +451,13 @@ describe('Listings & identity verification (e2e)', () => {
       expect(
         await prisma.auditLog.count({ where: { entityId: id, action: 'listing.published' } }),
       ).toBe(1);
+      const [identityVerified] = await notificationsOf(host.cookie);
+      expect(identityVerified).toMatchObject({
+        type: 'IDENTITY_VERIFIED',
+        data: { resume: null, publishedListings: 1 },
+      });
+      const verifiedMail = mailbox.assertSent({ to: host.email, subject: 'Danh tính của bạn đã được xác minh' });
+      expect(verifiedMail.link('/vi/host/listings')).toBeTruthy();
 
       const mine = await http().get('/me/identity-verification').set('Cookie', host.cookie).expect(200);
       expect(mine.body).toMatchObject({ status: 'VERIFIED', verified: true });
@@ -480,6 +507,11 @@ describe('Listings & identity verification (e2e)', () => {
         .send({ reason: 'Ảnh mờ' })
         .expect(200);
       expect(rejected.body).toMatchObject({ status: 'REJECTED', moderationReason: 'Ảnh mờ' });
+      const [notice] = await notificationsOf(host.cookie);
+      expect(notice).toMatchObject({ type: 'LISTING_REJECTED', data: { listingId: id, reason: 'Ảnh mờ' } });
+      const mail = mailbox.assertSent({ to: host.email, subject: /^Chỗ ở chưa được duyệt/ });
+      expect(mail.text).toContain('Lý do: Ảnh mờ');
+      expect(mail.link(`/vi/host/listings/${id}/edit/review`)).toBeTruthy();
 
       await http()
         .patch(`/host/listings/${id}/description`)
@@ -520,10 +552,71 @@ describe('Listings & identity verification (e2e)', () => {
         .set('Cookie', admin.cookie)
         .expect(200);
       expect(restored.body.status).toBe('PUBLISHED');
+      expect((await notificationsOf(host.cookie)).map((notice) => notice.type)).toEqual([
+        'LISTING_PUBLISHED',
+        'LISTING_SUSPENDED',
+        'LISTING_PUBLISHED',
+      ]);
 
       const overview = await http().get('/admin/overview').set('Cookie', admin.cookie).expect(200);
       expect(overview.body.publishedListings).toBeGreaterThan(0);
       await http().get('/admin/overview').set('Cookie', host.cookie).expect(403);
+    });
+  });
+
+  describe('identity verification from a booking page', () => {
+    it('links the result back to the stay the guest was booking', async () => {
+      const host = await createUser('host-resume', { identityVerified: true });
+      const admin = await createUser('admin-resume', { role: 'ADMIN' });
+      const listingId = await submittedListing(host.cookie);
+      const listing = await http()
+        .post(`/admin/listings/${listingId}/approve`)
+        .set('Cookie', admin.cookie)
+        .expect(200);
+      expect(listing.body.status).toBe('PUBLISHED');
+
+      const guest = await createUser('guest-resume');
+      const resumeStay = { listingId, checkIn: day(30), checkOut: day(32), guests: 2 };
+      const invalid = await submitIdentity(guest.cookie, { resumeStay: { ...resumeStay, checkOut: day(29) } });
+      expect(invalid.status).toBe(400);
+      expect((await submitIdentity(guest.cookie, { resumeStay })).status).toBe(201);
+      const first = await prisma.identityVerification.findFirstOrThrow({ where: { userId: guest.id } });
+      expect(first.resumeStay).toEqual(resumeStay);
+
+      await http()
+        .post(`/admin/identity-verifications/${first.id}/reject`)
+        .set('Cookie', admin.cookie)
+        .send({ reason: 'Ảnh chân dung bị mờ' })
+        .expect(200);
+      const resume = { ...resumeStay, listingTitle: listing.body.title };
+      const [rejected] = await notificationsOf(guest.cookie);
+      expect(rejected).toMatchObject({
+        type: 'IDENTITY_REJECTED',
+        data: { reason: 'Ảnh chân dung bị mờ', resume },
+      });
+      const retry = mailbox
+        .assertSent({ to: guest.email, subject: 'Hồ sơ xác minh danh tính chưa được duyệt' })
+        .link('/vi/account/identity-verification');
+      expect(Object.fromEntries(retry.searchParams)).toEqual({ ...resumeStay, guests: '2' });
+
+      expect((await submitIdentity(guest.cookie, { resumeStay })).status).toBe(201);
+      const second = await prisma.identityVerification.findFirstOrThrow({
+        where: { userId: guest.id, status: 'PENDING' },
+      });
+      await http()
+        .post(`/admin/identity-verifications/${second.id}/approve`)
+        .set('Cookie', admin.cookie)
+        .expect(200);
+      const [verified] = await notificationsOf(guest.cookie);
+      expect(verified).toMatchObject({ type: 'IDENTITY_VERIFIED', data: { resume, publishedListings: 0 } });
+      const mail = mailbox.assertSent({ to: guest.email, subject: 'Danh tính của bạn đã được xác minh' });
+      const link = mail.link(`/vi/book/${listingId}`);
+      expect(Object.fromEntries(link.searchParams)).toEqual({
+        checkIn: resumeStay.checkIn,
+        checkOut: resumeStay.checkOut,
+        guests: '2',
+      });
+      expect(mail.text).toContain(`tiếp tục đặt ${listing.body.title}`);
     });
   });
 

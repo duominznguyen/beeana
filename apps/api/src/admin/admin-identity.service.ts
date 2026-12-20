@@ -2,14 +2,18 @@ import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { Storage } from '@nestjs/storage';
 import {
   ErrorCode,
+  resumeStaySchema,
   type AdminIdentityDetail,
   type AdminIdentityListItem,
   type AdminIdentityQuery,
+  type IdentityNotificationData,
   type Paginated,
 } from '@beeana/shared';
 import { AppException } from '../common/errors/app.exception.js';
 import type { IdentityVerification, Prisma, User } from '../generated/prisma/client.js';
 import { lockHost } from '../listings/listing-locks.js';
+import { PUBLIC_LISTING_WHERE } from '../listings/public-listing.mapper.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PRIVATE_DISK } from '../storage/storage.config.js';
 import { UsersService } from '../users/users.service.js';
@@ -31,6 +35,7 @@ export class AdminIdentityService {
     private readonly prisma: PrismaService,
     private readonly storage: Storage,
     private readonly usersService: UsersService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Hàng chờ duyệt: gửi trước xếp trước. Trạng thái khác: mới nhất trước. Cursor là id (UUID v7). */
@@ -110,10 +115,11 @@ export class AdminIdentityService {
 
   /**
    * Duyệt hồ sơ: đánh dấu user đã xác minh và công khai luôn các listing đã duyệt đang chờ
-   * (APPROVED), trong cùng một transaction.
+   * (APPROVED), trong cùng một transaction. Thông báo cho user kèm link quay lại trang đặt dở
+   * (nếu gửi hồ sơ từ trang đặt phòng) hoặc số listing vừa được công khai.
    */
   async approve(adminId: string, id: string, ipAddress: string | null): Promise<AdminIdentityListItem> {
-    await this.prisma.$transaction(async (tx) => {
+    const notifications = await this.prisma.$transaction(async (tx) => {
       const verification = await this.lockPending(tx, id, 'approve');
       const now = new Date();
       await tx.identityVerification.update({
@@ -153,7 +159,18 @@ export class AdminIdentityService {
           })),
         });
       }
+      return this.notifications.create(tx, [
+        {
+          userId: verification.userId,
+          type: 'IDENTITY_VERIFIED',
+          data: {
+            resume: await this.resumeData(tx, verification.resumeStay),
+            publishedListings: published.length,
+          },
+        },
+      ]);
     });
+    await this.notifications.dispatch(notifications);
     return this.summary(id);
   }
 
@@ -163,7 +180,7 @@ export class AdminIdentityService {
     reason: string,
     ipAddress: string | null,
   ): Promise<AdminIdentityListItem> {
-    await this.prisma.$transaction(async (tx) => {
+    const notifications = await this.prisma.$transaction(async (tx) => {
       const verification = await this.lockPending(tx, id, 'reject');
       await tx.identityVerification.update({
         where: { id },
@@ -184,8 +201,29 @@ export class AdminIdentityService {
           ipAddress,
         },
       });
+      return this.notifications.create(tx, [
+        {
+          userId: verification.userId,
+          type: 'IDENTITY_REJECTED',
+          data: { reason, resume: await this.resumeData(tx, verification.resumeStay) },
+        },
+      ]);
     });
+    await this.notifications.dispatch(notifications);
     return this.summary(id);
+  }
+
+  /** Kỳ ở đang đặt dở lưu cùng hồ sơ; bỏ qua nếu dữ liệu hỏng hoặc chỗ ở không còn công khai */
+  private async resumeData(tx: Tx, stored: unknown): Promise<IdentityNotificationData['resume']> {
+    const parsed = resumeStaySchema.safeParse(stored);
+    if (!parsed.success) {
+      return null;
+    }
+    const listing = await tx.listing.findFirst({
+      where: { id: parsed.data.listingId, ...PUBLIC_LISTING_WHERE },
+      select: { title: true },
+    });
+    return listing ? { ...parsed.data, listingTitle: listing.title ?? '' } : null;
   }
 
   /** Trả về sau khi duyệt/từ chối. Không dùng detail(): detail cấp URL ảnh và ghi log đã xem. */
@@ -201,7 +239,7 @@ export class AdminIdentityService {
   private async lockPending(tx: Tx, id: string, action: string) {
     const found = await tx.identityVerification.findUnique({
       where: { id },
-      select: { userId: true },
+      select: { userId: true, resumeStay: true },
     });
     if (!found) {
       throw new NotFoundException();

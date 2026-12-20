@@ -91,6 +91,8 @@ export class IdentityService {
           selfieImageKey: input.selfieImageKey,
           legalFullName: input.legalFullName,
           dateOfBirth: new Date(`${input.dateOfBirth}T00:00:00Z`),
+          // Gửi từ trang đặt phòng: khi duyệt xong, thông báo có link quay lại đúng kỳ ở đó
+          resumeStay: input.resumeStay ?? undefined,
         },
       });
     } catch (error) {
