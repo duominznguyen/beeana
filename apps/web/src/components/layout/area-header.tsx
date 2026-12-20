@@ -31,7 +31,7 @@ export async function AreaHeader({ label, mode, exit, nav, children }: AreaHeade
             <Logo />
           </Link>
           <Badge variant="outline">{label}</Badge>
-          {nav && <div className="ml-2 hidden md:block">{nav}</div>}
+          {nav && <div className="ml-2 hidden lg:block">{nav}</div>}
           {children}
         </div>
         <nav className="flex items-center gap-1 sm:gap-2">
@@ -44,7 +44,7 @@ export async function AreaHeader({ label, mode, exit, nav, children }: AreaHeade
         </nav>
       </div>
       {nav && (
-        <div className="border-t md:hidden">
+        <div className="border-t lg:hidden">
           <div className="mx-auto w-full max-w-7xl overflow-x-auto px-4 py-2 sm:px-6">{nav}</div>
         </div>
       )}
