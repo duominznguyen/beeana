@@ -24,6 +24,7 @@ import { createMailOptions } from './mail/mail.config.js';
 import { NoticeMail } from './mail/notice.mail.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { RealtimeModule } from './realtime/realtime.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { createStorageOptions } from './storage/storage.config.js';
 import { UsersModule } from './users/users.module.js';
@@ -69,6 +70,8 @@ import { UsersModule } from './users/users.module.js';
       useFactory: createAuthenticationOptions,
     }),
     AuthorizationModule.forRoot(),
+    // WebSocket: xác thực bằng cookie phiên nên đặt sau AuthenticationModule
+    RealtimeModule,
     UsersModule,
     AuthModule,
     ListingsModule,

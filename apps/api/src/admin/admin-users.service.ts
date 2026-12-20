@@ -12,6 +12,7 @@ import {
 import { AppException } from '../common/errors/app.exception.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
 import { UsersService } from '../users/users.service.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,6 +24,7 @@ export class AdminUsersService {
     private readonly prisma: PrismaService,
     private readonly sessionService: SessionService,
     private readonly usersService: UsersService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   /** Mới đăng ký trước. id là UUID v7 (tăng theo thời gian) nên dùng luôn làm cursor. */
@@ -98,6 +100,8 @@ export class AdminUsersService {
     // Phiên cũng tự hết hiệu lực ở request kế tiếp (SessionAuth đọc trạng thái mới nhất),
     // xóa hẳn để danh sách phiên sạch sẽ.
     await this.sessionService.revokeAll(id);
+    // revokeAll không phát sự kiện đăng xuất nên ngắt kết nối realtime ở đây
+    this.realtime.disconnectUser(id);
     return this.detail(id);
   }
 

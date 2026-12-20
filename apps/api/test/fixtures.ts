@@ -42,6 +42,7 @@ export class GuestFixtures {
       superhost?: boolean;
       role?: 'ADMIN';
       signIn?: boolean;
+      firstName?: string;
     } = {},
   ): Promise<{ id: string; email: string; cookie: string }> {
     const email = uniqueEmail(label);
@@ -53,7 +54,7 @@ export class GuestFixtures {
         isSuperhost: options.superhost ?? false,
         role: options.role ?? 'USER',
         passwordHash: await this.app.get(PasswordHasher).hash(PASSWORD),
-        firstName: 'Lan',
+        firstName: options.firstName ?? 'Lan',
         lastName: 'Trần',
       },
     });
@@ -61,13 +62,17 @@ export class GuestFixtures {
     if (options.signIn === false) {
       return { id: user.id, email, cookie: '' };
     }
+    return { id: user.id, email, cookie: await this.signIn(email) };
+  }
+
+  /** Đăng nhập (thêm một phiên mới), trả về cookie phiên để gửi kèm request */
+  async signIn(email: string): Promise<string> {
     const res = await request(this.app.getHttpServer())
       .post('/auth/sign-in')
       .send({ email, password: PASSWORD })
       .expect(200);
     const header = res.headers['set-cookie'] as unknown as string[];
-    const cookie = header.find((value) => value.startsWith('__Host-sid='))!.split(';')[0];
-    return { id: user.id, email, cookie };
+    return header.find((value) => value.startsWith('__Host-sid='))!.split(';')[0];
   }
 
   /** Một nhóm tiện nghi riêng cho lần chạy, trả về key của từng tiện nghi theo tên ngắn */

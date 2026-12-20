@@ -15,6 +15,7 @@ import type { Env } from '../config/env.js';
 import type { Notification, Prisma } from '../generated/prisma/client.js';
 import { NoticeMail } from '../mail/notice.mail.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
 import { renderNotificationEmail } from './notification-emails.js';
 
 type Tx = Prisma.TransactionClient;
@@ -30,6 +31,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * Cách dùng: ghi thông báo bằng create() trong cùng transaction với thay đổi trạng thái (rollback
  * thì không còn thông báo nào), rồi gọi dispatch() với các dòng trả về sau khi transaction commit.
  * Gửi email lỗi chỉ ghi log: thông báo trong app vẫn còn, request không vì thế mà hỏng.
+ * Người nhận đang mở web được báo qua WebSocket (`notifications.changed`) để chuông cập nhật ngay.
  */
 @Injectable()
 export class NotificationsService {
@@ -39,6 +41,7 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mailer: Mailer,
+    private readonly realtime: RealtimeService,
     config: ConfigService<Env, true>,
   ) {
     this.webOrigin = config.get('WEB_ORIGIN', { infer: true }).replace(/\/$/, '');
@@ -62,6 +65,10 @@ export class NotificationsService {
     if (rows.length === 0) {
       return;
     }
+    this.realtime.toUsers(
+      rows.map((row) => row.userId),
+      'notifications.changed',
+    );
     const users = await this.prisma.user.findMany({
       where: { id: { in: [...new Set(rows.map((row) => row.userId))] } },
       select: { id: true, email: true, firstName: true, locale: true },
@@ -128,14 +135,20 @@ export class NotificationsService {
       if (exists === 0) {
         throw new NotFoundException();
       }
+      return;
     }
+    // Các tab khác của người dùng cập nhật số chưa đọc
+    this.realtime.toUsers([userId], 'notifications.changed');
   }
 
   async markAllRead(userId: string): Promise<void> {
-    await this.prisma.notification.updateMany({
+    const { count } = await this.prisma.notification.updateMany({
       where: { userId, readAt: null },
       data: { readAt: new Date() },
     });
+    if (count > 0) {
+      this.realtime.toUsers([userId], 'notifications.changed');
+    }
   }
 }
 
