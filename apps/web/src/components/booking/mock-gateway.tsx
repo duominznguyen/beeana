@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
-import { dayToDate } from "@/lib/calendar/month";
+import { formatStayRange } from "@/lib/format/stay-range";
 import { usePriceFormat } from "@/lib/format/use-price";
 import { formatCountdown, gatewayView } from "@/lib/payments/mock-gateway";
 
@@ -148,12 +148,7 @@ export function MockGateway({ initial }: { initial: MockPaymentSession }) {
           </Row>
           <Row label={t("listing")}>{booking.listingTitle}</Row>
           <Row label={t("stay")}>
-            {format.dateTimeRange(dayToDate(booking.checkIn), dayToDate(booking.checkOut), {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-              timeZone: "UTC",
-            })}
+            {formatStayRange(format, booking.checkIn, booking.checkOut)}
             {" · "}
             {t("guestCount", { count: booking.guestCount })}
           </Row>

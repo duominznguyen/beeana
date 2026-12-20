@@ -5,7 +5,7 @@ import { BellIcon, CalendarDaysIcon, HouseIcon, IdCardIcon } from "lucide-react"
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
-import { dayToDate } from "@/lib/calendar/month";
+import { formatStayRange } from "@/lib/format/stay-range";
 import { notificationMessage, type NotificationFormatters } from "@/lib/notifications/message";
 import { cn } from "@/lib/utils";
 
@@ -44,13 +44,7 @@ export function useNotificationText() {
   const t = useTranslations("Notifications.messages");
   const format = useFormatter();
   const formatters: NotificationFormatters = {
-    stay: (checkIn, checkOut) =>
-      format.dateTimeRange(dayToDate(checkIn), dayToDate(checkOut), {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      }),
+    stay: (checkIn, checkOut) => formatStayRange(format, checkIn, checkOut),
     instant: (iso) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }),
     money: (amount, currency) => format.number(amount, { style: "currency", currency }),
   };

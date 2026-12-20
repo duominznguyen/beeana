@@ -91,7 +91,8 @@ async function Trip({ params }: Pick<TripPageProps, "params">) {
     });
   const amount = (value: number) => format.number(value, { style: "currency", currency });
   const place = [listing.ward, listing.province].filter(Boolean).join(", ");
-  const confirmed = trip.status === "CONFIRMED" || trip.status === "COMPLETED";
+  /** Địa chỉ chính xác chỉ hiện khi đã xác nhận: chỉ báo trước cho booking còn có thể được xác nhận */
+  const awaitingConfirmation = trip.status === "AWAITING_PAYMENT" || trip.status === "PENDING_HOST_APPROVAL";
 
   return (
     <article className="flex flex-col gap-8">
@@ -142,7 +143,7 @@ async function Trip({ params }: Pick<TripPageProps, "params">) {
                   <MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   {place}
                 </p>
-                {!confirmed && <p className="text-sm text-muted-foreground">{t("addressHidden")}</p>}
+                {awaitingConfirmation && <p className="text-sm text-muted-foreground">{t("addressHidden")}</p>}
               </>
             )}
           </Section>

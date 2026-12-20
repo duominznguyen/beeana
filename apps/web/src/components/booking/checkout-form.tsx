@@ -27,6 +27,7 @@ const REFRESH_ON = new Set<string>([
   ErrorCode.BOOKING_PRICE_CHANGED,
   ErrorCode.EMAIL_NOT_VERIFIED,
   ErrorCode.IDENTITY_NOT_VERIFIED,
+  ErrorCode.LISTING_DATES_UNAVAILABLE,
 ]);
 
 interface CheckoutFormProps {
