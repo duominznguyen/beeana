@@ -1498,6 +1498,8 @@
     "sendFailed": "Không gửi được.",
     "resend": "Gửi lại",
     "discard": "Bỏ",
+    "signedOut": "Phiên đăng nhập đã kết thúc, tin nhắn mới không còn được tải.",
+    "signInAgain": "Đăng nhập lại",
     "composerLabel": "Tin nhắn cho {name}",
     "composerPlaceholder": "Nhập tin nhắn…",
     "composerHint": "Enter để gửi, Shift + Enter để xuống dòng.",

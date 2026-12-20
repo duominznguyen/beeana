@@ -2,18 +2,19 @@
 
 import {
   bookingPath,
+  conversationPath,
   todayInVietnam,
   type ConversationDetail,
   type MessageDto,
   type Paginated,
 } from "@beeana/shared";
 import { ArrowLeftIcon } from "lucide-react";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import { Link } from "@/i18n/navigation";
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { dayToDate } from "@/lib/calendar/month";
 import { useErrorMessage } from "@/lib/forms/messages";
 import { formatStayRange } from "@/lib/format/stay-range";
@@ -56,7 +57,10 @@ export function ConversationThread({ conversation, initial }: ConversationThread
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
   const errorMessage = useErrorMessage();
+  const locale = useLocale();
   const connected = useRealtimeConnected();
+  /** Phiên đăng nhập đã bị thu hồi (đăng xuất ở thiết bị khác): ngừng hỏi tin mới */
+  const [signedOut, setSignedOut] = useState(false);
   const [detail, setDetail] = useState(conversation);
   const [messages, setMessages] = useState(() => mergeMessages([], initial.items));
   const [olderCursor, setOlderCursor] = useState(initial.nextCursor);
@@ -77,7 +81,11 @@ export function ConversationThread({ conversation, initial }: ConversationThread
   const markRead = useCallback(() => {
     void apiFetch(`/conversations/${id}/read`, { method: "POST" })
       .then(refreshUnreadConversations)
-      .catch(() => undefined);
+      .catch((error: unknown) => {
+        if (error instanceof ApiError && error.status === 401) {
+          setSignedOut(true);
+        }
+      });
   }, [id]);
 
   /** Tin mới của bên kia: đọc ngay nếu đang nhìn trang, không thì đợi quay lại tab */
@@ -108,8 +116,11 @@ export function ConversationThread({ conversation, initial }: ConversationThread
       if (missed) {
         receivedFromCounterpart();
       }
-    } catch {
-      // Lần sau thử lại
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setSignedOut(true);
+      }
+      // Lỗi khác: lần sau thử lại
     }
   }
 
@@ -182,12 +193,12 @@ export function ConversationThread({ conversation, initial }: ConversationThread
   // Không có realtime (proxy chặn, đang kết nối lại): hỏi tin mới theo chu kỳ
   const onPoll = useEffectEvent(() => void syncLatest());
   useEffect(() => {
-    if (connected) {
+    if (connected || signedOut) {
       return;
     }
     const timer = window.setInterval(() => onPoll(), POLL_MS);
     return () => window.clearInterval(timer);
-  }, [connected]);
+  }, [connected, signedOut]);
 
   useEffect(() => {
     knownIds.current = new Set(messages.map((message) => message.id));
@@ -249,6 +260,9 @@ export function ConversationThread({ conversation, initial }: ConversationThread
       setPending((current) =>
         current.map((item) => (item.tempId === tempId ? { ...item, error: cause } : item)),
       );
+      if (cause instanceof ApiError && cause.status === 401) {
+        setSignedOut(true);
+      }
     }
   }
 
@@ -421,7 +435,19 @@ export function ConversationThread({ conversation, initial }: ConversationThread
         ))}
       </div>
 
-      <MessageComposer counterpartName={counterpart.firstName} onSend={send} />
+      {signedOut ? (
+        <p role="alert" className="rounded-xl border px-4 py-3 text-sm">
+          {t("signedOut")}{" "}
+          <Link
+            href={{ pathname: "/login", query: { next: `/${locale}${conversationPath(role, id)}` } }}
+            className="font-medium underline underline-offset-4"
+          >
+            {t("signInAgain")}
+          </Link>
+        </p>
+      ) : (
+        <MessageComposer counterpartName={counterpart.firstName} onSend={send} />
+      )}
     </div>
   );
 }
