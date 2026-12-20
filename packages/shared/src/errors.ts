@@ -88,6 +88,10 @@ export const ErrorCode = {
   BOOKING_CANCEL_CLOSED: 'BOOKING_CANCEL_CLOSED',
   /** Lần thanh toán đã được xử lý (thành công, thất bại hoặc bị hủy) */
   PAYMENT_STATUS_CONFLICT: 'PAYMENT_STATUS_CONFLICT',
+
+  // Nhắn tin (GĐ 5)
+  /** Host nhắn tin cho chính chỗ ở của mình */
+  MESSAGE_OWN_LISTING: 'MESSAGE_OWN_LISTING',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

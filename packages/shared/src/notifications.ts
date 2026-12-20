@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { bookingPath } from './bookings.js';
 import { checkoutPath, identityVerificationPath, type ResumeStay } from './identity.js';
+import { conversationPath } from './messages.js';
 import { paginationQuerySchema } from './pagination.js';
 
 /*
@@ -85,6 +87,20 @@ export interface ListingNotificationData {
   reason?: string | null;
 }
 
+/** Tin nhắn mới (NEW_MESSAGE): mỗi hội thoại chỉ có một thông báo cho chuỗi tin chưa đọc */
+export interface MessageNotificationData {
+  /** Người nhận là khách hay host của hội thoại: quyết định link tới hộp thư nào */
+  audience: 'guest' | 'host';
+  conversationId: string;
+  listingTitle: string;
+  /** Tên người gửi tin mới nhất */
+  senderName: string;
+  /** Đoạn trích tin mới nhất */
+  preview: string;
+  /** Số tin chưa đọc gộp trong thông báo */
+  count: number;
+}
+
 interface NotificationBase {
   id: string;
   readAt: string | null;
@@ -96,10 +112,15 @@ export type NotificationContent =
   | { type: BookingNotificationType; data: BookingNotificationData }
   | { type: 'IDENTITY_VERIFIED' | 'IDENTITY_REJECTED'; data: IdentityNotificationData }
   | { type: ListingNotificationType; data: ListingNotificationData }
+  | { type: 'NEW_MESSAGE'; data: MessageNotificationData }
   | {
       type: Exclude<
         NotificationType,
-        BookingNotificationType | ListingNotificationType | 'IDENTITY_VERIFIED' | 'IDENTITY_REJECTED'
+        | BookingNotificationType
+        | ListingNotificationType
+        | 'IDENTITY_VERIFIED'
+        | 'IDENTITY_REJECTED'
+        | 'NEW_MESSAGE'
       >;
       data: Record<string, unknown>;
     };
@@ -126,10 +147,10 @@ export function notificationPath(notification: NotificationContent): string {
     case 'BOOKING_REQUEST_ACCEPTED':
     case 'BOOKING_REQUEST_DECLINED':
     case 'BOOKING_REQUEST_EXPIRED':
-    case 'BOOKING_CANCELLED': {
-      const { audience, bookingId } = notification.data;
-      return audience === 'host' ? `/host/reservations/${bookingId}` : `/trips/${bookingId}`;
-    }
+    case 'BOOKING_CANCELLED':
+      return bookingPath(notification.data.audience, notification.data.bookingId);
+    case 'NEW_MESSAGE':
+      return conversationPath(notification.data.audience, notification.data.conversationId);
     case 'IDENTITY_VERIFIED': {
       const { resume, publishedListings } = notification.data;
       if (resume) {

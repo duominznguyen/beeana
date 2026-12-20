@@ -106,6 +106,7 @@
     "BOOKING_PAYMENT_EXPIRED": "Đã hết thời gian giữ chỗ để thanh toán. Hãy đặt lại.",
     "BOOKING_CANCEL_CLOSED": "Đã qua giờ nhận phòng nên không thể hủy đặt phòng này.",
     "PAYMENT_STATUS_CONFLICT": "Lần thanh toán này đã được xử lý. Vui lòng tải lại trang.",
+    "MESSAGE_OWN_LISTING": "Bạn không thể nhắn tin cho chỗ ở của chính mình.",
     "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
   },
   "UserMenu": {

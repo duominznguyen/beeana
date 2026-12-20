@@ -430,3 +430,8 @@ export interface AdminBookingDetail extends AdminBookingListItem {
   payout: { id: string; amount: number; status: string; scheduledAt: string; paidAt: string | null } | null;
   history: AdminAuditEntry[];
 }
+
+/** Trang chi tiết booking (chưa có tiền tố ngôn ngữ): Chuyến đi của khách hoặc trang đặt phòng của host */
+export function bookingPath(audience: 'guest' | 'host', bookingId: string): string {
+  return audience === 'host' ? `/host/reservations/${bookingId}` : `/trips/${bookingId}`;
+}
