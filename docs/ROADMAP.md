@@ -17,8 +17,8 @@
 | 1 | Tài khoản | C1, C2, C3, A2 cơ bản | M | Xong |
 | 2 | Host đăng listing | C5, C8, H1, H2, H3, A3, A8 | L | Xong |
 | 3 | Khách tìm và xem | G1, G2, G3, G6 | M | Xong |
-| 4 | Đặt phòng & thanh toán giả lập | G4, G5, H4, C4, A5 | L | Xong, chờ review. Mốc **MVP lõi** |
-| 5 | Nhắn tin | G7, H5 | M | |
+| 4 | Đặt phòng & thanh toán giả lập | G4, G5, H4, C4, A5 | L | Xong. Mốc **MVP lõi** |
+| 5 | Nhắn tin | G7, H5 | M | Xong, chờ review |
 | 6 | Sau chuyến đi & thu nhập | G8, H6, H7, H8 | M | Mốc **MVP đầy đủ** |
 | 7 | Quản trị & sẵn sàng ra mắt | A1, A4, A6, A7, C7 | M | |
 
@@ -116,7 +116,7 @@ Làm sau đặt phòng vì tin nhắn hệ thống phải gắn vào các sự k
 - Mỗi hội thoại gắn với một listing; realtime qua WebSocket; có trạng thái đã đọc.
 - Tin nhắn hệ thống tự gửi khi có sự kiện booking.
 - Hộp thư host lọc theo trạng thái hoặc listing; thông báo khi có tin mới.
-- Ghi nhận thời gian host trả lời, dùng để tính tỷ lệ phản hồi khi xét Superhost.
+- Ghi nhận thời gian host trả lời, dùng để tính tỷ lệ phản hồi khi xét Superhost. GĐ 5 chỉ ghi nhận; tính và hiển thị tỷ lệ, thời gian phản hồi làm ở GĐ 6 cùng Superhost.
 
 **Xong khi:**
 - Khách hỏi trước khi đặt và host trả lời realtime.
@@ -130,6 +130,7 @@ Làm sau đặt phòng vì tin nhắn hệ thống phải gắn vào các sự k
 - **Today / Dashboard** của host.
 - **Thu nhập:** payout giả lập do cron tạo 24h sau check-in, phương thức nhận tiền, báo cáo doanh thu.
 - **Superhost:** cron xét mỗi quý, hiển thị huy hiệu.
+- **Tỷ lệ và thời gian phản hồi** của host, tính từ bảng `HostResponse` (ghi nhận từ GĐ 5), hiện ở trang listing và hồ sơ host.
 
 **Xong khi:**
 - Sau check-out cả hai bên đánh giá, và hai đánh giá hiện ra cùng lúc.

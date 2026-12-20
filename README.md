@@ -78,16 +78,45 @@ Khách cần email đã xác minh và danh tính đã được duyệt mới đ�
 
 ### Việc định kỳ (cron)
 
-API chạy cron ngay trong tiến trình (`@nestjs/schedule`, `apps/api/src/bookings/bookings.jobs.ts`):
+API chạy cron ngay trong tiến trình (`@nestjs/schedule`, các file `*.jobs.ts` trong `apps/api/src`):
 
 - **Mỗi phút:** hết hạn booking chưa thanh toán đã quá hạn giữ lịch, và yêu cầu đặt phòng host chưa trả lời quá 24 giờ (nhả khoản giữ, báo cho cả hai bên).
+- **Mỗi phút:** gửi email tin nhắn đã tới hạn mà người nhận vẫn chưa đọc (xem [Nhắn tin và realtime](#nhắn-tin-và-realtime)).
 - **Mỗi giờ:** chuyển đặt phòng đã qua giờ trả phòng sang `COMPLETED`.
 
 Mỗi job chọn dòng bằng `FOR UPDATE SKIP LOCKED`, nên chạy nhiều instance API cũng không xử lý trùng. Tắt bằng `CRON_ENABLED=false` trong `apps/api/.env`; test e2e tắt sẵn và gọi thẳng các hàm của job.
 
 ### Thông báo
 
-Sự kiện đặt phòng (đặt mới, yêu cầu mới, chấp nhận, từ chối, hết hạn, hủy), kết quả xác minh danh tính và kết quả duyệt listing tạo thông báo trong app (chuông ở header, trang `/notifications`) kèm email. Thông báo được ghi trong cùng transaction với thay đổi trạng thái; email gửi sau khi commit, gửi lỗi thì chỉ ghi log, không làm hỏng thao tác. Web dựng câu chữ và đường dẫn từ `type` + `data` (namespace `Notifications`), nên đổi lời văn không cần sửa dữ liệu đã lưu. Chuông tải lại số chưa đọc mỗi 60 giây và khi tab được focus; realtime qua WebSocket để GĐ 5.
+Sự kiện đặt phòng (đặt mới, yêu cầu mới, chấp nhận, từ chối, hết hạn, hủy), kết quả xác minh danh tính và kết quả duyệt listing tạo thông báo trong app (chuông ở header, trang `/notifications`) kèm email. Thông báo được ghi trong cùng transaction với thay đổi trạng thái; email gửi sau khi commit, gửi lỗi thì chỉ ghi log, không làm hỏng thao tác. Web dựng câu chữ và đường dẫn từ `type` + `data` (namespace `Notifications`), nên đổi lời văn không cần sửa dữ liệu đã lưu. Chuông cập nhật realtime (sự kiện `notifications.changed`), và vẫn tải lại số chưa đọc mỗi 5 phút, khi tab được focus và khi kết nối lại, phòng khi realtime không tới.
+
+### Nhắn tin và realtime
+
+Mỗi hội thoại gồm một khách, một host và một listing, dùng chung trước và sau khi đặt (`/messages` của khách, `/host/inbox` của host). Khách cần đăng nhập và đã xác minh email mới mở được hội thoại mới; tin nhắn chỉ là văn bản, tối đa 2000 ký tự, không tự tạo link. Tám sự kiện đặt phòng (gửi yêu cầu, xác nhận, chấp nhận, từ chối, hết hạn, rút yêu cầu, khách hủy, host hủy) được ghi thành tin nhắn hệ thống trong cùng transaction với thay đổi trạng thái; web dựng câu theo người xem từ `data` của tin. Lời nhắn khách gửi kèm yêu cầu đặt phòng cũng thành một tin trong hội thoại.
+
+- **Realtime:** socket.io gắn vào API ở đường dẫn `/socket.io` (`apps/api/src/realtime/`). Trình duyệt kết nối `/api/socket.io` trên chính trang web, đi qua rewrite `/api` như mọi request khác (Next 16 chuyển tiếp cả WebSocket, cả `next dev` lẫn `next start`). Bắt tay được xác thực bằng cookie phiên; origin lạ thì cookie bị bỏ qua và kết nối bị từ chối. Socket chỉ nhận sự kiện (`message.created`, `conversation.read`, `notifications.changed`), mọi thao tác ghi đi qua REST. Đăng xuất, đăng xuất mọi thiết bị, đặt lại mật khẩu và khóa tài khoản ngắt socket ngay.
+- **Khi mất kết nối:** client tự kết nối lại và tải lại dữ liệu qua REST; trong lúc mất kết nối, trang hội thoại hỏi tin mới mỗi 15 giây. Proxy không chuyển được WebSocket thì client dùng long-polling.
+- **Email tin nhắn:** tin mới tạo một thông báo `NEW_MESSAGE` cho mỗi hội thoại (gộp số tin cho tới khi đọc). Email chỉ gửi khi thông báo vẫn chưa đọc sau `message.emailDelayMinutes` phút (mặc định 5, bảng `SystemSetting`), và mỗi chuỗi tin chưa đọc chỉ gửi một email; đang trò chuyện trực tiếp thì không có email nào.
+- **Ghi nhận phản hồi của host** (bảng `HostResponse`, để GĐ 6 tính tỷ lệ và thời gian phản hồi): tin hỏi đầu tiên của khách trong hội thoại, đóng khi host nhắn lại hoặc trả lời một yêu cầu đặt; và mỗi yêu cầu đặt phòng, đóng khi host chấp nhận hoặc từ chối.
+- **Khi deploy:** reverse proxy phải chuyển header `Upgrade` cho `/api/socket.io`, ví dụ với nginx:
+
+  ```nginx
+  map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+  }
+
+  location /api/ {
+    proxy_pass http://127.0.0.1:4100/;   # bỏ tiền tố /api
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Host $host;
+    proxy_read_timeout 1h;
+  }
+  ```
+
+- **Một instance API:** sự kiện realtime được phát trong tiến trình. Chạy nhiều instance thì cần adapter của socket.io (vd `@socket.io/postgres-adapter`) và sticky session cho long-polling (GĐ 7).
 
 ## Cổng dịch vụ
 
@@ -145,6 +174,7 @@ Database (`pnpm --filter @beeana/api <lệnh>`):
 - **Upload file:** trình duyệt PUT thẳng lên MinIO bằng URL ký sẵn (`signedUpload`), không đi qua API. Bucket `beeana-public` cho phép đọc công khai, còn bucket `beeana-private` chỉ đọc được qua URL ký có hạn (`signedUrl`).
 - **Tìm kiếm và riêng tư vị trí:** API công khai (`/listings/search`, `/listings/:id`, lịch trống, báo giá, wishlist chia sẻ) chỉ trả listing `PUBLISHED` của host còn hoạt động, và không bao giờ trả tọa độ thật, địa chỉ hay `osmPlaceId`. Lọc theo khung bản đồ chạy trên tọa độ gần đúng (lệch 150–400 m) để không dò được vị trí thật. Lịch công khai chỉ cho biết ngày còn trống hay không, không phân biệt ngày host chặn với ngày đã có khách.
 - **Tính giá** (`apps/api/src/pricing/`): tổng giá từng đêm (giá riêng của ngày nếu có, không thì giá cơ bản), trừ đi **một** mức giảm cao nhất trong các mức đủ điều kiện (tuần, tháng, khai trương). Tìm kiếm, trang chi tiết và đặt phòng (GĐ 4) dùng chung module này. Ngưỡng và tỷ lệ đọc từ bảng `SystemSetting`, cache 60 giây.
+- **Hội thoại và đã đọc:** mỗi cặp (listing, khách) có đúng một hội thoại (unique `[listingId, guestId]`, tạo bằng `INSERT … ON CONFLICT DO NOTHING` rồi khóa dòng). Gửi tin và đánh dấu đã đọc đều khóa dòng `Conversation` rồi mới lấy thời điểm, nên thứ tự tin và mốc "đã đọc" không bị lệch khi hai bên thao tác cùng lúc; luồng đặt phòng khóa `Booking` trước rồi mới tới `Conversation`. Chưa đọc là tin cuối của bên kia (`lastGuestMessageAt` / `lastHostMessageAt`) mới hơn mốc đọc của mình. Giai đoạn của hội thoại (đang hỏi, chờ duyệt, sắp tới, đang ở, đã qua, đã hủy) tính lúc truy vấn từ booking liên quan nhất, không lưu, vì nó đổi theo thời gian mà không có sự kiện nào.
 - **Chống đặt trùng:** `POST /bookings` khóa dòng listing (`FOR UPDATE`) rồi mới kiểm tra lịch, nên hai khách đặt cùng ngày thì chỉ một người thành công, người kia nhận `LISTING_DATES_UNAVAILABLE`. Exclusion constraint `Booking_no_overlap` là lưới an toàn cuối cùng. Mọi chuyển trạng thái booking (host chấp nhận, cron hết hạn, khách hủy...) khóa dòng `Booking` rồi đọc lại trạng thái; bên đến sau nhận `BOOKING_STATUS_CONFLICT`. Mỗi chuyển trạng thái ghi một dòng `AuditLog` (`entityType: 'Booking'`), dùng làm dòng thời gian ở trang admin.
 - **URL trang tìm kiếm** là nguồn sự thật: đổi bộ lọc hay trang thì thêm một mục lịch sử (nút Back quay lại được), kéo bản đồ thì chỉ thay URL hiện tại. Bản đồ phân biệt lần di chuyển do code (fit theo điểm đến) với lần do người dùng kéo, và chờ người dùng dừng tay 350 ms mới tải lại kết quả.
 - **Xuất bản listing:** listing chỉ `PUBLISHED` khi admin đã duyệt **và** host đã xác minh danh tính; duyệt cái nào sau thì thao tác đó chuyển listing sang `PUBLISHED`. Mọi transaction có thể xuất bản đều khóa dòng `User` của host trước rồi mới khóa listing (`apps/api/src/listings/listing-locks.ts`), nên hai admin duyệt song song không bỏ sót listing nào. Listing đã duyệt thì host sửa được ngay, không phải duyệt lại; đang chờ duyệt hoặc bị đình chỉ thì không sửa được.

@@ -45,7 +45,7 @@ Chuyển qua lại Khách ↔ Host trên cùng một tài khoản.
 ### C4. Thông báo
 Có thông báo trong app (biểu tượng chuông) và qua email. Gửi khi:
 - có booking mới, yêu cầu đặt mới, host trả lời yêu cầu, booking bị hủy;
-- có tin nhắn mới;
+- có tin nhắn mới. Mỗi hội thoại chỉ có một thông báo (gộp số tin) cho tới khi đọc; email chỉ gửi nếu sau 5 phút vẫn chưa đọc, mỗi chuỗi tin chưa đọc một email;
 - có kết quả duyệt listing;
 - có kết quả xác minh danh tính. Khi được duyệt, thông báo kèm link quay lại trang đặt phòng đang dở, giữ nguyên listing, ngày và số khách;
 - cần nhắc viết đánh giá.
@@ -134,7 +134,11 @@ Người dùng báo cáo được listing, người dùng khác, đánh giá ho�
 
 ### G7. Nhắn tin
 - Mỗi hội thoại gồm khách, host và một listing, dùng chung trước và sau khi đặt.
-- Realtime qua WebSocket, có trạng thái đã đọc.
+- Hỏi host trước khi đặt: cần đăng nhập và đã xác minh email. Không nhắn được cho listing của chính mình.
+- Chỉ văn bản, tối đa 2000 ký tự, không tự tạo link.
+- Realtime qua WebSocket, có trạng thái đã đọc: tin của mình hiện "Đã xem" khi bên kia đã đọc.
+- Tin nhắn hệ thống cho 8 sự kiện đặt phòng: gửi yêu cầu, xác nhận (Instant Book), chấp nhận, từ chối, hết hạn, rút yêu cầu, khách hủy, host hủy. Lời nhắn gửi kèm yêu cầu đặt phòng cũng là một tin trong hội thoại.
+- Listing bị ẩn sau khi đã có hội thoại thì hai bên vẫn nhắn tiếp được.
 
 ### G8. Đánh giá hai chiều
 - Sau check-out, hai bên có 14 ngày để viết đánh giá.
@@ -182,6 +186,8 @@ Listing chỉ được **xuất bản** khi đủ cả hai điều kiện: **adm
 
 ### H5. Hộp thư
 Giao diện phía host của hệ thống nhắn tin (G7), lọc theo trạng thái hoặc theo listing.
+- Bộ lọc: tất cả, chưa đọc, và theo giai đoạn của hội thoại.
+- Giai đoạn tính theo booking liên quan nhất giữa khách và listing (yêu cầu đang chờ, rồi kỳ ở đã xác nhận còn hiệu lực gần nhất, rồi booking mới nhất): **đang hỏi** (chưa có booking), **chờ duyệt**, **sắp tới**, **đang ở**, **đã qua**, **đã hủy** (bị hủy, từ chối hoặc hết hạn).
 
 ### H6. Today / Dashboard
 Check-in và check-out hôm nay và sắp tới, khách đang ở, yêu cầu chờ duyệt, việc cần làm (ví dụ đánh giá chưa viết).
@@ -196,7 +202,7 @@ Tự xét mỗi quý, dựa trên dữ liệu 12 tháng gần nhất. Tiêu chí
 - điểm đánh giá trung bình ≥ 4.8;
 - đủ số chuyến tối thiểu;
 - tỷ lệ hủy < 1%;
-- tỷ lệ phản hồi tin nhắn ≥ 90%.
+- tỷ lệ phản hồi tin nhắn ≥ 90%. Tính trên tin hỏi đầu tiên của khách trong mỗi hội thoại (đã phản hồi khi host nhắn lại, hoặc trả lời một yêu cầu đặt trong hội thoại đó) và trên mỗi yêu cầu đặt phòng (đã phản hồi khi host chấp nhận hoặc từ chối).
 
 ---
 
