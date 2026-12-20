@@ -11,6 +11,7 @@ import {
   ImageIcon,
   KeyRoundIcon,
   MapPinIcon,
+  MessageCircleIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
@@ -193,6 +194,15 @@ async function Trip({ params }: Pick<TripPageProps, "params">) {
                 </span>
               </span>
             </Link>
+            {trip.conversationId && (
+              <Link
+                href={`/messages/${trip.conversationId}`}
+                className={buttonVariants({ variant: "outline", className: "w-fit" })}
+              >
+                <MessageCircleIcon data-icon="inline-start" aria-hidden="true" />
+                {t("messageHost")}
+              </Link>
+            )}
             {trip.guestMessage && (
               <div className="flex flex-col gap-1">
                 <h3 className="text-sm font-medium">{t("yourMessage")}</h3>

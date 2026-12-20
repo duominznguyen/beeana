@@ -6,6 +6,7 @@ import {
   CalendarXIcon,
   CircleAlertIcon,
   HourglassIcon,
+  MessageCircleIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
@@ -16,6 +17,7 @@ import { PriceBreakdown, PriceRow } from "@/components/booking/price-breakdown";
 import { ReservationActions } from "@/components/host/reservation-actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/user-avatar";
@@ -142,6 +144,15 @@ async function Reservation({ params }: Pick<ReservationPageProps, "params">) {
               </span>
             </Link>
             {guest.bio && <p className="whitespace-pre-line text-sm text-muted-foreground">{guest.bio}</p>}
+            {reservation.conversationId && (
+              <Link
+                href={`/host/inbox/${reservation.conversationId}`}
+                className={buttonVariants({ variant: "outline", className: "w-fit" })}
+              >
+                <MessageCircleIcon data-icon="inline-start" aria-hidden="true" />
+                {t("messageGuest")}
+              </Link>
+            )}
             <div className="flex flex-col gap-1">
               <h3 className="text-sm font-medium">{t("guestMessage")}</h3>
               {reservation.guestMessage ? (

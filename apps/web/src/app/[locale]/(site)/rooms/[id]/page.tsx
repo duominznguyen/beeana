@@ -17,6 +17,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { cache, Suspense, type ReactNode } from "react";
 import { AmenityList } from "@/components/listing/amenity-list";
 import { BookingPanel } from "@/components/listing/booking-panel";
+import { ContactHost } from "@/components/listing/contact-host";
 import { LocationSection } from "@/components/listing/location-section";
 import { PhotoGallery } from "@/components/listing/photo-gallery";
 import { Badge } from "@/components/ui/badge";
@@ -132,34 +133,40 @@ async function Room({ params }: Pick<PageProps<"/[locale]/rooms/[id]">, "params"
           </section>
 
           <Separator />
-          <Link
-            href={`/users/${listing.host.id}`}
-            className="flex items-center gap-4 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <UserAvatar user={listing.host} className="size-12 text-lg" />
-            <span className="flex flex-col gap-1">
-              <span className="font-semibold">{t("hostedBy", { name: listing.host.firstName })}</span>
-              <span className="flex flex-wrap gap-2">
-                {listing.host.isSuperhost && (
-                  <Badge>
-                    <AwardIcon data-icon="inline-start" />
-                    {t("superhost")}
-                  </Badge>
-                )}
-                {listing.host.identityVerified && (
-                  <Badge variant="secondary">
-                    <BadgeCheckIcon data-icon="inline-start" />
-                    {t("identityVerified")}
-                  </Badge>
-                )}
-                <span className="text-sm text-muted-foreground">
-                  {t("hostSince", {
-                    date: format.dateTime(new Date(listing.host.joinedAt), { month: "long", year: "numeric" }),
-                  })}
+          <div className="flex flex-col gap-4">
+            <Link
+              href={`/users/${listing.host.id}`}
+              className="flex items-center gap-4 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <UserAvatar user={listing.host} className="size-12 text-lg" />
+              <span className="flex flex-col gap-1">
+                <span className="font-semibold">{t("hostedBy", { name: listing.host.firstName })}</span>
+                <span className="flex flex-wrap gap-2">
+                  {listing.host.isSuperhost && (
+                    <Badge>
+                      <AwardIcon data-icon="inline-start" />
+                      {t("superhost")}
+                    </Badge>
+                  )}
+                  {listing.host.identityVerified && (
+                    <Badge variant="secondary">
+                      <BadgeCheckIcon data-icon="inline-start" />
+                      {t("identityVerified")}
+                    </Badge>
+                  )}
+                  <span className="text-sm text-muted-foreground">
+                    {t("hostSince", {
+                      date: format.dateTime(new Date(listing.host.joinedAt), { month: "long", year: "numeric" }),
+                    })}
+                  </span>
                 </span>
               </span>
-            </span>
-          </Link>
+            </Link>
+            {/* Phụ thuộc người xem (đã đăng nhập, là chủ nhà, đã có hội thoại) nên tải riêng */}
+            <Suspense fallback={null}>
+              <ContactHost listingId={listing.id} hostId={listing.host.id} hostName={listing.host.firstName} />
+            </Suspense>
+          </div>
 
           <Separator />
           <ul className="flex flex-col gap-5">
