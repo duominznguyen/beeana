@@ -14,17 +14,17 @@ import {
 } from '@beeana/shared';
 import type { z } from 'zod';
 import { AppException } from '../common/errors/app.exception.js';
-import type { BookingStatus, Notification, Prisma } from '../generated/prisma/client.js';
+import type { BookingStatus, Prisma } from '../generated/prisma/client.js';
 import { lockListing } from '../listings/listing-locks.js';
 import { assertStayBookable } from '../listings/listing-availability.js';
 import { PUBLIC_LISTING_WHERE } from '../listings/public-listing.mapper.js';
-import { NotificationsService } from '../notifications/notifications.service.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PricingService } from '../pricing/pricing.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { generateBookingCode } from './booking-code.js';
-import { bookingEvents, notifiableInclude } from './booking-notifications.js';
+import { BookingEvents, noEffects, type BookingEffects } from './booking-events.js';
+import { notifiableInclude } from './booking-notifications.js';
 import {
   auditBooking,
   bookingStatusConflict,
@@ -78,7 +78,7 @@ export class BookingCheckoutService {
     private readonly prisma: PrismaService,
     private readonly pricing: PricingService,
     private readonly payments: PaymentsService,
-    private readonly notifications: NotificationsService,
+    private readonly events: BookingEvents,
     private readonly settings: SettingsService,
     private readonly transitions: BookingTransitionsService,
     private readonly mapper: BookingMapper,
@@ -317,25 +317,25 @@ export class BookingCheckoutService {
   ): Promise<MockPaymentSession> {
     const bookingId = await this.bookingOf(guestId, paymentId);
     const result = await this.prisma.$transaction(
-      async (tx): Promise<{ notifications: Notification[]; error?: AppException }> => {
+      async (tx): Promise<{ effects: BookingEffects; error?: AppException }> => {
         const status = await lockBooking(tx, bookingId, { guestId });
         const booking = await tx.booking.findUniqueOrThrow({
           where: { id: bookingId },
           include: notifiableInclude,
         });
         if (status !== 'AWAITING_PAYMENT') {
-          return { notifications: [], error: this.notPayable(status, booking.submittedAt) };
+          return { effects: noEffects(), error: this.notPayable(status, booking.submittedAt) };
         }
         if (booking.expiresAt! <= now) {
           await this.transitions.abandonPayment(tx, booking, null, 'expired', now);
-          return { notifications: [], error: paymentExpired() };
+          return { effects: noEffects(), error: paymentExpired() };
         }
         const payment = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
 
         if (outcome === 'FAILURE') {
           await this.payments.fail(tx, payment, MOCK_DECLINE_REASON, now);
           await auditBooking(tx, guestId, 'booking.payment_failed', bookingId, { paymentId });
-          return { notifications: [] };
+          return { effects: noEffects() };
         }
 
         if (booking.instantBook) {
@@ -345,12 +345,7 @@ export class BookingCheckoutService {
             data: { status: 'CONFIRMED', submittedAt: now, confirmedAt: now, expiresAt: null },
           });
           await auditBooking(tx, guestId, 'booking.confirmed', bookingId, { paymentId });
-          return {
-            notifications: await this.notifications.create(
-              tx,
-              bookingEvents(booking, 'BOOKING_CONFIRMED', ['guest', 'host']),
-            ),
-          };
+          return { effects: await this.events.record(tx, booking, 'BOOKING_CONFIRMED') };
         }
 
         const responseHours = await this.settings.get('booking.requestResponseHours');
@@ -365,16 +360,13 @@ export class BookingCheckoutService {
           expiresAt: expiresAt.toISOString(),
         });
         return {
-          notifications: await this.notifications.create(
-            tx,
-            bookingEvents(booking, 'BOOKING_REQUEST_RECEIVED', ['host'], {
-              expiresAt: expiresAt.toISOString(),
-            }),
-          ),
+          effects: await this.events.record(tx, booking, 'BOOKING_REQUESTED', {
+            expiresAt: expiresAt.toISOString(),
+          }),
         };
       },
     );
-    await this.notifications.dispatch(result.notifications);
+    await this.events.publish(result.effects);
     if (result.error) {
       throw result.error;
     }

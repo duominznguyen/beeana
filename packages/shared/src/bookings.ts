@@ -274,6 +274,8 @@ export interface TripDetail {
   checkOutAt: string;
   guestCount: number;
   guestMessage: string | null;
+  /** Hội thoại giữa khách và host về listing này (null với booking tạo trước khi có nhắn tin) */
+  conversationId: string | null;
   price: BookingPrice;
   money: BookingMoney;
   cancellationPolicy: CancellationPolicy;
@@ -337,6 +339,8 @@ export interface ReservationDetail {
   checkOutAt: string;
   guestCount: number;
   guestMessage: string | null;
+  /** Hội thoại giữa khách và host về listing này (null với booking tạo trước khi có nhắn tin) */
+  conversationId: string | null;
   price: BookingPrice;
   /** % phí host chốt lúc đặt (basis points, 1500 = 15%) */
   hostFeeBps: number;

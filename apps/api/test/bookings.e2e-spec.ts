@@ -6,12 +6,15 @@ import {
   type AdminBookingListItem,
   type BookingPreview,
   type CancellationPreview,
+  type ConversationListItem,
   type CreatedBooking,
+  type MessageDto,
   type MockPaymentSession,
   type NotificationDto,
   type Paginated,
   type ReservationDetail,
   type ReservationListItem,
+  type StartedConversation,
   type TripDetail,
   type TripListItem,
 } from '@beeana/shared';
@@ -156,7 +159,13 @@ describe('Bookings (e2e)', () => {
         status: 'PENDING',
         intent: 'CAPTURE',
         amount: quote.quote.total,
-        booking: { code: created.code, status: 'AWAITING_PAYMENT', listingId, checkIn: day(30), guestCount: 2 },
+        booking: {
+          code: created.code,
+          status: 'AWAITING_PAYMENT',
+          listingId,
+          checkIn: day(30),
+          guestCount: 2,
+        },
       });
       // Người khác không mở được cổng hay chuyến đi
       await http().get(`/payments/mock/${created.paymentId}`).set('Cookie', outsider.cookie).expect(404);
@@ -826,5 +835,200 @@ describe('Bookings (e2e)', () => {
       finished,
     ]);
     expect(await reservation(host, upcoming)).toMatchObject({ guest: { completedTrips: 1 } });
+  });
+
+  describe('Conversation', () => {
+    /** Tin nhắn của hội thoại, cũ nhất trước */
+    async function thread(user: User, conversationId: string): Promise<MessageDto[]> {
+      const res = await http()
+        .get(`/conversations/${conversationId}/messages`)
+        .set('Cookie', user.cookie)
+        .expect(200);
+      return (res.body as Paginated<MessageDto>).items.reverse();
+    }
+
+    function timeline(messages: MessageDto[]): string[] {
+      return messages.map((message) =>
+        message.type === 'SYSTEM' ? message.data.event : `${message.sender}: ${message.body}`,
+      );
+    }
+
+    it('posts the guest message and the request, then the answer, after the questions asked before', async () => {
+      const host = await fx.user('cv-host', { firstName: 'Minh' });
+      const guest = await fx.user('cv-guest', { firstName: 'Khoa' });
+      const listingId = await fx.listing(host.id, DA_LAT, { instantBook: false });
+
+      const asked = (
+        await http()
+          .post('/conversations')
+          .set('Cookie', guest.cookie)
+          .send({ listingId, body: 'Nhà có bếp không?' })
+          .expect(201)
+      ).body as StartedConversation;
+      await http()
+        .post(`/conversations/${asked.conversationId}/messages`)
+        .set('Cookie', host.cookie)
+        .send({ body: 'Có bếp đầy đủ nhé.' })
+        .expect(201);
+
+      const created = await bookAndPay(guest, listingId, day(50), day(52), {
+        message: 'Gia đình mình 2 người',
+      });
+      expect((await reservation(host, created.bookingId)).conversationId).toBe(asked.conversationId);
+      expect((await trip(guest, created.bookingId)).conversationId).toBe(asked.conversationId);
+      expect(timeline(await thread(host, asked.conversationId))).toEqual([
+        'guest: Nhà có bếp không?',
+        'host: Có bếp đầy đủ nhé.',
+        'guest: Gia đình mình 2 người',
+        'BOOKING_REQUESTED',
+      ]);
+      // Lời nhắn kèm yêu cầu không tạo thêm thông báo tin nhắn: đã có thông báo yêu cầu đặt phòng
+      const [latest, ...older] = await notificationsOf(host);
+      expect(latest.type).toBe('BOOKING_REQUEST_RECEIVED');
+      expect(older.filter((notice) => notice.type === 'NEW_MESSAGE')).toHaveLength(1);
+
+      const pending = (
+        await http()
+          .get('/conversations')
+          .query({ role: 'host', filter: 'pending' })
+          .set('Cookie', host.cookie)
+          .expect(200)
+      ).body as Paginated<ConversationListItem>;
+      expect(pending.items).toEqual([
+        expect.objectContaining({
+          id: asked.conversationId,
+          unread: true,
+          stage: 'PENDING',
+          booking: expect.objectContaining({ id: created.bookingId, status: 'PENDING_HOST_APPROVAL' }),
+          lastMessage: expect.objectContaining({ type: 'SYSTEM', sender: null }),
+        }),
+      ]);
+      expect(
+        await prisma.hostResponse.findUniqueOrThrow({ where: { bookingId: created.bookingId } }),
+      ).toMatchObject({
+        kind: 'BOOKING_REQUEST',
+        respondedAt: null,
+      });
+
+      await http()
+        .post(`/host/reservations/${created.bookingId}/accept`)
+        .set('Cookie', host.cookie)
+        .expect(200);
+      const [accepted] = (await thread(guest, asked.conversationId)).slice(-1);
+      expect(accepted).toMatchObject({
+        type: 'SYSTEM',
+        bookingId: created.bookingId,
+        data: {
+          event: 'REQUEST_ACCEPTED',
+          code: created.code,
+          checkIn: day(50),
+          checkOut: day(52),
+          guestCount: 2,
+        },
+      });
+      expect(
+        (await prisma.hostResponse.findUniqueOrThrow({ where: { bookingId: created.bookingId } }))
+          .respondedAt,
+      ).not.toBeNull();
+    });
+
+    it('starts the conversation with the confirmation of an Instant Book, and records cancellations', async () => {
+      const host = await fx.user('cv-instant-host');
+      const guest = await fx.user('cv-instant-guest');
+      const listingId = await fx.listing(host.id, DA_LAT, { instantBook: true });
+
+      const created = await bookAndPay(guest, listingId, day(55), day(57));
+      const { conversationId } = await trip(guest, created.bookingId);
+      const [confirmed] = await thread(guest, conversationId!);
+      expect(confirmed).toMatchObject({
+        type: 'SYSTEM',
+        sender: null,
+        data: { event: 'BOOKING_CONFIRMED', code: created.code },
+      });
+      expect(confirmed.body).toContain(created.code);
+
+      await http()
+        .post(`/host/reservations/${created.bookingId}/cancel`)
+        .set('Cookie', host.cookie)
+        .send({ reason: 'Mất điện' })
+        .expect(200);
+      const second = await bookAndPay(guest, listingId, day(58), day(60));
+      await http().post(`/trips/${second.bookingId}/cancel`).set('Cookie', guest.cookie).send({}).expect(200);
+      const messages = await thread(host, conversationId!);
+      expect(timeline(messages)).toEqual([
+        'BOOKING_CONFIRMED',
+        'CANCELLED_BY_HOST',
+        'BOOKING_CONFIRMED',
+        'CANCELLED_BY_GUEST',
+      ]);
+      expect(messages[1]).toMatchObject({ data: { reason: 'Mất điện', currency: 'VND' } });
+    });
+
+    it('records declines, withdrawals and expiries, leaving only answered requests answered', async () => {
+      const host = await fx.user('cv-rq-host');
+      const guest = await fx.user('cv-rq-guest');
+      const listingId = await fx.listing(host.id, DA_LAT, { instantBook: false });
+      const message = 'Cho mình đặt nhé';
+
+      const declined = await bookAndPay(guest, listingId, day(60), day(62), { message });
+      await http()
+        .post(`/host/reservations/${declined.bookingId}/decline`)
+        .set('Cookie', host.cookie)
+        .send({ reason: 'Nhà đang sửa' })
+        .expect(200);
+      const withdrawn = await bookAndPay(guest, listingId, day(64), day(66), { message });
+      await http()
+        .post(`/trips/${withdrawn.bookingId}/cancel`)
+        .set('Cookie', guest.cookie)
+        .send({})
+        .expect(200);
+      const expired = await bookAndPay(guest, listingId, day(68), day(70), { message });
+      await prisma.booking.update({
+        where: { id: expired.bookingId },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+      await app.get(BookingsJobs).expireOverdue(new Date());
+
+      const { conversationId } = await trip(guest, declined.bookingId);
+      const system = (await thread(guest, conversationId!)).filter((item) => item.type === 'SYSTEM');
+      expect(system.map((item) => item.data?.event)).toEqual([
+        'BOOKING_REQUESTED',
+        'REQUEST_DECLINED',
+        'BOOKING_REQUESTED',
+        'REQUEST_WITHDRAWN',
+        'BOOKING_REQUESTED',
+        'REQUEST_EXPIRED',
+      ]);
+      expect(system[1].data).toMatchObject({ reason: 'Nhà đang sửa' });
+
+      const responses = await prisma.hostResponse.findMany({ where: { conversationId: conversationId! } });
+      const answered = (bookingId: string) =>
+        responses.find((row) => row.bookingId === bookingId)?.respondedAt !== null;
+      expect(answered(declined.bookingId)).toBe(true);
+      expect(answered(withdrawn.bookingId)).toBe(false);
+      expect(answered(expired.bookingId)).toBe(false);
+    });
+
+    it('keeps one conversation when the guest pays and writes at the same time', async () => {
+      const host = await fx.user('cv-race-host');
+      const guest = await fx.user('cv-race-guest');
+      const listingId = await fx.listing(host.id, DA_LAT, { instantBook: true });
+      const created = (await book(guest, listingId, day(72), day(74))).body as CreatedBooking;
+
+      await Promise.all([
+        pay(guest, created.paymentId).expect(200),
+        http()
+          .post('/conversations')
+          .set('Cookie', guest.cookie)
+          .send({ listingId, body: 'Xin chào' })
+          .expect(201),
+      ]);
+      expect(await prisma.conversation.count({ where: { listingId, guestId: guest.id } })).toBe(1);
+      const { conversationId } = await trip(guest, created.bookingId);
+      expect(timeline(await thread(guest, conversationId!)).sort()).toEqual([
+        'BOOKING_CONFIRMED',
+        'guest: Xin chào',
+      ]);
+    });
   });
 });

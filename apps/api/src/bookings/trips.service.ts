@@ -11,6 +11,7 @@ import {
 } from '@beeana/shared';
 import { AppException } from '../common/errors/app.exception.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { ConversationsService } from '../messaging/conversations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { BookingTransitionsService } from './booking-transitions.service.js';
@@ -60,6 +61,7 @@ export class TripsService {
     private readonly mapper: BookingMapper,
     private readonly transitions: BookingTransitionsService,
     private readonly settings: SettingsService,
+    private readonly conversations: ConversationsService,
   ) {}
 
   async list(guestId: string, query: TripsQuery): Promise<Paginated<TripListItem>> {
@@ -114,6 +116,7 @@ export class TripsService {
       checkOutAt: checkOutAt.toISOString(),
       guestCount: row.guestCount,
       guestMessage: row.guestMessage,
+      conversationId: await this.conversations.conversationIdFor(row.listingId, row.guestId),
       price: bookingPrice(row),
       money: bookingMoney(row.payments),
       cancellationPolicy: row.cancellationPolicy,

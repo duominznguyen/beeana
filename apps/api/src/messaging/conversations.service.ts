@@ -11,6 +11,7 @@ import {
   type Paginated,
   type StartConversationInput,
   type StartedConversation,
+  type SystemMessageEvent,
   type UnreadConversationCount,
 } from '@beeana/shared';
 import type { AuthUser } from '../auth/auth-user.js';
@@ -35,9 +36,15 @@ import {
   conversationPartiesSelect,
   type ConversationParties,
 } from './conversation.mapper.js';
-import { answerInquiry, openInquiry } from './host-responses.js';
+import { answerBookingRequest, answerInquiry, openBookingRequest, openInquiry } from './host-responses.js';
 import { queryInbox } from './inbox-query.js';
 import { messagePreview } from './message-notifications.js';
+import {
+  systemMessageBody,
+  systemMessageData,
+  type SystemMessageBooking,
+  type SystemMessageExtra,
+} from './system-messages.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -241,6 +248,66 @@ export class ConversationsService {
       select: { id: true },
     });
     return row?.id ?? null;
+  }
+
+  /**
+   * Ghi sự kiện booking vào hội thoại giữa khách và host (trong transaction đang khóa booking):
+   * tin hệ thống, và khi khách vừa đặt thì cả lời nhắn khách gửi kèm (để host trả lời ngay trong
+   * hội thoại). Không tạo thông báo tin nhắn: thông báo đặt phòng đã báo cho người nhận.
+   */
+  async postBookingEvent(
+    tx: Tx,
+    booking: SystemMessageBooking,
+    event: SystemMessageEvent,
+    extra: SystemMessageExtra = {},
+  ): Promise<PostedMessage[]> {
+    const conversation = await upsertConversation(
+      tx,
+      { listingId: booking.listingId, guestId: booking.guestId, hostId: booking.hostId },
+      new Date(),
+    );
+    const at = new Date();
+    const posted: PostedMessage[] = [];
+    const submitted = event === 'BOOKING_REQUESTED' || event === 'BOOKING_CONFIRMED';
+    if (submitted && booking.guestMessage) {
+      const message = await tx.message.create({
+        data: {
+          conversationId: conversation.id,
+          senderId: booking.guestId,
+          type: 'USER',
+          body: booking.guestMessage,
+          bookingId: booking.id,
+          createdAt: at,
+        },
+      });
+      posted.push({ message, conversation });
+      await tx.conversation.update({
+        where: { id: conversation.id },
+        data: { lastGuestMessageAt: at, guestLastReadAt: at },
+      });
+    }
+    // Sau lời nhắn của khách 1 ms để thứ tự hiển thị luôn rõ ràng
+    const systemAt = new Date(at.getTime() + 1);
+    const data = systemMessageData(booking, event, extra);
+    const message = await tx.message.create({
+      data: {
+        conversationId: conversation.id,
+        type: 'SYSTEM',
+        body: systemMessageBody(data),
+        data: data as unknown as Prisma.InputJsonObject,
+        bookingId: booking.id,
+        createdAt: systemAt,
+      },
+    });
+    posted.push({ message, conversation });
+    await tx.conversation.update({ where: { id: conversation.id }, data: { lastMessageAt: systemAt } });
+
+    if (event === 'BOOKING_REQUESTED') {
+      await openBookingRequest(tx, conversation, booking.id, at);
+    } else if (event === 'REQUEST_ACCEPTED' || event === 'REQUEST_DECLINED') {
+      await answerBookingRequest(tx, conversation.id, booking.id, at);
+    }
+    return posted;
   }
 
   /** Đẩy tin vừa ghi tới hai bên và gửi thông báo. Chỉ gọi sau khi transaction đã commit. */

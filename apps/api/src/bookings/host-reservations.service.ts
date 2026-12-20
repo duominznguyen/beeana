@@ -10,6 +10,7 @@ import {
   type ReservationListItem,
 } from '@beeana/shared';
 import type { Prisma } from '../generated/prisma/client.js';
+import { ConversationsService } from '../messaging/conversations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BookingMapper, bookingInstants, bookingPrice, profileSelect } from './booking.mapper.js';
 import { nextOffsetCursor, offsetCursor } from './pagination.js';
@@ -59,6 +60,7 @@ export class HostReservationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mapper: BookingMapper,
+    private readonly conversations: ConversationsService,
   ) {}
 
   async list(
@@ -137,6 +139,7 @@ export class HostReservationsService {
       checkOutAt: checkOutAt.toISOString(),
       guestCount: row.guestCount,
       guestMessage: row.guestMessage,
+      conversationId: await this.conversations.conversationIdFor(row.listingId, row.guestId),
       price: bookingPrice(row),
       hostFeeBps: row.hostFeeBps,
       hostFeeAmount: Number(row.hostFeeAmount),

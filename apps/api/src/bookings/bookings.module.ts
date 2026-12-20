@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ListingsModule } from '../listings/listings.module.js';
+import { MessagingModule } from '../messaging/messaging.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { PaymentsModule } from '../payments/payments.module.js';
 import { PricingModule } from '../pricing/pricing.module.js';
 import { BookingCheckoutService } from './booking-checkout.service.js';
+import { BookingEvents } from './booking-events.js';
 import { BookingTransitionsService } from './booking-transitions.service.js';
 import { BookingMapper } from './booking.mapper.js';
 import { BookingsController } from './bookings.controller.js';
@@ -15,10 +17,11 @@ import { TripsController } from './trips.controller.js';
 import { TripsService } from './trips.service.js';
 
 @Module({
-  imports: [ListingsModule, PricingModule, PaymentsModule, NotificationsModule],
+  imports: [ListingsModule, PricingModule, PaymentsModule, NotificationsModule, MessagingModule],
   controllers: [BookingsController, MockGatewayController, TripsController, HostReservationsController],
   providers: [
     BookingMapper,
+    BookingEvents,
     BookingCheckoutService,
     BookingTransitionsService,
     TripsService,

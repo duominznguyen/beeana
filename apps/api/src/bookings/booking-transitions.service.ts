@@ -1,12 +1,12 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ErrorCode, addDays, toDate, toDay, zonedInstant } from '@beeana/shared';
 import { AppException } from '../common/errors/app.exception.js';
-import type { Booking, Notification, Payment, Prisma } from '../generated/prisma/client.js';
-import { NotificationsService } from '../notifications/notifications.service.js';
+import type { Booking, Payment, Prisma } from '../generated/prisma/client.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
-import { bookingEvents, notifiableInclude } from './booking-notifications.js';
+import { BookingEvents, mergeEffects, type BookingEffects } from './booking-events.js';
+import { notifiableInclude } from './booking-notifications.js';
 import {
   auditBooking,
   bookingStatusConflict,
@@ -34,23 +34,24 @@ const transitionInclude = {
 
 type TransitionBooking = Prisma.BookingGetPayload<{ include: typeof transitionInclude }>;
 
-/** Kết quả một transaction: thông báo gửi sau commit, và lỗi (nếu có) báo sau khi đã ghi thay đổi */
+/** Kết quả một transaction: thông báo, tin nhắn gửi sau commit, và lỗi (nếu có) báo sau khi đã ghi thay đổi */
 interface TransitionResult {
-  notifications: Notification[];
+  effects: BookingEffects;
   error?: AppException;
 }
 
 /**
  * Các chuyển trạng thái sau khi khách đã qua cổng thanh toán: host trả lời yêu cầu, khách hoặc host
  * hủy, và các việc của cron (hết hạn, hoàn tất). Mỗi thao tác khóa dòng booking trước khi đọc
- * (booking-records.ts), ghi tiền qua PaymentsService, ghi lịch sử và thông báo trong cùng transaction.
+ * (booking-records.ts), ghi tiền qua PaymentsService, ghi lịch sử, thông báo và tin nhắn hệ thống
+ * (BookingEvents) trong cùng transaction.
  */
 @Injectable()
 export class BookingTransitionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly payments: PaymentsService,
-    private readonly notifications: NotificationsService,
+    private readonly events: BookingEvents,
     private readonly settings: SettingsService,
   ) {}
 
@@ -60,7 +61,7 @@ export class BookingTransitionsService {
     await this.run(async (tx) => {
       const booking = await this.lockAndLoad(tx, id, { hostId }, ['PENDING_HOST_APPROVAL'], 'accept');
       if (this.overdue(booking, now)) {
-        return { notifications: await this.expireRequest(tx, booking, now), error: this.requestExpired() };
+        return { effects: await this.expireRequest(tx, booking, now), error: this.requestExpired() };
       }
       await this.payments.capture(tx, this.paymentIn(booking, 'AUTHORIZED'), now);
       await tx.booking.update({
@@ -68,12 +69,7 @@ export class BookingTransitionsService {
         data: { status: 'CONFIRMED', confirmedAt: now, expiresAt: null },
       });
       await auditBooking(tx, hostId, 'booking.accepted', id);
-      return {
-        notifications: await this.notifications.create(
-          tx,
-          bookingEvents(booking, 'BOOKING_REQUEST_ACCEPTED', ['guest']),
-        ),
-      };
+      return { effects: await this.events.record(tx, booking, 'REQUEST_ACCEPTED') };
     });
   }
 
@@ -81,7 +77,7 @@ export class BookingTransitionsService {
     await this.run(async (tx) => {
       const booking = await this.lockAndLoad(tx, id, { hostId }, ['PENDING_HOST_APPROVAL'], 'decline');
       if (this.overdue(booking, now)) {
-        return { notifications: await this.expireRequest(tx, booking, now), error: this.requestExpired() };
+        return { effects: await this.expireRequest(tx, booking, now), error: this.requestExpired() };
       }
       await this.payments.void(tx, this.paymentIn(booking, 'AUTHORIZED'), now);
       await tx.booking.update({
@@ -96,12 +92,7 @@ export class BookingTransitionsService {
         },
       });
       await auditBooking(tx, hostId, 'booking.declined', id, { reason });
-      return {
-        notifications: await this.notifications.create(
-          tx,
-          bookingEvents(booking, 'BOOKING_REQUEST_DECLINED', ['guest'], { reason }),
-        ),
-      };
+      return { effects: await this.events.record(tx, booking, 'REQUEST_DECLINED', { reason }) };
     });
   }
 
@@ -136,15 +127,11 @@ export class BookingTransitionsService {
         refundAmount: Number(refundAmount),
       });
       return {
-        notifications: await this.notifications.create(
-          tx,
-          bookingEvents(booking, 'BOOKING_CANCELLED', ['guest', 'host'], {
-            cancelledBy: 'host',
-            currency: booking.currency,
-            refundAmount: Number(refundAmount),
-            reason,
-          }),
-        ),
+        effects: await this.events.record(tx, booking, 'CANCELLED_BY_HOST', {
+          currency: booking.currency,
+          refundAmount: Number(refundAmount),
+          reason,
+        }),
       };
     });
   }
@@ -166,9 +153,9 @@ export class BookingTransitionsService {
       );
       if (booking.status === 'PENDING_HOST_APPROVAL') {
         if (this.overdue(booking, now)) {
-          return { notifications: await this.expireRequest(tx, booking, now), error: this.requestExpired() };
+          return { effects: await this.expireRequest(tx, booking, now), error: this.requestExpired() };
         }
-        return { notifications: await this.withdraw(tx, booking, reason, now) };
+        return { effects: await this.withdraw(tx, booking, reason, now) };
       }
 
       this.ensureBeforeCheckIn(booking, now);
@@ -202,15 +189,11 @@ export class BookingTransitionsService {
         excludesFirstNight: outcome.excludesFirstNight,
       });
       return {
-        notifications: await this.notifications.create(
-          tx,
-          bookingEvents(booking, 'BOOKING_CANCELLED', ['guest', 'host'], {
-            cancelledBy: 'guest',
-            currency: booking.currency,
-            refundAmount: outcome.refundAmount,
-            reason,
-          }),
-        ),
+        effects: await this.events.record(tx, booking, 'CANCELLED_BY_GUEST', {
+          currency: booking.currency,
+          refundAmount: outcome.refundAmount,
+          reason,
+        }),
       };
     });
   }
@@ -289,12 +272,12 @@ export class BookingTransitionsService {
         WHERE "status" = 'PENDING_HOST_APPROVAL' AND "expiresAt" <= ${now}
         ORDER BY "expiresAt" LIMIT ${JOB_BATCH}
         FOR UPDATE SKIP LOCKED`;
-      const notifications: Notification[] = [];
+      const effects: BookingEffects[] = [];
       for (const row of rows) {
-        notifications.push(...(await this.expireRequest(tx, await this.load(tx, row.id), now)));
+        effects.push(await this.expireRequest(tx, await this.load(tx, row.id), now));
       }
       count = rows.length;
-      return { notifications };
+      return { effects: mergeEffects(...effects) };
     });
     return count;
   }
@@ -343,7 +326,7 @@ export class BookingTransitionsService {
 
   private async run(work: (tx: Tx) => Promise<TransitionResult>): Promise<void> {
     const result = await this.prisma.$transaction(work);
-    await this.notifications.dispatch(result.notifications);
+    await this.events.publish(result.effects);
     if (result.error) {
       throw result.error;
     }
@@ -396,7 +379,12 @@ export class BookingTransitionsService {
     return payment;
   }
 
-  private async withdraw(tx: Tx, booking: TransitionBooking, reason: string | null, now: Date) {
+  private async withdraw(
+    tx: Tx,
+    booking: TransitionBooking,
+    reason: string | null,
+    now: Date,
+  ): Promise<BookingEffects> {
     await this.payments.void(tx, this.paymentIn(booking, 'AUTHORIZED'), now);
     await tx.booking.update({
       where: { id: booking.id },
@@ -410,26 +398,16 @@ export class BookingTransitionsService {
       },
     });
     await auditBooking(tx, booking.guestId, 'booking.withdrawn', booking.id, { reason });
-    return this.notifications.create(
-      tx,
-      bookingEvents(booking, 'BOOKING_CANCELLED', ['guest', 'host'], {
-        cancelledBy: 'guest',
-        withdrawn: true,
-        reason,
-      }),
-    );
+    return this.events.record(tx, booking, 'REQUEST_WITHDRAWN', { reason });
   }
 
-  private async expireRequest(tx: Tx, booking: TransitionBooking, now: Date): Promise<Notification[]> {
+  private async expireRequest(tx: Tx, booking: TransitionBooking, now: Date): Promise<BookingEffects> {
     await this.payments.void(tx, this.paymentIn(booking, 'AUTHORIZED'), now);
     await tx.booking.update({
       where: { id: booking.id },
       data: { status: 'EXPIRED', hostFeeAmount: 0n, hostPayout: 0n },
     });
     await auditBooking(tx, null, 'booking.expired', booking.id, { stage: 'host_response' });
-    return this.notifications.create(
-      tx,
-      bookingEvents(booking, 'BOOKING_REQUEST_EXPIRED', ['guest', 'host']),
-    );
+    return this.events.record(tx, booking, 'REQUEST_EXPIRED');
   }
 }
