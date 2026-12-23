@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { jsonReplacer } from './common/http/json.js';
+import { requestContext } from './common/http/request-context.js';
 import type { Env } from './config/env.js';
 
 /**
@@ -10,6 +11,19 @@ import type { Env } from './config/env.js';
  */
 export function configureApp(app: NestExpressApplication) {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
+
+  // Header bảo mật (mặc định như Helmet 8), gọi trước mọi middleware khác. HSTS do Caddy đặt khi chạy
+  // HTTPS (deploy/Caddyfile). Swagger UI ở /docs (ngoài production) có thể chạy qua HTTP thường.
+  app.useSecurityHeaders({
+    strictTransportSecurity: false,
+    contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
+  });
+  // Id cho mỗi request (header X-Request-Id) và một dòng log khi trả lời xong; test e2e không ghi log
+  app.use(
+    requestContext({
+      logRequests: config.get('NODE_ENV', { infer: true }) !== 'test',
+    }),
+  );
 
   // BigInt (tiền) → number trong mọi response JSON
   app.set('json replacer', jsonReplacer);

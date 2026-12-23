@@ -5,6 +5,12 @@ import { z } from 'zod';
  * Thiếu hoặc sai kiểu thì app dừng ngay, không chạy với cấu hình hỏng.
  * Giá trị mẫu: apps/api/.env.example
  */
+const optionalSecret = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => value || undefined);
+
 export const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
@@ -57,6 +63,11 @@ export const envSchema = z.object({
   // Để trống cả hai thì tắt đăng nhập Google.
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+
+  // NestJS Observe (trace, lỗi, log, số liệu). `npx @nestjs/observe link` ghi cặp khóa vào .env.
+  // Thiếu một trong hai thì không bật, không gửi gì. Chuỗi rỗng coi như chưa đặt.
+  OBSERVE_APP_KEY: optionalSecret,
+  OBSERVE_APP_SECRET: optionalSecret,
 }).refine((env) => !env.GOOGLE_CLIENT_ID === !env.GOOGLE_CLIENT_SECRET, {
   message: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together',
   path: ['GOOGLE_CLIENT_SECRET'],

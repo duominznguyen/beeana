@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { type ApiErrorBody, ErrorCode } from '@beeana/shared';
+import type { Request, Response } from 'express';
+import { requestIdOf, userIdOf } from '../http/request-context.js';
 import { AppException } from './app.exception.js';
 
 const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
@@ -88,15 +90,17 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost) {
     const { status, body } = toApiError(exception);
+    const http = host.switchToHttp();
     if (status >= 500) {
-      this.logger.error(
-        exception instanceof Error ? (exception.stack ?? exception.message) : exception,
-      );
+      // Kèm request id (cũng có trong header X-Request-Id của response) để tìm lại lỗi từ báo cáo của người dùng
+      const request = http.getRequest<Request>();
+      this.logger.error(exception, {
+        requestId: requestIdOf(http.getResponse<Response>()),
+        method: request.method,
+        path: request.path,
+        userId: userIdOf(request),
+      });
     }
-    this.adapterHost.httpAdapter.reply(
-      host.switchToHttp().getResponse(),
-      body,
-      status,
-    );
+    this.adapterHost.httpAdapter.reply(http.getResponse(), body, status);
   }
 }

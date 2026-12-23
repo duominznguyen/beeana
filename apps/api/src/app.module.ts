@@ -4,6 +4,7 @@ import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { MailModule } from '@nestjs/mail';
+import { createObserveModule } from '@nestjs/observe';
 import { ScheduleModule } from '@nestjs/schedule';
 import { StorageModule } from '@nestjs/storage';
 import { ThrottlerGuard, ThrottlerModule, minutes, normalizeIp } from '@nestjs/throttler';
@@ -25,6 +26,7 @@ import { createMailOptions } from './mail/mail.config.js';
 import { MessagingModule } from './messaging/messaging.module.js';
 import { NoticeMail } from './mail/notice.mail.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { createObserveOptions } from './observe/observe.config.js';
 import { PayoutsModule } from './payouts/payouts.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
@@ -34,8 +36,16 @@ import { SettingsModule } from './settings/settings.module.js';
 import { createStorageOptions } from './storage/storage.config.js';
 import { UsersModule } from './users/users.module.js';
 
+/** Trace, lỗi, log và số liệu gửi tới NestJS Observe; main.ts truyền `ObserveInstrument` cho NestFactory */
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
+
 @Module({
   imports: [
+    // Đầu tiên, để tắt sau cùng và còn gửi được những gì các module khác vừa làm
+    ObserveModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: createObserveOptions,
+    }),
     ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
     PrismaModule,
     SettingsModule,
