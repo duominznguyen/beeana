@@ -7,6 +7,7 @@ interface StatusTabsProps {
     | "/admin/identity"
     | "/admin/bookings"
     | "/trips"
+    | "/host"
     | "/host/reservations"
     | "/host/inbox";
   current: string;

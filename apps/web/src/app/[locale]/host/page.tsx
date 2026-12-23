@@ -1,20 +1,39 @@
-import type { HostOverview, Paginated, ReservationListItem } from "@beeana/shared";
-import { ArrowRightIcon, HomeIcon, IdCardIcon, MailWarningIcon } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import {
+  HOST_TODAY_TABS,
+  reviewPath,
+  type HostOverview,
+  type HostReservationTab,
+  type HostToday,
+  type HostTodayTab,
+  type Paginated,
+  type ReservationListItem,
+  type SuperhostStatus,
+} from "@beeana/shared";
+import { ArrowRightIcon, BanknoteIcon, HomeIcon, IdCardIcon, MailWarningIcon } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CreateListingButton } from "@/components/host/create-listing-button";
 import { ListingCard } from "@/components/host/listing-card";
 import { ReservationRow } from "@/components/host/reservation-row";
+import { SuperhostCard } from "@/components/host/superhost-card";
+import { StatusTabs } from "@/components/layout/status-tabs";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { UserAvatar } from "@/components/user-avatar";
 import { Link } from "@/i18n/navigation";
 import { serverApiFetch } from "@/lib/api/server";
 import { requireUser } from "@/lib/auth/session";
+import { formatStayRange } from "@/lib/format/stay-range";
 import { getHostOverview } from "@/lib/listings/server";
 
-/** Trang "Hôm nay" của chủ nhà: việc cần làm (yêu cầu đặt phòng chờ trả lời, nhắc xác minh) và các chỗ ở */
-export default async function HostTodayPage() {
+type SearchParams = PageProps<"/[locale]/host">["searchParams"];
+
+/**
+ * Trang "Hôm nay" của chủ nhà (H6): việc cần làm (nhắc xác minh, tài khoản nhận tiền, yêu cầu chờ trả lời),
+ * đặt phòng theo ngày (trả phòng, đang ở, sắp đến, sắp tới, cần đánh giá), tiến độ Chủ nhà siêu cấp, chỗ ở.
+ */
+export default async function HostTodayPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations("Host");
 
   return (
@@ -27,7 +46,7 @@ export default async function HostTodayPage() {
           </div>
         }
       >
-        <TodayContent todayLabel={t("today")} />
+        <TodayContent todayLabel={t("today")} searchParams={searchParams} />
       </Suspense>
     </div>
   );
@@ -35,7 +54,13 @@ export default async function HostTodayPage() {
 
 const PENDING_PREVIEW = 3;
 
-async function TodayContent({ todayLabel }: { todayLabel: string }) {
+async function TodayContent({
+  todayLabel,
+  searchParams,
+}: {
+  todayLabel: string;
+  searchParams: SearchParams;
+}) {
   const [user, overview, t] = await Promise.all([
     requireUser("/host"),
     getHostOverview(),
@@ -60,6 +85,12 @@ async function TodayContent({ todayLabel }: { todayLabel: string }) {
       <Suspense fallback={null}>
         <PendingRequests />
       </Suspense>
+
+      {overview.listings.length > 0 && (
+        <Suspense fallback={<Skeleton className="h-80 rounded-2xl" />}>
+          <TodayBoard searchParams={searchParams} />
+        </Suspense>
+      )}
 
       {overview.listings.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-16 text-center">
@@ -116,6 +147,130 @@ async function PendingRequests() {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** "Xem tất cả" của từng danh sách dẫn tới tab tương ứng ở trang Đặt phòng */
+const ALL_RESERVATIONS_TAB: Record<HostTodayTab, HostReservationTab> = {
+  checkingOut: "current",
+  hosting: "current",
+  arriving: "upcoming",
+  upcoming: "upcoming",
+  reviews: "past",
+};
+
+/** Đặt phòng theo ngày (các tab), nhắc tài khoản nhận tiền và tiến độ Chủ nhà siêu cấp */
+async function TodayBoard({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const [today, superhost, t, format] = await Promise.all([
+    serverApiFetch<HostToday>("/host/today"),
+    serverApiFetch<SuperhostStatus>("/host/superhost"),
+    getTranslations("HostToday"),
+    getFormatter(),
+  ]);
+  const requested = HOST_TODAY_TABS.find((tab) => tab === params.tab);
+  // Mặc định: danh sách đầu tiên có việc
+  const tab = requested ?? HOST_TODAY_TABS.find((candidate) => today.counts[candidate] > 0) ?? "checkingOut";
+  const { payouts } = today;
+  const shown = tab === "reviews" ? today.reviews.length : today[tab].length;
+
+  return (
+    <>
+      {payouts.methodMissing && (
+        <Alert>
+          <BanknoteIcon />
+          <AlertTitle>{payouts.heldCount > 0 ? t("payoutHeldTitle") : t("payoutMethodTitle")}</AlertTitle>
+          <AlertDescription>
+            {payouts.heldCount > 0
+              ? t("payoutHeld", {
+                  count: payouts.heldCount,
+                  amount: format.number(payouts.heldAmount, {
+                    style: "currency",
+                    currency: payouts.currency,
+                  }),
+                })
+              : t("payoutMethod")}
+          </AlertDescription>
+          <AlertAction>
+            <Link href="/host/earnings#payout-methods" className={buttonVariants({ size: "sm" })}>
+              {t("payoutAction")}
+            </Link>
+          </AlertAction>
+        </Alert>
+      )}
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <section className="flex min-w-0 flex-col gap-4">
+          <h2 className="text-xl font-semibold">{t("title")}</h2>
+          <StatusTabs
+            pathname="/host"
+            param="tab"
+            current={tab}
+            items={HOST_TODAY_TABS.map((value) => ({
+              value,
+              label: t("tabLabel", { label: t(`tabs.${value}`), count: today.counts[value] }),
+            }))}
+            label={t("tabsLabel")}
+          />
+          {shown === 0 ? (
+            <p className="rounded-2xl border border-dashed px-6 py-10 text-center text-muted-foreground">
+              {t(`empty.${tab}`)}
+            </p>
+          ) : tab === "reviews" ? (
+            <ul className="flex flex-col gap-3">
+              {today.reviews.map((review) => (
+                <li
+                  key={review.reservationId}
+                  className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <UserAvatar user={review.guest} className="size-10" />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate font-medium">{review.guest.firstName}</span>
+                      <span className="truncate text-sm text-muted-foreground">
+                        {review.listing.title} · {formatStayRange(format, review.checkIn, review.checkOut)}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap items-center gap-3">
+                    <span className="text-sm text-muted-foreground">
+                      {t("reviewDeadline", {
+                        date: format.dateTime(new Date(review.deadline), { dateStyle: "medium" }),
+                      })}
+                    </span>
+                    <Link
+                      href={reviewPath("host", review.reservationId)}
+                      className={buttonVariants({ size: "sm" })}
+                    >
+                      {t("writeReview")}
+                    </Link>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {today[tab].map((reservation: ReservationListItem) => (
+                <li key={reservation.id}>
+                  <ReservationRow reservation={reservation} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {today.counts[tab] > shown && (
+            <Link
+              href={{ pathname: "/host/reservations", query: { tab: ALL_RESERVATIONS_TAB[tab] } }}
+              className={buttonVariants({ variant: "link", className: "w-fit px-0" })}
+            >
+              {t("seeAll", { count: today.counts[tab] })}
+              <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
+            </Link>
+          )}
+        </section>
+
+        <SuperhostCard status={superhost} />
+      </div>
+    </>
   );
 }
 

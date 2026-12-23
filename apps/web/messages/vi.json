@@ -1734,5 +1734,54 @@
       "save": "Lưu tài khoản",
       "limit": "Tối đa {count} tài khoản."
     }
+  },
+  "HostToday": {
+    "title": "Đặt phòng của bạn",
+    "tabsLabel": "Đặt phòng theo ngày",
+    "tabLabel": "{label} ({count})",
+    "tabs": {
+      "checkingOut": "Trả phòng hôm nay",
+      "hosting": "Đang đón khách",
+      "arriving": "Sắp đến",
+      "upcoming": "Sắp tới",
+      "reviews": "Cần đánh giá"
+    },
+    "empty": {
+      "checkingOut": "Hôm nay không có khách trả phòng.",
+      "hosting": "Hiện không có khách nào đang ở.",
+      "arriving": "Hôm nay và ngày mai không có khách đến.",
+      "upcoming": "Không có khách đến trong 30 ngày tới.",
+      "reviews": "Không có khách nào đang chờ bạn đánh giá."
+    },
+    "seeAll": "Xem tất cả ({count})",
+    "reviewDeadline": "Hạn: {date}",
+    "writeReview": "Viết đánh giá",
+    "payoutHeldTitle": "Có tiền đang chờ bạn",
+    "payoutHeld": "{count} khoản, tổng {amount}, đã tới hạn chi nhưng đang được giữ vì bạn chưa có tài khoản nhận tiền.",
+    "payoutMethodTitle": "Thêm tài khoản nhận tiền",
+    "payoutMethod": "Bạn có khoản sắp nhận. Thêm tài khoản ngân hàng để tiền được chuyển đúng hạn.",
+    "payoutAction": "Thêm tài khoản"
+  },
+  "Superhost": {
+    "title": "Tiến độ Chủ nhà siêu cấp",
+    "titleSuperhost": "Bạn là Chủ nhà siêu cấp",
+    "since": "Từ {date}",
+    "period": "Số liệu từ {start} đến {end}",
+    "rating": "Điểm đánh giá",
+    "noRating": "Chưa có",
+    "ratingTarget": "cần từ {min} sao",
+    "stays": "Chuyến hoàn tất",
+    "staysValue": "{stays} chuyến · {nights} đêm",
+    "staysTarget": "cần {stays} chuyến, hoặc {altStays} chuyến và {altNights} đêm",
+    "cancellation": "Tỷ lệ hủy",
+    "cancellationTarget": "cần dưới {max}",
+    "response": "Tỷ lệ phản hồi",
+    "noResponses": "Chưa có tin cần trả lời",
+    "responseTarget": "cần từ {min}",
+    "met": "Đạt",
+    "notMet": "Chưa đạt",
+    "nextEvaluation": "Lần xét tiếp theo: {date}.",
+    "lastQualified": "Kỳ xét gần nhất (đến {date}): đạt.",
+    "lastNotQualified": "Kỳ xét gần nhất (đến {date}): chưa đạt."
   }
 }
