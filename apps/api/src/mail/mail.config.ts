@@ -15,7 +15,10 @@ export function createMailOptions(
   config: ConfigService<Env, true>,
 ): MailModuleOptions {
   return {
-    transport: new SmtpTransport({ url: config.get('SMTP_URL', { infer: true }) }),
+    transport: new SmtpTransport({
+      url: config.get('SMTP_URL', { infer: true }),
+      startTls: config.get('SMTP_STARTTLS', { infer: true }),
+    }),
     templates: new FileTemplateEngine({
       dir: join(import.meta.dirname, 'templates'),
       layout: 'layout',

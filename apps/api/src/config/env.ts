@@ -56,6 +56,11 @@ export const envSchema = z.object({
   // Email
   /** vd smtp://localhost:1025 (Mailpit) hoặc smtp://user:pass@smtp.example.com:587 */
   SMTP_URL: z.url(),
+  /**
+   * Bỏ trống: bắt buộc STARTTLS, trừ khi máy chủ SMTP là localhost. `opportunistic` chỉ dùng cho relay
+   * nội bộ tin cậy không có TLS (vd Mailpit khi chạy thử stack production trên máy dev).
+   */
+  SMTP_STARTTLS: optional(z.enum(['required', 'opportunistic', 'never'])),
   MAIL_FROM: z.string().min(1),
 
   // Tìm địa chỉ (OpenStreetMap). Mặc định dùng server công khai, chỉ hợp với dev và lưu lượng nhỏ:

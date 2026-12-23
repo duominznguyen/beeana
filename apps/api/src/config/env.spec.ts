@@ -22,6 +22,7 @@ describe('envSchema', () => {
       GOOGLE_CLIENT_SECRET: '',
       OBSERVE_APP_KEY: '',
       OBSERVE_APP_SECRET: '',
+      SMTP_STARTTLS: '',
     });
     expect(env).toMatchObject({
       S3_PUBLIC_URL: undefined,
@@ -30,12 +31,14 @@ describe('envSchema', () => {
       GOOGLE_CLIENT_SECRET: undefined,
       OBSERVE_APP_KEY: undefined,
       OBSERVE_APP_SECRET: undefined,
+      SMTP_STARTTLS: undefined,
     });
   });
 
   it('vẫn kiểm tra giá trị khi đã đặt', () => {
     expect(envSchema.safeParse({ ...required, S3_PUBLIC_URL: 'not a url' }).success).toBe(false);
     expect(envSchema.safeParse({ ...required, GOOGLE_CLIENT_ID: 'id' }).success).toBe(false);
+    expect(envSchema.safeParse({ ...required, SMTP_STARTTLS: 'maybe' }).success).toBe(false);
     expect(
       envSchema.parse({ ...required, S3_PUBLIC_URL: 'https://storage.beeana.vn/beeana-public' })
         .S3_PUBLIC_URL,
