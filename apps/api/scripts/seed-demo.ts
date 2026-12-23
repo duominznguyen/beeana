@@ -16,7 +16,7 @@ import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { crc32, deflateSync } from 'node:zlib';
 import type { ConfigService } from '@nestjs/config';
-import { addDays, todayInVietnam, toDate } from '@beeana/shared';
+import { addDays, todayInVietnam, toDate, type CancellationPolicies } from '@beeana/shared';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { envSchema, type Env } from '../src/config/env.js';
 import {
@@ -27,6 +27,7 @@ import {
   type RoomType,
 } from '../src/generated/prisma/client.js';
 import { approximateLocation } from '../src/listings/approximate-location.js';
+import { SETTING_DEFAULTS } from '../src/settings/setting-defaults.js';
 import { PUBLIC_DISK, createStorageOptions } from '../src/storage/storage.config.js';
 
 const { values } = parseArgs({ options: { remove: { type: 'boolean', default: false } } });
@@ -538,6 +539,12 @@ async function seedDemo() {
   }
 }
 
+/** Quy tắc hủy hiện hành (admin có thể đã sửa), chốt vào booking demo như lúc đặt thật */
+async function cancellationPolicies(): Promise<CancellationPolicies> {
+  const row = await prisma.systemSetting.findUnique({ where: { key: 'cancellation.policies' } });
+  return row ? (row.value as unknown as CancellationPolicies) : SETTING_DEFAULTS['cancellation.policies'];
+}
+
 /**
  * Các chuyến đã hoàn tất của một listing, cách nhau khoảng 50 ngày, gần nhất kết thúc khoảng 8–12 ngày trước:
  * đánh giá hai chiều đã công bố, payout đã chi; chuyến gần nhất có tin hỏi được trả lời trong vòng một giờ
@@ -552,6 +559,7 @@ async function seedStays(
   const today = todayInVietnam();
   const count = 3 + (index % 4);
   const ratings: number[] = [];
+  const policies = await cancellationPolicies();
   for (let k = 0; k < count; k++) {
     const nights = 2 + ((index + k) % 4);
     const checkOut = addDays(today, -(8 + k * 50 + (index % 5)));
@@ -584,6 +592,7 @@ async function seedStays(
         hostFeeAmount: BigInt(fee),
         hostPayout: BigInt(total - fee),
         cancellationPolicy: listing.policy,
+        cancellationRule: policies[listing.policy],
         submittedAt: new Date(checkInAt.getTime() - 30 * DAY_MS),
         confirmedAt: new Date(checkInAt.getTime() - 30 * DAY_MS),
         completedAt: new Date(checkOutAt.getTime() + HOUR_MS),

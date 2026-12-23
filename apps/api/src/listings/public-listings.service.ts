@@ -20,6 +20,7 @@ import { hostResponseStats } from '../hosting/host-response-stats.js';
 import { PricingService, pricingSelect, toPricedListing } from '../pricing/pricing.service.js';
 import { newListingPromoPercent, quoteStay } from '../pricing/quote-stay.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { SettingsService } from '../settings/settings.service.js';
 import { assertStayBookable, holdingBookings, stayAvailableWhere } from './listing-availability.js';
 import {
   PUBLIC_LISTING_WHERE,
@@ -43,6 +44,7 @@ export class PublicListingsService {
     private readonly prisma: PrismaService,
     private readonly pricing: PricingService,
     private readonly mapper: PublicListingMapper,
+    private readonly settings: SettingsService,
   ) {}
 
   async search(query: SearchListingsQuery): Promise<SearchResult> {
@@ -102,12 +104,13 @@ export class PublicListingsService {
   }
 
   async detail(id: string, now = new Date()): Promise<PublicListingDetail> {
-    const [row, rules] = await Promise.all([
+    const [row, rules, policies] = await Promise.all([
       this.prisma.listing.findFirst({
         where: { id, ...PUBLIC_LISTING_WHERE },
         select: { ...publicListingSelect, ...pricingSelect },
       }),
       this.pricing.rules(),
+      this.settings.get('cancellation.policies'),
     ]);
     if (!row) {
       throw new NotFoundException();
@@ -118,6 +121,7 @@ export class PublicListingsService {
       monthlyDiscountMinNights: rules.monthlyMinNights,
       newListingPromoPercent: newListingPromoPercent(toPricedListing(row), rules),
       hostResponse: await hostResponseStats(this.prisma, row.host.id, since, now),
+      cancellationRule: policies[row.cancellationPolicy],
     });
   }
 

@@ -34,6 +34,7 @@ export const reviewSelect = {
   response: true,
   respondedAt: true,
   publishedAt: true,
+  hiddenAt: true,
 } satisfies Prisma.ReviewSelect;
 
 export type ReviewRow = Pick<Review, keyof typeof reviewSelect>;
@@ -73,13 +74,16 @@ export function categoryScores(row: ReviewRow): ReviewCategoryScores | null {
   return scores;
 }
 
-export function toBookingReview(row: ReviewRow): BookingReview {
+/** Bài của bên kia bị admin ẩn (A7) thì không lộ nhận xét và điểm từng tiêu chí; bài của mình vẫn thấy đủ */
+export function toBookingReview(row: ReviewRow, own = true): BookingReview {
+  const redacted = !own && row.hiddenAt !== null;
   return {
     id: row.id,
     type: row.type,
     overallRating: row.overallRating,
-    categories: categoryScores(row),
-    comment: row.comment,
+    categories: redacted ? null : categoryScores(row),
+    comment: redacted ? '' : row.comment,
+    hidden: row.hiddenAt !== null,
     publishedAt: row.publishedAt?.toISOString() ?? null,
     response:
       row.response && row.respondedAt
@@ -103,7 +107,7 @@ export function bookingReviewState(
     deadline: booking.reviewDeadlineAt?.toISOString() ?? null,
     editable: status === 'SUBMITTED' && booking.reviewDeadlineAt !== null && now < booking.reviewDeadlineAt,
     mine: mine ? toBookingReview(mine) : null,
-    theirs: theirs?.publishedAt ? toBookingReview(theirs) : null,
+    theirs: theirs?.publishedAt ? toBookingReview(theirs, false) : null,
     counterpartSubmitted: theirs !== null && theirs.publishedAt === null,
   };
 }

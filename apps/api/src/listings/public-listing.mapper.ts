@@ -3,6 +3,7 @@ import { Storage } from '@nestjs/storage';
 import {
   BED_TYPES,
   type AmenityGroupDto,
+  type CancellationRule,
   type HostResponseStats,
   type ListingCard,
   type ListingCardStay,
@@ -128,6 +129,8 @@ export interface PublicListingExtras {
   newListingPromoPercent: number | null;
   /** Tỷ lệ/thời gian phản hồi 30 ngày gần nhất của host */
   hostResponse: HostResponseStats;
+  /** Quy tắc hiện hành của chính sách hủy của listing */
+  cancellationRule: CancellationRule;
 }
 
 /** Cột bắt buộc với listing đã xuất bản (đã kiểm tra lúc gửi duyệt) */
@@ -226,6 +229,7 @@ export class PublicListingMapper {
       minNights: row.minNights,
       maxNights: row.maxNights,
       cancellationPolicy: row.cancellationPolicy,
+      cancellationRule: extras.cancellationRule,
       checkInStartTime: row.checkInStartTime,
       checkInEndTime: row.checkInEndTime,
       checkOutTime: row.checkOutTime,

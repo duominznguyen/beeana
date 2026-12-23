@@ -33,6 +33,7 @@ export interface InboxRow {
   messageData: unknown;
   messageBookingId: string | null;
   messageCreatedAt: Date | null;
+  messageHiddenAt: Date | null;
 }
 
 export interface InboxQuery {
@@ -104,7 +105,8 @@ export async function queryInbox(db: Prisma.TransactionClient, query: InboxQuery
         b."guestCount" AS "bookingGuestCount",
         m."id" AS "messageId", m."type"::text AS "messageType", m."senderId" AS "messageSenderId",
         left(m."body", ${LAST_MESSAGE_BODY_LENGTH}) AS "messageBody", m."data" AS "messageData",
-        m."bookingId" AS "messageBookingId", m."createdAt" AS "messageCreatedAt"
+        m."bookingId" AS "messageBookingId", m."createdAt" AS "messageCreatedAt",
+        m."hiddenAt" AS "messageHiddenAt"
       FROM "Conversation" c
       LEFT JOIN LATERAL (
         SELECT bk."id", bk."code", bk."status", bk."checkIn", bk."checkOut", bk."guestCount"

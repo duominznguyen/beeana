@@ -4,7 +4,11 @@ import { bookingReviewState, reviewData, reviewStatus, type ReviewRow } from './
 const now = new Date('2027-01-10T00:00:00Z');
 const deadline = new Date('2027-01-20T00:00:00Z');
 
-function review(type: ReviewRow['type'], publishedAt: Date | null = null): ReviewRow {
+function review(
+  type: ReviewRow['type'],
+  publishedAt: Date | null = null,
+  hiddenAt: Date | null = null,
+): ReviewRow {
   return {
     id: type,
     type,
@@ -19,6 +23,7 @@ function review(type: ReviewRow['type'], publishedAt: Date | null = null): Revie
     response: null,
     respondedAt: null,
     publishedAt,
+    hiddenAt,
   };
 }
 
@@ -81,6 +86,21 @@ describe('bookingReviewState', () => {
       categories: { cleanliness: 4, accuracy: 5, communication: 5, location: 3, checkIn: 5, value: 4 },
     });
     expect(state.counterpartSubmitted).toBe(false);
+  });
+
+  it('keeps a hidden review readable for its author but not for the other side', () => {
+    const booking = {
+      status: 'COMPLETED' as const,
+      reviewDeadlineAt: deadline,
+      reviews: [review('GUEST_TO_HOST', now, now), review('HOST_TO_GUEST', now)],
+    };
+    expect(bookingReviewState(booking, 'guest', now).mine).toMatchObject({ hidden: true, comment: 'Tốt' });
+    expect(bookingReviewState(booking, 'host', now).theirs).toMatchObject({
+      hidden: true,
+      comment: '',
+      categories: null,
+    });
+    expect(bookingReviewState(booking, 'host', now).mine).toMatchObject({ hidden: false });
   });
 });
 

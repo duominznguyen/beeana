@@ -14,7 +14,6 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { ConversationsService } from '../messaging/conversations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { bookingReviewState, reviewSelect } from '../reviews/review-state.js';
-import { SettingsService } from '../settings/settings.service.js';
 import { BookingTransitionsService } from './booking-transitions.service.js';
 import {
   BookingMapper,
@@ -25,7 +24,7 @@ import {
   bookingPrice,
   profileSelect,
 } from './booking.mapper.js';
-import { refundSchedule } from './cancellation.js';
+import { bookingCancellationRule, refundSchedule } from './cancellation.js';
 import { offsetCursor, nextOffsetCursor } from './pagination.js';
 
 const TAB_WHERE: Record<TripTab, Prisma.BookingWhereInput> = {
@@ -62,7 +61,6 @@ export class TripsService {
     private readonly prisma: PrismaService,
     private readonly mapper: BookingMapper,
     private readonly transitions: BookingTransitionsService,
-    private readonly settings: SettingsService,
     private readonly conversations: ConversationsService,
   ) {}
 
@@ -128,6 +126,7 @@ export class TripsService {
       price: bookingPrice(row),
       money: bookingMoney(row.payments),
       cancellationPolicy: row.cancellationPolicy,
+      cancellationRule: bookingCancellationRule(row),
       expiresAt: ['AWAITING_PAYMENT', 'PENDING_HOST_APPROVAL'].includes(row.status)
         ? (row.expiresAt?.toISOString() ?? null)
         : null,
@@ -162,7 +161,7 @@ export class TripsService {
         schedule: [],
       };
     }
-    const outcome = row.status === 'CONFIRMED' ? await this.transitions.refundOutcome(row, now) : null;
+    const outcome = row.status === 'CONFIRMED' ? this.transitions.refundOutcome(row, now) : null;
     if (!outcome) {
       throw new AppException(
         ErrorCode.BOOKING_CANCEL_CLOSED,
@@ -170,8 +169,7 @@ export class TripsService {
         HttpStatus.CONFLICT,
       );
     }
-    const policies = await this.settings.get('cancellation.policies');
-    const schedule = refundSchedule(this.transitions.refundInput(row), policies[row.cancellationPolicy], now);
+    const schedule = refundSchedule(this.transitions.refundInput(row), bookingCancellationRule(row), now);
     return {
       kind: 'CANCEL',
       policy: row.cancellationPolicy,

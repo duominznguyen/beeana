@@ -32,7 +32,7 @@ export type ConversationParties = Prisma.ConversationGetPayload<{ select: typeof
 
 type MessageRow = Pick<
   Message,
-  'id' | 'conversationId' | 'type' | 'senderId' | 'body' | 'data' | 'bookingId'
+  'id' | 'conversationId' | 'type' | 'senderId' | 'body' | 'data' | 'bookingId' | 'hiddenAt'
 > & {
   createdAt: Date;
 };
@@ -41,11 +41,14 @@ type MessageRow = Pick<
 export class ConversationMapper {
   constructor(private readonly bookings: BookingMapper) {}
 
+  /** Tin bị admin ẩn (A7) không lộ nội dung cho người trong hội thoại */
   message(row: MessageRow, conversation: { guestId: string; hostId: string }): MessageDto {
+    const hidden = row.hiddenAt !== null;
     const base = {
       id: row.id,
       conversationId: row.conversationId,
-      body: row.body,
+      body: hidden ? '' : row.body,
+      hidden,
       bookingId: row.bookingId,
       createdAt: row.createdAt.toISOString(),
     };
@@ -124,6 +127,7 @@ export class ConversationMapper {
         data: row.messageData as Message['data'],
         bookingId: row.messageBookingId,
         createdAt: row.messageCreatedAt!,
+        hiddenAt: row.messageHiddenAt,
       },
       row,
     );

@@ -19,6 +19,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { NoticeMail } from '../src/mail/notice.mail.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { SETTING_DEFAULTS } from '../src/settings/setting-defaults.js';
 import { PRIVATE_DISK, PUBLIC_DISK } from '../src/storage/storage.config.js';
 import { createTestApp, uniqueEmail } from './helpers.js';
 
@@ -678,6 +679,7 @@ describe('Listings & identity verification (e2e)', () => {
           hostFeeAmount: 360_000n,
           hostPayout: 2_040_000n,
           cancellationPolicy: 'MODERATE',
+          cancellationRule: SETTING_DEFAULTS['cancellation.policies'].MODERATE,
         },
       });
       const booked = await http()

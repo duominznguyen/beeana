@@ -125,6 +125,7 @@ export class BookingCheckoutService {
         ...this.mapper.houseRules(listing),
         maxGuests: listing.maxGuests,
         cancellationPolicy: listing.cancellationPolicy,
+        cancellationRule: policies[listing.cancellationPolicy],
       },
       host: this.mapper.profile(listing.host),
       quote,
@@ -210,6 +211,7 @@ export class BookingCheckoutService {
 
         const hostFeeBps = await this.settings.get('booking.hostFeeBps');
         const paymentWindowMinutes = await this.settings.get('booking.paymentWindowMinutes');
+        const policies = await this.settings.get('cancellation.policies');
         const earnings = hostEarnings(quote.total, 0, hostFeeBps);
         const booking = await tx.booking.create({
           data: {
@@ -235,6 +237,7 @@ export class BookingCheckoutService {
             hostFeeAmount: BigInt(earnings.hostFeeAmount),
             hostPayout: BigInt(earnings.hostPayout),
             cancellationPolicy: listing.cancellationPolicy,
+            cancellationRule: policies[listing.cancellationPolicy] as unknown as Prisma.InputJsonValue,
             expiresAt: new Date(now.getTime() + paymentWindowMinutes * 60_000),
           },
         });

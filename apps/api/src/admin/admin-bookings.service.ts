@@ -9,6 +9,7 @@ import {
   type Paginated,
 } from '@beeana/shared';
 import { bookingPrice } from '../bookings/booking.mapper.js';
+import { bookingCancellationRule } from '../bookings/cancellation.js';
 import { AppException } from '../common/errors/app.exception.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -90,6 +91,7 @@ export class AdminBookingsService {
       hostFeeAmount: Number(row.hostFeeAmount),
       hostPayout: Number(row.hostPayout),
       cancellationPolicy: row.cancellationPolicy,
+      cancellationRule: bookingCancellationRule(row),
       guestMessage: row.guestMessage,
       expiresAt: row.expiresAt?.toISOString() ?? null,
       confirmedAt: row.confirmedAt?.toISOString() ?? null,

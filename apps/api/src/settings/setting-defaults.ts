@@ -1,27 +1,10 @@
-import type { CancellationPolicy, SuperhostCriteria } from '@beeana/shared';
+import type { CancellationPolicies, SuperhostCriteria } from '@beeana/shared';
 
 /*
  * Cấu hình hệ thống (A6) với giá trị mặc định theo docs/FEATURES.md mục 5.
  * prisma/seed.ts nạp các giá trị này vào bảng SystemSetting; SettingsService dùng chúng khi bảng
  * chưa có key (vd CI không chạy seed). Admin chỉnh trong DB thì seed không ghi đè.
  */
-
-/** Một mức hoàn tiền: khớp khi số giờ còn lại tới giờ nhận phòng >= minHoursBeforeCheckIn */
-export interface CancellationTier {
-  minHoursBeforeCheckIn: number;
-  refundPercent: number;
-  /** Không hoàn tiền đêm đầu (Flexible khi hủy sát ngày) */
-  excludeFirstNight?: boolean;
-}
-
-export interface CancellationRule {
-  /** Hủy trong N giờ sau khi đặt VÀ còn >= M ngày tới giờ nhận phòng thì hoàn 100% */
-  gracePeriod?: { hoursAfterBooking: number; minDaysBeforeCheckIn: number };
-  /** Xét từ trên xuống, khớp mức đầu tiên */
-  tiers: CancellationTier[];
-}
-
-export type CancellationPolicies = Record<CancellationPolicy, CancellationRule>;
 
 export const SETTING_DEFAULTS = {
   /** Phí host, basis points (1500 = 15%) */

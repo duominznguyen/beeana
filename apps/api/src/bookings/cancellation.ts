@@ -1,4 +1,5 @@
-import type { CancellationRule } from '../settings/setting-defaults.js';
+import type { CancellationRule } from '@beeana/shared';
+import type { Prisma } from '../generated/prisma/client.js';
 
 /*
  * Tiền hoàn khi khách hủy (FEATURES mục 5, "Chính sách hủy") và tiền host nhận.
@@ -6,6 +7,11 @@ import type { CancellationRule } from '../settings/setting-defaults.js';
  */
 
 const HOUR_MS = 3_600_000;
+
+/** Quy tắc hủy đã chốt vào booking lúc đặt (cột `cancellationRule`, đã kiểm tra khi admin lưu cấu hình) */
+export function bookingCancellationRule(booking: { cancellationRule: Prisma.JsonValue }): CancellationRule {
+  return booking.cancellationRule as unknown as CancellationRule;
+}
 
 export interface RefundInput {
   /** Tổng khách trả (sau giảm giá) */

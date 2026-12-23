@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { SETTING_DEFAULTS } from '../src/settings/setting-defaults.js';
 import { uniqueEmail } from './helpers.js';
 
 /*
@@ -187,6 +188,7 @@ export class GuestFixtures {
         hostFeeAmount: 150_000n,
         hostPayout: 850_000n,
         cancellationPolicy: 'FLEXIBLE',
+        cancellationRule: SETTING_DEFAULTS['cancellation.policies'][data.cancellationPolicy ?? 'FLEXIBLE'],
         submittedAt: new Date(),
         confirmedAt: new Date(),
         ...data,

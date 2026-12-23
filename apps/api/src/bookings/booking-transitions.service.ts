@@ -16,7 +16,7 @@ import {
   type BookingParty,
 } from './booking-records.js';
 import { bookingInstants, firstNightPrice } from './booking.mapper.js';
-import { hostEarnings, refundFor, type RefundOutcome } from './cancellation.js';
+import { bookingCancellationRule, hostEarnings, refundFor, type RefundOutcome } from './cancellation.js';
 import { DEFAULT_CHECK_OUT_TIME } from './stay-times.js';
 
 type Tx = Prisma.TransactionClient;
@@ -162,7 +162,7 @@ export class BookingTransitionsService {
       }
 
       this.ensureBeforeCheckIn(booking, now);
-      const outcome = (await this.refundOutcome(booking, now))!;
+      const outcome = this.refundOutcome(booking, now)!;
       const refundAmount = BigInt(outcome.refundAmount);
       if (refundAmount > 0n) {
         await this.payments.refund(
@@ -201,15 +201,14 @@ export class BookingTransitionsService {
     });
   }
 
-  /** Mức hoàn nếu khách hủy lúc `now` (null khi đã tới giờ nhận phòng) */
-  async refundOutcome(
+  /** Mức hoàn nếu khách hủy lúc `now` theo quy tắc chốt lúc đặt (null khi đã tới giờ nhận phòng) */
+  refundOutcome(
     booking: Booking & {
       listing: { timezone: string; checkInStartTime: string | null; checkOutTime: string | null };
     },
     now: Date,
-  ): Promise<RefundOutcome | null> {
-    const policies = await this.settings.get('cancellation.policies');
-    return refundFor(this.refundInput(booking), policies[booking.cancellationPolicy], now);
+  ): RefundOutcome | null {
+    return refundFor(this.refundInput(booking), bookingCancellationRule(booking), now);
   }
 
   refundInput(

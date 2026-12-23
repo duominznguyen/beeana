@@ -216,6 +216,12 @@ enum ReportStatus {
   ACTIONED
 }
 
+/// Cách xử lý của báo cáo ACTIONED (A7)
+enum ReportAction {
+  CONTENT_HIDDEN
+  USER_SUSPENDED
+}
+
 // ============================================================================
 // Người dùng & xác thực (C1, C2, C8)
 // ============================================================================
@@ -651,6 +657,8 @@ model Booking {
   /// Số tiền host nhận; tính lại khi có hoàn tiền
   hostPayout         BigInt
   cancellationPolicy CancellationPolicy
+  /// Quy tắc hoàn tiền của chính sách tại thời điểm đặt (A6): admin sửa cấu hình chỉ ảnh hưởng booking mới
+  cancellationRule   Json
 
   /// Hạn thanh toán (AWAITING_PAYMENT) hoặc hạn host trả lời (PENDING_HOST_APPROVAL)
   expiresAt            DateTime?
@@ -850,6 +858,8 @@ model Message {
   bookingId      String?     @db.Uuid
   /// Dữ liệu của tin hệ thống ({ event, code, checkIn, ... }): web dựng câu theo người xem; body là câu dự phòng
   data           Json?
+  /// Admin ẩn tin sau khi có báo cáo vi phạm (A7): người trong hội thoại chỉ thấy "đã bị ẩn"
+  hiddenAt       DateTime?
   createdAt      DateTime    @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -914,6 +924,8 @@ model Review {
   respondedAt         DateTime?
 
   publishedAt DateTime?
+  /// Admin ẩn bài sau khi có báo cáo vi phạm (A7): không hiện công khai, không tính vào điểm
+  hiddenAt    DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -958,6 +970,7 @@ model Report {
   reason         ReportReason
   details        String?
   status         ReportStatus     @default(OPEN)
+  action         ReportAction?
   resolvedById   String?          @db.Uuid
   resolvedAt     DateTime?
   resolutionNote String?
@@ -967,6 +980,8 @@ model Report {
   reporter User  @relation("ReportReporter", fields: [reporterId], references: [id])
   resolver User? @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
 
+  /// Mỗi người chỉ có một báo cáo đang mở cho mỗi đối tượng
+  @@unique([reporterId, targetType, targetId], map: "Report_one_open_per_reporter_target", where: { status: "OPEN" })
   @@index([status, createdAt])
   @@index([targetType, targetId])
 }
