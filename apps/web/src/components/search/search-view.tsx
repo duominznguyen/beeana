@@ -20,6 +20,7 @@ import {
   type SearchState,
 } from "@/lib/search/params";
 import { useErrorMessage } from "@/lib/forms/messages";
+import { useMediaQuery } from "@/lib/use-viewport";
 import { cn } from "@/lib/utils";
 import { FiltersDialog } from "./filters-dialog";
 import { SearchBar, type SearchBarValue } from "./search-bar";
@@ -72,6 +73,9 @@ export function SearchView() {
   const [response, setResponse] = useState<Response | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
+  // Trên điện thoại bản đồ ẩn sau nút "Hiện bản đồ": chưa bấm thì chưa tải MapLibre (khoảng 1 MB)
+  const [mapRequested, setMapRequested] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 64rem)");
   const mapPanel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -234,14 +238,16 @@ export function SearchView() {
             mobileView === "list" && "hidden",
           )}
         >
-          <ResultsMap
-            items={result?.items ?? []}
-            bbox={search.bbox}
-            activeId={activeId}
-            onActiveChange={setActiveId}
-            onBoundsChange={onBoundsChange}
-            hrefOf={(listing) => roomHref(listing, search)}
-          />
+          {isDesktop || mapRequested ? (
+            <ResultsMap
+              items={result?.items ?? []}
+              bbox={search.bbox}
+              activeId={activeId}
+              onActiveChange={setActiveId}
+              onBoundsChange={onBoundsChange}
+              hrefOf={(listing) => roomHref(listing, search)}
+            />
+          ) : null}
         </div>
       </div>
 
@@ -250,6 +256,7 @@ export function SearchView() {
         onClick={() => {
           const next = mobileView === "list" ? "map" : "list";
           setMobileView(next);
+          if (next === "map") setMapRequested(true);
           // Bản đồ cao bằng màn hình (trừ header): cuộn tới để thấy trọn bản đồ
           requestAnimationFrame(() =>
             next === "map" ? mapPanel.current?.scrollIntoView({ block: "start" }) : window.scrollTo({ top: 0 }),

@@ -95,7 +95,7 @@ export function ListingTile({ listing, href, highlighted = false, onHover, actio
       </div>
       <Link href={href} className="flex flex-col gap-0.5 rounded-md text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-1 font-semibold">{heading}</h3>
+          <h2 className="line-clamp-1 font-semibold">{heading}</h2>
           <span className="flex shrink-0 items-center gap-1">
             {listing.ratingAvg !== null && listing.reviewCount > 0 ? (
               <>
