@@ -116,6 +116,21 @@ export function renderNotificationEmail(
         footnote: `Mã đặt phòng: ${content.data.code}`,
       };
     }
+    case 'PAYOUT_PAID': {
+      const { amount, currency, bankName, accountLast4, listingTitle, code } = content.data;
+      const account = bankName && accountLast4 ? ` vào tài khoản ${bankName} ••••${accountLast4}` : '';
+      return {
+        subject: `Đã chuyển ${formatMoney(amount, currency)} · ${listingTitle}`,
+        heading: `Bạn vừa nhận ${formatMoney(amount, currency)}`,
+        paragraphs: [
+          greeting,
+          `Khoản chi cho đặt phòng ${code} tại ${listingTitle} đã được chuyển${account}.`,
+          'Đây là giao dịch giả lập, không có tiền thật được chuyển.',
+        ],
+        action: { label: 'Xem thu nhập', url: recipient.url },
+        footnote: `Mã đặt phòng: ${code}`,
+      };
+    }
     default:
       return null;
   }

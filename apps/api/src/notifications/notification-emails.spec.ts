@@ -181,8 +181,30 @@ describe('renderNotificationEmail', () => {
     expect(published.body).toContain('trả lời công khai');
   });
 
+  it('tells the host how much was paid and to which account', () => {
+    const mail = render({ type: 'PAYOUT_PAID', data: payout });
+    expect(mail.subject).toMatch(/^Đã chuyển 850\.000\s₫ · Nhà$/);
+    expect(mail.body).toContain('vào tài khoản Vietcombank ••••6789');
+    expect(mail.body).toContain('giả lập');
+    expect(mail.action).toEqual({ label: 'Xem thu nhập', url: recipient.url });
+  });
+
   it('has no email for types without one yet', () => {
-    expect(renderNotificationEmail({ type: 'PAYOUT_PAID', data: payout }, recipient)).toBeNull();
+    expect(
+      renderNotificationEmail(
+        {
+          type: 'SUPERHOST_GRANTED',
+          data: {
+            periodEnd: '2027-01-01',
+            ratingAvg: 4.9,
+            completedStays: 12,
+            cancellationRate: 0,
+            responseRate: 1,
+          },
+        },
+        recipient,
+      ),
+    ).toBeNull();
   });
 });
 

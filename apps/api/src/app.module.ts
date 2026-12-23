@@ -24,6 +24,7 @@ import { createMailOptions } from './mail/mail.config.js';
 import { MessagingModule } from './messaging/messaging.module.js';
 import { NoticeMail } from './mail/notice.mail.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { PayoutsModule } from './payouts/payouts.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
@@ -84,6 +85,7 @@ import { UsersModule } from './users/users.module.js';
     MessagingModule,
     ReviewsModule,
     BookingsModule,
+    PayoutsModule,
     AdminModule,
   ],
   controllers: [HealthController],

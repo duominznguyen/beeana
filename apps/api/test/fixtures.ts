@@ -222,7 +222,9 @@ export class GuestFixtures {
     await prisma.listing.deleteMany({ where: { id: { in: this.listingIds } } });
     await prisma.amenity.deleteMany({ where: { id: { in: this.amenityIds } } });
     await prisma.amenityGroup.deleteMany({ where: { id: { in: this.groupIds } } });
-    await prisma.auditLog.deleteMany({ where: { entityId: { in: this.userIds } } });
+    await prisma.auditLog.deleteMany({
+      where: { OR: [{ entityId: { in: this.userIds } }, { actorId: { in: this.userIds } }] },
+    });
     await prisma.user.deleteMany({ where: { id: { in: this.userIds } } });
   }
 }
