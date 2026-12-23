@@ -199,6 +199,15 @@ export class GuestFixtures {
 
   async cleanup(): Promise<void> {
     const prisma = this.prisma;
+    // Báo cáo chặn xóa người báo cáo; đối tượng bị báo cáo không có khóa ngoại
+    await prisma.report.deleteMany({
+      where: {
+        OR: [
+          { reporterId: { in: this.userIds } },
+          { targetId: { in: [...this.userIds, ...this.listingIds] } },
+        ],
+      },
+    });
     const bookings = await prisma.booking.findMany({
       where: { OR: [{ listingId: { in: this.listingIds } }, { guestId: { in: this.userIds } }] },
       select: { id: true },

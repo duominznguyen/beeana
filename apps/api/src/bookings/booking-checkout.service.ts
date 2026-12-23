@@ -21,6 +21,7 @@ import { PUBLIC_LISTING_WHERE } from '../listings/public-listing.mapper.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PricingService } from '../pricing/pricing.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PUBLIC_REVIEW_WHERE } from '../reviews/review-visibility.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { generateBookingCode } from './booking-code.js';
 import { BookingEvents, noEffects, type BookingEffects } from './booking-events.js';
@@ -449,7 +450,7 @@ export class BookingCheckoutService {
     if (!listing.instantBookRequiresGoodTrackRecord) {
       return { mode: 'INSTANT', needsTrackRecord: false };
     }
-    const published = { subjectId: guestId, type: 'HOST_TO_GUEST', publishedAt: { not: null } } as const;
+    const published = { subjectId: guestId, type: 'HOST_TO_GUEST', ...PUBLIC_REVIEW_WHERE } as const;
     const good = await db.review.count({ where: { ...published, authorId: { not: listing.hostId } } });
     const bad = await db.review.count({ where: { ...published, overallRating: { lte: 2 } } });
     return good > 0 && bad === 0

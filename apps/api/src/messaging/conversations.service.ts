@@ -310,6 +310,29 @@ export class ConversationsService {
     return posted;
   }
 
+  /** Báo hai bên một tin vừa đổi cách hiển thị (admin ẩn hoặc hiện lại, A7). Gọi sau khi đã commit. */
+  async announceUpdated(messageId: string): Promise<void> {
+    const message = await this.prisma.message.findUnique({
+      where: { id: messageId },
+      include: { conversation: { select: { id: true, guestId: true, hostId: true } } },
+    });
+    if (!message) {
+      return;
+    }
+    const { conversation } = message;
+    const dto = this.mapper.message(message, conversation);
+    this.realtime.toUsers([conversation.guestId], 'message.updated', {
+      conversationId: conversation.id,
+      role: 'guest',
+      message: dto,
+    });
+    this.realtime.toUsers([conversation.hostId], 'message.updated', {
+      conversationId: conversation.id,
+      role: 'host',
+      message: dto,
+    });
+  }
+
   /** Đẩy tin vừa ghi tới hai bên và gửi thông báo. Chỉ gọi sau khi transaction đã commit. */
   async publish(effects: MessagingEffects): Promise<void> {
     for (const { message, conversation } of effects.messages) {

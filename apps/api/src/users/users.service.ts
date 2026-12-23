@@ -17,6 +17,7 @@ import { AppException } from '../common/errors/app.exception.js';
 import { hostResponseStats } from '../hosting/host-response-stats.js';
 import { PUBLIC_LISTING_WHERE } from '../listings/public-listing.mapper.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PUBLIC_REVIEW_WHERE } from '../reviews/review-visibility.js';
 import { PUBLIC_DISK } from '../storage/storage.config.js';
 
 const DAY_MS = 86_400_000;
@@ -68,7 +69,7 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException();
     }
-    const published = { subjectId: id, publishedAt: { not: null } } as const;
+    const published = { subjectId: id, ...PUBLIC_REVIEW_WHERE } as const;
     const [listingCount, hostReviews, guestReviewCount] = await Promise.all([
       this.prisma.listing.count({ where: { hostId: id, ...PUBLIC_LISTING_WHERE } }),
       this.prisma.review.aggregate({

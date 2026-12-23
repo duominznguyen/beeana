@@ -81,7 +81,12 @@ export class SuperhostService {
     const [ratings, stays, cancelled, confirmed, responses] = await Promise.all([
       this.prisma.review.groupBy({
         by: ['subjectId'],
-        where: { subjectId: hosts, type: 'GUEST_TO_HOST', publishedAt: { gte: startAt, lt: endAt } },
+        where: {
+          subjectId: hosts,
+          type: 'GUEST_TO_HOST',
+          publishedAt: { gte: startAt, lt: endAt },
+          hiddenAt: null,
+        },
         _avg: { overallRating: true },
         _count: { _all: true },
       }),

@@ -24,6 +24,7 @@ import type { Notification, Prisma } from '../generated/prisma/client.js';
 import { PUBLIC_LISTING_WHERE } from '../listings/public-listing.mapper.js';
 import { NotificationsService, type NotificationEvent } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PUBLIC_REVIEW_WHERE } from './review-visibility.js';
 import {
   bookingReviewState,
   reviewData,
@@ -157,7 +158,7 @@ export class ReviewsService {
       id: reviewId,
       type: 'GUEST_TO_HOST',
       subjectId: hostId,
-      publishedAt: { not: null },
+      ...PUBLIC_REVIEW_WHERE,
     } as const;
     const { count } = await this.prisma.review.updateMany({
       where: { ...visible, response: null },
@@ -190,7 +191,7 @@ export class ReviewsService {
     if (!listing) {
       throw new NotFoundException();
     }
-    const where = { listingId, type: 'GUEST_TO_HOST', publishedAt: { not: null } } as const;
+    const where = { listingId, type: 'GUEST_TO_HOST', ...PUBLIC_REVIEW_WHERE } as const;
     const [page, categories] = await Promise.all([this.page(where, query), this.categoryAverages(where)]);
     return { ratingAvg: listing.ratingAvg, reviewCount: listing.reviewCount, categories, ...page };
   }
@@ -205,7 +206,7 @@ export class ReviewsService {
       {
         subjectId: userId,
         type: query.about === 'host' ? 'GUEST_TO_HOST' : 'HOST_TO_GUEST',
-        publishedAt: { not: null },
+        ...PUBLIC_REVIEW_WHERE,
       },
       query,
     );
@@ -363,8 +364,11 @@ export class ReviewsService {
     );
   }
 
-  /** Khóa listing rồi tính lại điểm từ các bài khách đã công bố, để nhiều booking công bố song song không lệch */
-  private async refreshListingRating(tx: Tx, listingId: string): Promise<void> {
+  /**
+   * Khóa listing rồi tính lại điểm từ các bài khách đã công bố và không bị ẩn (PUBLIC_REVIEW_WHERE),
+   * để nhiều booking công bố song song không lệch. Admin ẩn hoặc hiện lại một bài cũng gọi hàm này.
+   */
+  async refreshListingRating(tx: Tx, listingId: string): Promise<void> {
     await tx.$queryRaw`SELECT 1 FROM "Listing" WHERE "id" = ${listingId}::uuid FOR UPDATE`;
     await tx.$executeRaw`
       UPDATE "Listing" l
@@ -372,7 +376,8 @@ export class ReviewsService {
       FROM (
         SELECT round(avg("overallRating")::numeric, 2)::float8 AS "avg", count(*)::int AS "count"
         FROM "Review"
-        WHERE "listingId" = ${listingId}::uuid AND "type" = 'GUEST_TO_HOST' AND "publishedAt" IS NOT NULL
+        WHERE "listingId" = ${listingId}::uuid AND "type" = 'GUEST_TO_HOST'
+          AND "publishedAt" IS NOT NULL AND "hiddenAt" IS NULL
       ) s
       WHERE l."id" = ${listingId}::uuid`;
   }
