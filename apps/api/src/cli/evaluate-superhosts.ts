@@ -25,7 +25,8 @@ const { NestFactory } = await import('@nestjs/core');
 const { AppModule } = await import('../app.module.js');
 const { SuperhostService } = await import('../hosting/superhost.service.js');
 
-const app = await NestFactory.createApplicationContext(AppModule, { logger: ['log', 'warn', 'error'] });
+// Chỉ in kết quả (và cảnh báo, lỗi), không in log khởi động của từng module
+const app = await NestFactory.createApplicationContext(AppModule, { logger: ['warn', 'error'] });
 try {
   const result = await app.get(SuperhostService).evaluate(evaluationDay, hostIds);
   console.log(
