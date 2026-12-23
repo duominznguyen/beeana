@@ -1,0 +1,42 @@
+# Reverse proxy trước web, API và kho ảnh. Địa chỉ lấy từ môi trường (deploy/.env):
+#   https://beeana.vn          → Caddy tự lấy và gia hạn chứng chỉ TLS (cần cổng 80 và 443)
+#   http://localhost:8080      → chạy thử trên máy, không HTTPS
+# Caddy tự đặt X-Forwarded-For bằng IP của client và bỏ giá trị client gửi lên, nên API lấy được IP thật.
+# Không bật access log: URL có thể chứa token (đặt lại mật khẩu, xác minh email). API tự ghi log request.
+
+(common) {
+	header -Server
+	# HSTS chỉ khi chạy HTTPS
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
+
+{$PUBLIC_URL} {
+	import common
+	encode zstd gzip
+	# Id cho mỗi request: API ghi kèm log và trả lại trong header X-Request-Id
+	request_header X-Request-Id {http.request.uuid}
+
+	# API (cả WebSocket /api/socket.io), bỏ tiền tố /api như khi dev (apps/web/next.config.ts)
+	handle_path /api/* {
+		reverse_proxy api:4100
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+# Kho ảnh (MinIO): ảnh công khai và link upload/xem có chữ ký. Giữ nguyên Host vì chữ ký tính theo Host.
+{$STORAGE_URL} {
+	import common
+	# Ảnh công khai không bao giờ đổi nội dung (mỗi lần upload là một key mới), nên trình duyệt và CDN
+	# giữ được lâu. Chỉ cho phản hồi 2xx, để lỗi 403/404 không bị nhớ.
+	@public_photos {
+		method GET HEAD
+		path /{$S3_PUBLIC_BUCKET}/*
+	}
+	header @public_photos Cache-Control "public, max-age=31536000, immutable" {
+		match status 2xx
+	}
+	reverse_proxy minio:9000
+}

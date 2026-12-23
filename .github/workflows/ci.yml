@@ -53,3 +53,27 @@ jobs:
       # Gọi Postgres, MinIO, Mailpit thật
       - name: E2E tests
         run: pnpm test:e2e
+
+  # Image production build được (không push). Chạy song song với job trên.
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build API image
+        run: docker build --file apps/api/Dockerfile --target runtime --tag beeana-api:ci .
+
+      - name: Build API tools image
+        run: docker build --file apps/api/Dockerfile --target tools --tag beeana-api-tools:ci .
+
+      - name: Build web image
+        run: docker build --file apps/web/Dockerfile --build-arg SITE_URL=https://beeana.example --tag beeana-web:ci .
+
+      # Mật khẩu trong .env.example để trống (bắt buộc điền), nên truyền giá trị giả để kiểm tra cú pháp
+      - name: Check the production compose file
+        env:
+          POSTGRES_PASSWORD: ci
+          MINIO_ROOT_PASSWORD: ci
+        run: docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.example config --quiet

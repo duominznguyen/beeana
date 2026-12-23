@@ -1,0 +1,22 @@
+# Build image từ gốc repo: chỉ gửi mã nguồn, không gửi dependency, bản build hay file .env của máy
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+apps/api/src/generated
+
+# Biến môi trường và bí mật: truyền lúc chạy, không đóng vào image
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+
+.git
+.github
+.playwright-mcp
+docs
+deploy
+**/.DS_Store
