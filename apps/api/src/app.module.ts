@@ -16,6 +16,7 @@ import { ApiExceptionFilter } from './common/errors/api-exception.filter.js';
 import { createValidationPipe } from './common/errors/validation.js';
 import { envSchema, type Env } from './config/env.js';
 import { GeocodingModule } from './geocoding/geocoding.module.js';
+import { HostingModule } from './hosting/hosting.module.js';
 import { HealthController } from './health/health.controller.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { ListingsModule } from './listings/listings.module.js';
@@ -86,6 +87,7 @@ import { UsersModule } from './users/users.module.js';
     ReviewsModule,
     BookingsModule,
     PayoutsModule,
+    HostingModule,
     AdminModule,
   ],
   controllers: [HealthController],

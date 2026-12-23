@@ -5,6 +5,7 @@ import {
   toDate,
   toDay,
   type HostEarnings,
+  type HostToday,
   type Paginated,
   type PayoutDto,
   type PayoutsQuery,
@@ -231,6 +232,39 @@ export class PayoutsService {
       hasPayoutMethod,
       upcomingLimit: UPCOMING_LIMIT,
     });
+  }
+
+  /** Trang Hôm nay: host có tiền sắp nhận mà chưa có phương thức nhận tiền, và các khoản đang giữ vì thế */
+  async pendingSummary(hostId: string, now = new Date()): Promise<HostToday['payouts']> {
+    const none = { methodMissing: false, heldCount: 0, heldAmount: 0, currency: DEFAULT_CURRENCY };
+    if ((await this.prisma.payoutMethod.count({ where: { userId: hostId, isDefault: true } })) > 0) {
+      return none;
+    }
+    const delay = (await this.settings.get('payout.delayHoursAfterCheckIn')) * HOUR_MS;
+    const [scheduled, unscheduled] = await Promise.all([
+      this.prisma.payout.aggregate({
+        where: { hostId, status: 'SCHEDULED' },
+        _count: { _all: true },
+        _sum: { amount: true },
+      }),
+      this.prisma.booking.findMany({
+        where: { hostId, ...PAYABLE_WHERE, payout: null },
+        select: { checkIn: true, checkOut: true, hostPayout: true, listing: { select: stayListingSelect } },
+      }),
+    ]);
+    // Đã tới hạn nhưng cron chưa kịp lên lịch cũng tính là đang giữ, như trong báo cáo thu nhập
+    const due = unscheduled.filter((booking) => {
+      const { checkInAt } = stayInstants(booking.listing, toDay(booking.checkIn), toDay(booking.checkOut));
+      return checkInAt.getTime() + delay <= now.getTime();
+    });
+    return {
+      methodMissing: scheduled._count._all + unscheduled.length > 0,
+      heldCount: scheduled._count._all + due.length,
+      heldAmount:
+        Number(scheduled._sum.amount ?? 0) +
+        due.reduce((sum, booking) => sum + Number(booking.hostPayout), 0),
+      currency: DEFAULT_CURRENCY,
+    };
   }
 
   /** Lịch sử chi (đã chi và đang chờ), mới nhất trước */

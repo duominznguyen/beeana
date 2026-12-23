@@ -7,6 +7,7 @@ import {
   type BookingPrice,
   type NightlyRate,
   type PublicProfile,
+  type ReservationListItem,
   type TripAddress,
 } from '@beeana/shared';
 import type { Booking, Payment, Prisma, Refund } from '../generated/prisma/client.js';
@@ -67,6 +68,20 @@ export type ProfileRow = Prisma.UserGetPayload<{ select: typeof profileSelect }>
 
 export type PaymentWithRefunds = Payment & { refunds: Refund[] };
 
+/** Dữ liệu một dòng trong danh sách đặt phòng của host (H4, trang Hôm nay) */
+export const reservationListInclude = {
+  listing: {
+    select: {
+      id: true,
+      title: true,
+      photos: { orderBy: { position: 'asc' }, take: 1, select: { objectKey: true } },
+    },
+  },
+  guest: { select: { id: true, firstName: true, avatarKey: true, identityVerifiedAt: true } },
+} satisfies Prisma.BookingInclude;
+
+export type ReservationListRow = Prisma.BookingGetPayload<{ include: typeof reservationListInclude }>;
+
 @Injectable()
 export class BookingMapper {
   constructor(private readonly listings: PublicListingMapper) {}
@@ -115,6 +130,36 @@ export class BookingMapper {
       identityVerified: user.identityVerifiedAt !== null,
       isSuperhost: user.isSuperhost,
       joinedAt: user.createdAt.toISOString(),
+    };
+  }
+
+  reservationListItem(row: ReservationListRow): ReservationListItem {
+    return {
+      id: row.id,
+      code: row.code,
+      status: row.status,
+      instantBook: row.instantBook,
+      checkIn: toDay(row.checkIn),
+      checkOut: toDay(row.checkOut),
+      nights: row.nights,
+      guestCount: row.guestCount,
+      currency: row.currency,
+      totalPrice: Number(row.totalPrice),
+      hostPayout: Number(row.hostPayout),
+      listing: {
+        id: row.listing.id,
+        title: row.listing.title ?? '',
+        coverPhotoUrl: this.coverUrl(row.listing),
+      },
+      guest: {
+        id: row.guest.id,
+        firstName: row.guest.firstName,
+        avatarUrl: this.url(row.guest.avatarKey),
+        identityVerified: row.guest.identityVerifiedAt !== null,
+      },
+      expiresAt: row.status === 'PENDING_HOST_APPROVAL' ? (row.expiresAt?.toISOString() ?? null) : null,
+      // Danh sách của host chỉ gồm booking khách đã gửi
+      submittedAt: (row.submittedAt ?? row.createdAt).toISOString(),
     };
   }
 

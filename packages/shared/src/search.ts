@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { daysBetween } from './dates.js';
 import type { GeoBounds, GeoPosition } from './geocoding.js';
+import type { HostResponseStats } from './hosting.js';
 import { todayInVietnam } from './identity.js';
 import {
   CANCELLATION_POLICIES,
@@ -271,7 +272,8 @@ export interface PublicListingDetail {
 
   ratingAvg: number | null;
   reviewCount: number;
-  host: PublicProfile;
+  /** Tỷ lệ/thời gian phản hồi tính trên 30 ngày gần nhất */
+  host: PublicProfile & HostResponseStats;
   publishedAt: string;
 }
 

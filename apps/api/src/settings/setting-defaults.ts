@@ -1,4 +1,4 @@
-import type { CancellationPolicy } from '@beeana/shared';
+import type { CancellationPolicy, SuperhostCriteria } from '@beeana/shared';
 
 /*
  * Cấu hình hệ thống (A6) với giá trị mặc định theo docs/FEATURES.md mục 5.
@@ -22,16 +22,6 @@ export interface CancellationRule {
 }
 
 export type CancellationPolicies = Record<CancellationPolicy, CancellationRule>;
-
-export interface SuperhostCriteria {
-  minRatingAvg: number;
-  minCompletedStays: number;
-  /** Hoặc ít nhất altMinStays chuyến với tổng >= altMinNights đêm */
-  altMinStays: number;
-  altMinNights: number;
-  maxCancellationRate: number;
-  minResponseRate: number;
-}
 
 export const SETTING_DEFAULTS = {
   /** Phí host, basis points (1500 = 15%) */

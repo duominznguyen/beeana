@@ -10,6 +10,7 @@ import {
   type ListingReviews,
   type ListingReviewsQuery,
   type Paginated,
+  type PendingHostReview,
   type PublicReview,
   type ReviewCategoryScores,
   type UserReviewsQuery,
@@ -208,6 +209,53 @@ export class ReviewsService {
       },
       query,
     );
+  }
+
+  /** Khách mà host chưa đánh giá, còn trong hạn (trang Hôm nay); hạn gần nhất trước */
+  async pendingForHost(
+    hostId: string,
+    limit: number,
+    now = new Date(),
+  ): Promise<{ items: PendingHostReview[]; count: number }> {
+    const where = {
+      hostId,
+      status: 'COMPLETED',
+      reviewDeadlineAt: { gt: now },
+      reviews: { none: { type: 'HOST_TO_GUEST' } },
+    } satisfies Prisma.BookingWhereInput;
+    const [rows, count] = await Promise.all([
+      this.prisma.booking.findMany({
+        where,
+        orderBy: [{ reviewDeadlineAt: 'asc' }, { id: 'asc' }],
+        take: limit,
+        select: {
+          id: true,
+          code: true,
+          checkIn: true,
+          checkOut: true,
+          reviewDeadlineAt: true,
+          guest: { select: { id: true, firstName: true, avatarKey: true } },
+          listing: { select: { id: true, title: true } },
+        },
+      }),
+      this.prisma.booking.count({ where }),
+    ]);
+    return {
+      items: rows.map((row) => ({
+        reservationId: row.id,
+        code: row.code,
+        guest: {
+          id: row.guest.id,
+          firstName: row.guest.firstName,
+          avatarUrl: this.mapper.url(row.guest.avatarKey),
+        },
+        listing: { id: row.listing.id, title: row.listing.title ?? '' },
+        checkIn: toDay(row.checkIn),
+        checkOut: toDay(row.checkOut),
+        deadline: row.reviewDeadlineAt!.toISOString(),
+      })),
+      count,
+    };
   }
 
   /** Cron: công bố bài còn lại của các chuyến đã hết hạn đánh giá */

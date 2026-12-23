@@ -3,6 +3,7 @@ import { Storage } from '@nestjs/storage';
 import {
   BED_TYPES,
   type AmenityGroupDto,
+  type HostResponseStats,
   type ListingCard,
   type ListingCardStay,
   type PublicListingDetail,
@@ -125,6 +126,8 @@ export interface PublicListingExtras {
   weeklyDiscountMinNights: number;
   monthlyDiscountMinNights: number;
   newListingPromoPercent: number | null;
+  /** Tỷ lệ/thời gian phản hồi 30 ngày gần nhất của host */
+  hostResponse: HostResponseStats;
 }
 
 /** Cột bắt buộc với listing đã xuất bản (đã kiểm tra lúc gửi duyệt) */
@@ -241,6 +244,7 @@ export class PublicListingMapper {
         identityVerified: row.host.identityVerifiedAt !== null,
         isSuperhost: row.host.isSuperhost,
         joinedAt: row.host.createdAt.toISOString(),
+        ...extras.hostResponse,
       },
       publishedAt: required(row.publishedAt, 'publishedAt').toISOString(),
     };

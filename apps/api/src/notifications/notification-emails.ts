@@ -6,6 +6,7 @@ import type {
   ListingNotificationType,
   NotificationContent,
   ReviewNotificationData,
+  SuperhostNotificationData,
 } from '@beeana/shared';
 import type { NoticeMailData } from '../mail/notice.mail.js';
 
@@ -129,6 +130,16 @@ export function renderNotificationEmail(
         ],
         action: { label: 'Xem thu nhập', url: recipient.url },
         footnote: `Mã đặt phòng: ${code}`,
+      };
+    }
+    case 'SUPERHOST_GRANTED':
+    case 'SUPERHOST_REVOKED': {
+      const { subject, heading, paragraphs, actionLabel } = superhostEmail(content.type, content.data);
+      return {
+        subject,
+        heading,
+        paragraphs: [greeting, ...paragraphs],
+        action: { label: actionLabel, url: recipient.url },
       };
     }
     default:
@@ -440,4 +451,48 @@ function reviewEmail(type: 'REVIEW_REMINDER' | 'REVIEW_PUBLISHED', data: ReviewN
         actionLabel: 'Viết đánh giá',
       };
   }
+}
+
+const ratingFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+const percentFormat = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 1 });
+
+/** Số liệu 12 tháng trong email Superhost, vd "Điểm đánh giá 4,9 · 12 chuyến hoàn tất · ..." */
+function superhostStatsLine(data: SuperhostNotificationData): string {
+  return [
+    data.ratingAvg === null ? 'Chưa có đánh giá' : `Điểm đánh giá ${ratingFormat.format(data.ratingAvg)}`,
+    `${data.completedStays} chuyến hoàn tất`,
+    `Tỷ lệ hủy ${percentFormat.format(data.cancellationRate)}`,
+    data.responseRate === null
+      ? 'Không có tin cần trả lời'
+      : `Tỷ lệ phản hồi ${percentFormat.format(data.responseRate)}`,
+  ].join(' · ');
+}
+
+function superhostEmail(
+  type: 'SUPERHOST_GRANTED' | 'SUPERHOST_REVOKED',
+  data: SuperhostNotificationData,
+): EmailBody {
+  const period = `Trong 12 tháng tính đến ${formatDay(data.periodEnd)}`;
+  if (type === 'SUPERHOST_GRANTED') {
+    return {
+      subject: 'Chúc mừng, bạn đã là Superhost',
+      heading: 'Bạn đã là Superhost',
+      paragraphs: [
+        `${period}, bạn đã đạt mọi tiêu chí Superhost.`,
+        superhostStatsLine(data),
+        'Huy hiệu Superhost giờ hiện trên hồ sơ và các chỗ ở của bạn.',
+      ],
+      actionLabel: 'Xem tiến độ Superhost',
+    };
+  }
+  return {
+    subject: 'Bạn chưa giữ được danh hiệu Superhost',
+    heading: 'Huy hiệu Superhost đã được gỡ',
+    paragraphs: [
+      `${period}, bạn chưa đạt đủ tiêu chí Superhost nên huy hiệu tạm thời được gỡ.`,
+      superhostStatsLine(data),
+      'Đợt xét tiếp theo diễn ra vào đầu quý sau. Đạt đủ tiêu chí là bạn có lại huy hiệu.',
+    ],
+    actionLabel: 'Xem tiêu chí Superhost',
+  };
 }

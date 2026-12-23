@@ -13,7 +13,13 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { ConversationsService } from '../messaging/conversations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { bookingReviewState, reviewSelect } from '../reviews/review-state.js';
-import { BookingMapper, bookingInstants, bookingPrice, profileSelect } from './booking.mapper.js';
+import {
+  BookingMapper,
+  bookingInstants,
+  bookingPrice,
+  profileSelect,
+  reservationListInclude,
+} from './booking.mapper.js';
 import { nextOffsetCursor, offsetCursor } from './pagination.js';
 
 const CANCELLED_STATUSES = ['DECLINED', 'EXPIRED', 'CANCELLED_BY_GUEST', 'CANCELLED_BY_HOST'] as const;
@@ -80,39 +86,10 @@ export class HostReservationsService {
       orderBy: TAB_ORDER[query.tab],
       skip: offset,
       take: query.limit + 1,
-      include: {
-        listing: { select: listingSelect },
-        guest: { select: { id: true, firstName: true, avatarKey: true, identityVerifiedAt: true } },
-      },
+      include: reservationListInclude,
     });
-    const items = rows.slice(0, query.limit);
     return {
-      items: items.map((row) => ({
-        id: row.id,
-        code: row.code,
-        status: row.status,
-        instantBook: row.instantBook,
-        checkIn: toDay(row.checkIn),
-        checkOut: toDay(row.checkOut),
-        nights: row.nights,
-        guestCount: row.guestCount,
-        currency: row.currency,
-        totalPrice: Number(row.totalPrice),
-        hostPayout: Number(row.hostPayout),
-        listing: {
-          id: row.listing.id,
-          title: row.listing.title ?? '',
-          coverPhotoUrl: this.mapper.coverUrl(row.listing),
-        },
-        guest: {
-          id: row.guest.id,
-          firstName: row.guest.firstName,
-          avatarUrl: this.mapper.url(row.guest.avatarKey),
-          identityVerified: row.guest.identityVerifiedAt !== null,
-        },
-        expiresAt: row.status === 'PENDING_HOST_APPROVAL' ? (row.expiresAt?.toISOString() ?? null) : null,
-        submittedAt: row.submittedAt!.toISOString(),
-      })),
+      items: rows.slice(0, query.limit).map((row) => this.mapper.reservationListItem(row)),
       nextCursor: nextOffsetCursor(offset, query.limit, rows.length),
     };
   }

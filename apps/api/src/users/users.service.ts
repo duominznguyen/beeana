@@ -4,16 +4,22 @@ import {
   AVATAR_CONTENT_TYPES,
   AVATAR_MAX_BYTES,
   ErrorCode,
+  RESPONSE_STATS_DAYS,
   type AvatarUploadRequest,
   type AvatarUploadTicket,
   type CurrentUser,
-  type PublicProfile,
+  type HostingSummary,
   type UpdateProfileInput,
+  type UserProfile,
 } from '@beeana/shared';
 import { randomUUID } from 'node:crypto';
 import { AppException } from '../common/errors/app.exception.js';
+import { hostResponseStats } from '../hosting/host-response-stats.js';
+import { PUBLIC_LISTING_WHERE } from '../listings/public-listing.mapper.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PUBLIC_DISK } from '../storage/storage.config.js';
+
+const DAY_MS = 86_400_000;
 
 const AVATAR_EXTENSIONS: Record<(typeof AVATAR_CONTENT_TYPES)[number], string> = {
   'image/jpeg': 'jpg',
@@ -53,11 +59,40 @@ export class UsersService {
     };
   }
 
-  /** Hồ sơ công khai (C2). User không tồn tại hoặc bị khóa thì 404. */
-  async getPublicProfile(id: string): Promise<PublicProfile> {
+  /**
+   * Hồ sơ công khai (C2): kèm số liệu làm host (chỗ ở đang đăng, điểm từ khách, phản hồi 30 ngày) và số
+   * đánh giá nhận được khi làm khách. User không tồn tại hoặc bị khóa thì 404.
+   */
+  async getPublicProfile(id: string, now = new Date()): Promise<UserProfile> {
     const user = await this.prisma.user.findFirst({ where: { id, status: 'ACTIVE' } });
     if (!user) {
       throw new NotFoundException();
+    }
+    const published = { subjectId: id, publishedAt: { not: null } } as const;
+    const [listingCount, hostReviews, guestReviewCount] = await Promise.all([
+      this.prisma.listing.count({ where: { hostId: id, ...PUBLIC_LISTING_WHERE } }),
+      this.prisma.review.aggregate({
+        where: { ...published, type: 'GUEST_TO_HOST' },
+        _avg: { overallRating: true },
+        _count: { _all: true },
+      }),
+      this.prisma.review.count({ where: { ...published, type: 'HOST_TO_GUEST' } }),
+    ]);
+    const reviewCount = hostReviews._count._all;
+    let hosting: HostingSummary | null = null;
+    if (listingCount > 0 || reviewCount > 0) {
+      const average = hostReviews._avg.overallRating;
+      hosting = {
+        listingCount,
+        ratingAvg: average === null ? null : Math.round(average * 100) / 100,
+        reviewCount,
+        ...(await hostResponseStats(
+          this.prisma,
+          id,
+          new Date(now.getTime() - RESPONSE_STATS_DAYS * DAY_MS),
+          now,
+        )),
+      };
     }
     return {
       id: user.id,
@@ -67,6 +102,8 @@ export class UsersService {
       identityVerified: user.identityVerifiedAt !== null,
       isSuperhost: user.isSuperhost,
       joinedAt: user.createdAt.toISOString(),
+      hosting,
+      guestReviewCount,
     };
   }
 

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
+  RESPONSE_STATS_DAYS,
   SEARCH_PAGE_SIZE,
   addDays,
   toDate,
@@ -15,6 +16,7 @@ import {
   type StayQuoteQuery,
 } from '@beeana/shared';
 import type { Prisma } from '../generated/prisma/client.js';
+import { hostResponseStats } from '../hosting/host-response-stats.js';
 import { PricingService, pricingSelect, toPricedListing } from '../pricing/pricing.service.js';
 import { newListingPromoPercent, quoteStay } from '../pricing/quote-stay.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -99,7 +101,7 @@ export class PublicListingsService {
     };
   }
 
-  async detail(id: string): Promise<PublicListingDetail> {
+  async detail(id: string, now = new Date()): Promise<PublicListingDetail> {
     const [row, rules] = await Promise.all([
       this.prisma.listing.findFirst({
         where: { id, ...PUBLIC_LISTING_WHERE },
@@ -110,10 +112,12 @@ export class PublicListingsService {
     if (!row) {
       throw new NotFoundException();
     }
+    const since = new Date(now.getTime() - RESPONSE_STATS_DAYS * DAY_MS);
     return this.mapper.toDetail(row, {
       weeklyDiscountMinNights: rules.weeklyMinNights,
       monthlyDiscountMinNights: rules.monthlyMinNights,
       newListingPromoPercent: newListingPromoPercent(toPricedListing(row), rules),
+      hostResponse: await hostResponseStats(this.prisma, row.host.id, since, now),
     });
   }
 

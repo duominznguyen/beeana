@@ -27,7 +27,8 @@
     "db:seed:demo": "tsx scripts/seed-demo.ts",
     "db:reset": "prisma migrate reset",
     "db:studio": "prisma studio",
-    "admin:create": "tsx scripts/create-admin.ts"
+    "admin:create": "tsx scripts/create-admin.ts",
+    "superhost:evaluate": "node dist/cli/evaluate-superhosts.js"
   },
   "dependencies": {
     "@beeana/shared": "workspace:*",
