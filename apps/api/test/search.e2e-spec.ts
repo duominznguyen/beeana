@@ -4,6 +4,7 @@ import {
   type ListingAvailability,
   type PublicListingDetail,
   type SearchResult,
+  type SitemapListing,
   type StayQuote,
 } from '@beeana/shared';
 import { randomUUID } from 'node:crypto';
@@ -98,6 +99,16 @@ describe('Guest search & listing detail (e2e)', () => {
     expect(card.photoUrls).toHaveLength(2);
     expect(card.stay).toBeNull();
     expect(card.basePrice).toBe(1_000_000);
+  });
+
+  it('sitemap chỉ có listing đang hiển thị', async () => {
+    const res = await http().get('/listings/sitemap').expect(200);
+    const sitemap = res.body as SitemapListing[];
+    const listed = new Set(sitemap.map((item) => item.id));
+    expect([ids.a, ids.b, ids.c, ids.f].every((id) => listed.has(id))).toBe(true);
+    expect(listed.has(ids.d)).toBe(false);
+    expect(listed.has(ids.e)).toBe(false);
+    expect(sitemap.find((item) => item.id === ids.a)).toEqual({ id: ids.a, updatedAt: expect.any(String) });
   });
 
   it('lọc theo số khách, loại phòng, tiện nghi, phòng ngủ, Instant Book, Superhost, chính sách hủy', async () => {

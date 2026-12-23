@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   RESPONSE_STATS_DAYS,
   SEARCH_PAGE_SIZE,
+  SITEMAP_LISTINGS_MAX,
   addDays,
   toDate,
   toDay,
@@ -12,6 +13,7 @@ import {
   type PublicListingDetail,
   type SearchListingsQuery,
   type SearchResult,
+  type SitemapListing,
   type StayQuote,
   type StayQuoteQuery,
 } from '@beeana/shared';
@@ -101,6 +103,17 @@ export class PublicListingsService {
       pageSize: SEARCH_PAGE_SIZE,
       truncated,
     };
+  }
+
+  /** Chỗ ở đang hiển thị cho sitemap: id và lần sửa cuối, mới sửa trước */
+  async sitemap(): Promise<SitemapListing[]> {
+    const rows = await this.prisma.listing.findMany({
+      where: PUBLIC_LISTING_WHERE,
+      select: { id: true, updatedAt: true },
+      orderBy: { updatedAt: 'desc' },
+      take: SITEMAP_LISTINGS_MAX,
+    });
+    return rows.map((row) => ({ id: row.id, updatedAt: row.updatedAt.toISOString() }));
   }
 
   async detail(id: string, now = new Date()): Promise<PublicListingDetail> {

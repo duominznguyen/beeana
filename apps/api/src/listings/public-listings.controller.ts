@@ -23,10 +23,16 @@ const uuid = new ParseUUIDPipe();
 export class PublicListingsController {
   constructor(private readonly listings: PublicListingsService) {}
 
-  // Khai báo trước ":id" để "search" không bị hiểu là một id
+  // Khai báo trước ":id" để "search", "sitemap" không bị hiểu là một id
   @Get('search')
   search(@Query({ schema: searchListingsQuerySchema }) query: SearchListingsQuery) {
     return this.listings.search(query);
+  }
+
+  /** Chỗ ở đang hiển thị cho sitemap.xml của web */
+  @Get('sitemap')
+  sitemap() {
+    return this.listings.sitemap();
   }
 
   @Get(':id')

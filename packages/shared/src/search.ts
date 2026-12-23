@@ -298,3 +298,13 @@ export interface ListingAvailability {
   maxNights: number;
   days: AvailabilityDay[];
 }
+
+/** Tối đa số chỗ ở trong sitemap (một file sitemap nhận tối đa 50.000 URL, chừa chỗ cho trang khác) */
+export const SITEMAP_LISTINGS_MAX = 45_000;
+
+/** Một chỗ ở đang hiển thị, cho sitemap.xml của web */
+export interface SitemapListing {
+  id: string;
+  /** Lần sửa cuối (ISO) */
+  updatedAt: string;
+}
