@@ -11,10 +11,11 @@ const ITEMS = [
   { href: "/host/inbox", key: "inbox", exact: false },
   { href: "/host/reservations", key: "reservations", exact: false },
   { href: "/host/listings", key: "listings", exact: false },
+  { href: "/host/earnings", key: "earnings", exact: false },
 ] as const;
 
 /**
- * Điều hướng chính của khu vực chủ nhà: Hôm nay, Hộp thư (kèm số hội thoại chưa đọc), Đặt phòng, Chỗ ở.
+ * Điều hướng chính của khu vực chủ nhà: Hôm nay, Hộp thư (kèm số hội thoại chưa đọc), Đặt phòng, Chỗ ở, Thu nhập.
  * Không có `pathname` (lúc dựng khung tĩnh) thì không tô mục nào.
  */
 export function HostNavLinks({ pathname }: { pathname?: string }) {

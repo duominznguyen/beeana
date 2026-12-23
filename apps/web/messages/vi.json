@@ -33,7 +33,8 @@
       "hostInbox": "Hộp thư",
       "conversation": "Hội thoại",
       "tripReview": "Đánh giá chuyến đi",
-      "reservationReview": "Đánh giá khách"
+      "reservationReview": "Đánh giá khách",
+      "hostEarnings": "Thu nhập"
     }
   },
   "Common": {
@@ -278,7 +279,8 @@
       "today": "Hôm nay",
       "inbox": "Hộp thư",
       "reservations": "Đặt phòng",
-      "listings": "Chỗ ở"
+      "listings": "Chỗ ở",
+      "earnings": "Thu nhập"
     },
     "pendingRequests": "Yêu cầu đang chờ bạn trả lời",
     "allReservations": "Tất cả đặt phòng"
@@ -1372,8 +1374,9 @@
     "hostFee": "Phí chủ nhà ({percent})",
     "hostPayout": "Chủ nhà nhận",
     "payoutPaid": "Đã chi trả {amount} cho chủ nhà lúc {date}.",
-    "payoutScheduled": "Sẽ chi trả {amount} cho chủ nhà lúc {date}.",
-    "noPayout": "Chưa có lịch chi trả cho chủ nhà (chi trả giả lập có ở giai đoạn sau).",
+    "payoutHeld": "Đã tới hạn chi {amount} cho chủ nhà từ {date}, đang chờ chủ nhà thêm tài khoản nhận tiền.",
+    "payoutNotDue": "Chưa tới hạn chi trả cho chủ nhà (sau giờ nhận phòng).",
+    "noPayout": "Không có khoản chi trả nào cho chủ nhà.",
     "paymentsTitle": "Giao dịch",
     "noPayments": "Chưa có lần thanh toán nào.",
     "paymentCreated": "Tạo {date}",
@@ -1658,6 +1661,78 @@
       "hint": "Câu trả lời hiện dưới đánh giá ở trang chỗ ở. Mỗi đánh giá chỉ trả lời được một lần và không sửa được.",
       "submit": "Gửi câu trả lời",
       "cancel": "Hủy"
+    }
+  },
+  "HostEarnings": {
+    "title": "Thu nhập",
+    "yearLabel": "Chọn năm",
+    "heldTitle": "Có tiền đang chờ bạn",
+    "held": "{amount} đã tới hạn chi nhưng đang được giữ vì bạn chưa có tài khoản nhận tiền. Thêm tài khoản là tiền được chuyển ngay.",
+    "noMethodTitle": "Thêm tài khoản nhận tiền",
+    "noMethod": "Bạn có khoản sắp nhận. Thêm tài khoản ngân hàng để tiền được chuyển đúng hạn.",
+    "addMethod": "Thêm tài khoản",
+    "totals": {
+      "paid": "Đã nhận năm {year}",
+      "upcoming": "Sắp nhận",
+      "held": "Đang giữ",
+      "heldHint": "Chờ bạn thêm tài khoản nhận tiền"
+    },
+    "byMonth": "Theo tháng · {year}",
+    "chart": {
+      "label": "Thu nhập theo tháng năm {year}",
+      "paid": "Đã nhận",
+      "upcoming": "Sắp nhận",
+      "month": "Tháng",
+      "monthSummary": "{month}: đã nhận {paid}, sắp nhận {upcoming}",
+      "showTable": "Xem số liệu dạng bảng"
+    },
+    "byListing": {
+      "title": "Theo chỗ ở · {year}",
+      "empty": "Chưa có khoản thu nào trong năm này.",
+      "listing": "Chỗ ở",
+      "stays": "Chuyến",
+      "paid": "Đã nhận",
+      "upcoming": "Sắp nhận"
+    },
+    "upcoming": {
+      "title": "Sắp nhận",
+      "empty": "Chưa có khoản nào sắp nhận.",
+      "held": "Đang giữ: chờ tài khoản nhận tiền",
+      "expected": "Dự kiến chuyển: {date}"
+    },
+    "history": {
+      "title": "Lịch sử chi trả",
+      "empty": "Chưa có khoản chi trả nào.",
+      "stay": "{guest} · {dates} · Mã {code}",
+      "paidTo": "Đã chuyển {date} vào {bank} ••••{last4}",
+      "paid": "Đã chuyển {date}",
+      "held": "Đang giữ",
+      "cancelled": "Đã hủy",
+      "more": "Xem thêm"
+    },
+    "methods": {
+      "title": "Tài khoản nhận tiền",
+      "hint": "Tiền của mỗi chuyến được chuyển vào tài khoản mặc định sau giờ nhận phòng. Đây là giả lập: chỉ 4 số cuối được lưu và không có tiền thật được chuyển.",
+      "empty": "Bạn chưa thêm tài khoản nào.",
+      "default": "Mặc định",
+      "makeDefault": "Đặt làm mặc định",
+      "remove": "Xóa",
+      "removeTitle": "Xóa tài khoản {bank} ••••{last4}?",
+      "removeDescription": "Tài khoản này sẽ không nhận tiền nữa.",
+      "removeDefaultDescription": "Đây là tài khoản mặc định. Tài khoản được thêm gần nhất còn lại sẽ thành mặc định; nếu không còn tài khoản nào, các khoản tới hạn sẽ được giữ lại.",
+      "removeConfirm": "Xóa tài khoản",
+      "cancel": "Hủy",
+      "add": "Thêm tài khoản",
+      "addTitle": "Thêm tài khoản ngân hàng",
+      "addDescription": "Giả lập: Beeana chỉ lưu tên ngân hàng, chủ tài khoản và 4 số cuối.",
+      "bankName": "Ngân hàng",
+      "bankNamePlaceholder": "Ví dụ: Vietcombank",
+      "accountHolderName": "Chủ tài khoản",
+      "accountHolderNameHint": "Viết đúng như trên thẻ, không dấu.",
+      "accountNumber": "Số tài khoản",
+      "accountNumberHint": "Gồm 6–20 chữ số, có thể có khoảng trắng.",
+      "save": "Lưu tài khoản",
+      "limit": "Tối đa {count} tài khoản."
     }
   }
 }

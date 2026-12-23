@@ -23,6 +23,8 @@ type Params = PageProps<"/[locale]/admin/bookings/[id]">["params"];
 
 /** Lý do thất bại do Beeana ghi (mã), có bản dịch; mã lạ thì hiện nguyên văn */
 const FAILURE_REASONS = ["card_declined", "expired", "cancelled", "superseded"] as const;
+/** Booking có khoản chi cho chủ nhà (khi tới hạn): đã xác nhận, đã ở, hoặc khách hủy mà chủ nhà vẫn được giữ một phần */
+const PAYABLE_STATUSES = new Set<string>(["CONFIRMED", "COMPLETED", "CANCELLED_BY_GUEST"]);
 
 export default async function AdminBookingPage({ params }: { params: Params }) {
   const t = await getTranslations("AdminBookings");
@@ -177,13 +179,17 @@ async function BookingDetail({ params }: { params: Params }) {
                       amount: money(booking.payout.amount),
                       date: when(booking.payout.paidAt) ?? "—",
                     })
-                  : t("AdminBookings.payoutScheduled", {
+                  : t("AdminBookings.payoutHeld", {
                       amount: money(booking.payout.amount),
                       date: when(booking.payout.scheduledAt) ?? "—",
                     })}
               </p>
             ) : (
-              <p className="text-sm text-muted-foreground">{t("AdminBookings.noPayout")}</p>
+              <p className="text-sm text-muted-foreground">
+                {booking.hostPayout > 0 && PAYABLE_STATUSES.has(booking.status)
+                  ? t("AdminBookings.payoutNotDue")
+                  : t("AdminBookings.noPayout")}
+              </p>
             )}
           </CardContent>
         </Card>
