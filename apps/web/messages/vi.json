@@ -262,7 +262,8 @@
     "listingCount": "{count} chỗ ở đang đón khách",
     "reviewsFromGuests": "Khách nói gì ({count})",
     "reviewsFromHosts": "Chủ nhà nói gì ({count})",
-    "reviewsUnavailable": "Chưa tải được đánh giá. Vui lòng tải lại trang."
+    "reviewsUnavailable": "Chưa tải được đánh giá. Vui lòng tải lại trang.",
+    "report": "Báo cáo {name}"
   },
   "Host": {
     "title": "Chế độ chủ nhà",
@@ -1051,7 +1052,8 @@
     "noReviews": "Chỗ ở này chưa có đánh giá nào.",
     "reviewsUnavailable": "Chưa tải được đánh giá. Vui lòng tải lại trang.",
     "perNight": "<strong>{price}</strong> / đêm",
-    "checkAvailability": "Chọn ngày"
+    "checkAvailability": "Chọn ngày",
+    "reportListing": "Báo cáo chỗ ở này"
   },
   "BookingPanel": {
     "title": "Đặt phòng",
@@ -1571,7 +1573,9 @@
       "cancelledByGuestHost": "{name} đã hủy đặt phòng {dates}. Các ngày này đã được mở lại.",
       "cancelledByHostGuest": "{name} đã hủy đặt phòng {dates}. Bạn được hoàn toàn bộ {refund}.",
       "cancelledByHostHost": "Bạn đã hủy đặt phòng {dates} của {name}."
-    }
+    },
+    "hiddenMessage": "Tin nhắn này đã bị Beeana ẩn vì vi phạm quy định.",
+    "reportMessage": "Báo cáo tin nhắn"
   },
   "HostInbox": {
     "title": "Hộp thư",
@@ -1679,7 +1683,36 @@
       "hint": "Câu trả lời hiện dưới đánh giá ở trang chỗ ở. Mỗi đánh giá chỉ trả lời được một lần và không sửa được.",
       "submit": "Gửi câu trả lời",
       "cancel": "Hủy"
-    }
+    },
+    "report": "Báo cáo đánh giá của {name}",
+    "hiddenMine": "Beeana đã ẩn đánh giá này vì vi phạm quy định cộng đồng. Đánh giá không còn hiện công khai và không được tính vào điểm.",
+    "hiddenTheirs": "Đánh giá này đã bị Beeana ẩn vì vi phạm quy định cộng đồng."
+  },
+  "Reports": {
+    "title": {
+      "LISTING": "Báo cáo chỗ ở này",
+      "USER": "Báo cáo người dùng này",
+      "REVIEW": "Báo cáo đánh giá này",
+      "MESSAGE": "Báo cáo tin nhắn này"
+    },
+    "description": "Báo cáo chỉ đội ngũ Beeana xem được. Người bị báo cáo không biết ai đã gửi.",
+    "reasonLabel": "Lý do",
+    "reasons": {
+      "SPAM": "Spam hoặc quảng cáo",
+      "SCAM": "Lừa đảo, đòi thanh toán ngoài Beeana",
+      "INAPPROPRIATE_CONTENT": "Nội dung không phù hợp hoặc xúc phạm",
+      "INACCURATE_LISTING": "Thông tin hoặc hình ảnh không đúng thực tế",
+      "HARASSMENT": "Quấy rối hoặc đe dọa",
+      "SAFETY_CONCERN": "Lo ngại về an toàn",
+      "OTHER": "Lý do khác"
+    },
+    "detailsOptional": "Chi tiết (không bắt buộc)",
+    "detailsRequired": "Chi tiết",
+    "submit": "Gửi báo cáo",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "sentTitle": "Đã gửi báo cáo",
+    "sentDescription": "Cảm ơn bạn. Đội ngũ Beeana sẽ xem xét và xử lý nếu nội dung vi phạm quy định."
   },
   "HostEarnings": {
     "title": "Thu nhập",

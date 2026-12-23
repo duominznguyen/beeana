@@ -22,6 +22,7 @@ import { ContactHost } from "@/components/listing/contact-host";
 import { HostResponse } from "@/components/listing/host-response";
 import { LocationSection } from "@/components/listing/location-section";
 import { PhotoGallery } from "@/components/listing/photo-gallery";
+import { ReportLink } from "@/components/reports/report-link";
 import { ListingReviewsSection } from "@/components/reviews/listing-reviews";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -268,9 +269,18 @@ async function Room({ params }: Pick<PageProps<"/[locale]/rooms/[id]">, "params"
 
         {/* Màn hình hẹp: khung đặt phòng nằm cuối trang, thanh dưới cùng dẫn tới đó */}
         <aside id="booking" className="scroll-mt-20">
-          <div className="lg:sticky lg:top-24">
-            <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+          <div className="flex flex-col items-center gap-4 lg:sticky lg:top-24">
+            <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
               <BookingPanel listing={listing} />
+            </Suspense>
+            <Suspense fallback={null}>
+              <ReportLink
+                targetType="LISTING"
+                targetId={listing.id}
+                ownerId={listing.host.id}
+                label={t("reportListing")}
+                returnTo={`/rooms/${listing.id}`}
+              />
             </Suspense>
           </div>
         </aside>

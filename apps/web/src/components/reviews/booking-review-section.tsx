@@ -43,7 +43,7 @@ export async function BookingReviewSection({
   );
   const theirs = state.theirs && (
     <BookingReviewCard review={state.theirs} title={t("theirs", { name })} responseLabel={responseLabel}>
-      {!guest && state.theirs.type === "GUEST_TO_HOST" && !state.theirs.response && (
+      {!guest && state.theirs.type === "GUEST_TO_HOST" && !state.theirs.response && !state.theirs.hidden && (
         <ReviewResponseForm reviewId={state.theirs.id} guestName={name} />
       )}
     </BookingReviewCard>

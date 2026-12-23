@@ -20,9 +20,11 @@ export function ConversationRow({ conversation }: { conversation: ConversationLi
   const preview =
     lastMessage.type === "SYSTEM"
       ? systemText(lastMessage.data, role, counterpart.firstName)
-      : lastMessage.sender === role
-        ? t("you", { text: lastMessage.body })
-        : lastMessage.body;
+      : lastMessage.hidden
+        ? t("hiddenMessage")
+        : lastMessage.sender === role
+          ? t("you", { text: lastMessage.body })
+          : lastMessage.body;
 
   return (
     <Link

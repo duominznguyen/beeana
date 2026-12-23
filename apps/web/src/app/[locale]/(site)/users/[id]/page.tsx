@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { cache, Suspense, type ReactNode } from "react";
 import { HostResponse } from "@/components/listing/host-response";
+import { ReportLink } from "@/components/reports/report-link";
 import { UserReviews } from "@/components/reviews/user-reviews";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -70,6 +71,17 @@ async function Profile({ params }: Pick<PageProps<"/[locale]/users/[id]">, "para
             {t("joined", { date: format.dateTime(new Date(profile.joinedAt), { month: "long", year: "numeric" }) })}
           </p>
         </div>
+        <Suspense fallback={null}>
+          <div className="flex justify-center">
+            <ReportLink
+              targetType="USER"
+              targetId={profile.id}
+              ownerId={profile.id}
+              label={t("report", { name })}
+              returnTo={`/users/${profile.id}`}
+            />
+          </div>
+        </Suspense>
         {hosting && (
           <section className="flex flex-col gap-3 rounded-2xl border p-6" aria-labelledby="hosting-title">
             <h2 id="hosting-title" className="font-semibold">

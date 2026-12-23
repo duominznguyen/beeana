@@ -8,9 +8,10 @@ import {
   type MessageDto,
   type Paginated,
 } from "@beeana/shared";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, FlagIcon } from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { ReportDialog } from "@/components/reports/report-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import { Link } from "@/i18n/navigation";
@@ -158,6 +159,15 @@ export function ConversationThread({ conversation, initial }: ConversationThread
         counterpartLastReadAt: laterInstant(current.counterpartLastReadAt, message.createdAt),
       }));
       receivedFromCounterpart();
+    }
+  });
+
+  // Admin ẩn hoặc hiện lại một tin (A7): chỉ thay tin đang có trên màn hình
+  useRealtimeEvent("message.updated", ({ conversationId, message }) => {
+    if (conversationId === id) {
+      setMessages((current) =>
+        current.some((item) => item.id === message.id) ? mergeMessages(current, [message]) : current,
+      );
     }
   });
 
@@ -391,11 +401,29 @@ export function ConversationThread({ conversation, initial }: ConversationThread
                 <MessageBubble
                   key={message.id}
                   body={message.body}
+                  hidden={message.hidden}
+                  hiddenLabel={t("hiddenMessage")}
                   own={message.sender === role}
                   footer={
                     <>
                       <time dateTime={message.createdAt}>{time(message.createdAt)}</time>
                       {message.id === seenId && <span className="font-medium">{t("seen")}</span>}
+                      {message.sender === counterpartRole && !message.hidden && (
+                        <ReportDialog
+                          targetType="MESSAGE"
+                          targetId={message.id}
+                          trigger={
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              className="text-muted-foreground"
+                              aria-label={t("reportMessage")}
+                            />
+                          }
+                        >
+                          <FlagIcon aria-hidden="true" />
+                        </ReportDialog>
+                      )}
                     </>
                   }
                 />

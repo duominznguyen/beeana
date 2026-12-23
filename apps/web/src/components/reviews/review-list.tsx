@@ -18,10 +18,19 @@ interface ReviewListProps {
   showListing?: boolean;
   /** Số cột từ màn hình vừa trở lên */
   columns?: 1 | 2;
+  /** Người đang xem (null: chưa đăng nhập): được báo cáo bài của người khác */
+  viewerId?: string | null;
 }
 
 /** Danh sách đánh giá đã công bố; "Xem thêm" tải tiếp các trang sau */
-export function ReviewList({ initial, endpoint, responderName, showListing, columns = 2 }: ReviewListProps) {
+export function ReviewList({
+  initial,
+  endpoint,
+  responderName,
+  showListing,
+  columns = 2,
+  viewerId = null,
+}: ReviewListProps) {
   const t = useTranslations("Reviews");
   const [source, setSource] = useState(initial);
   const [items, setItems] = useState(initial.items);
@@ -63,7 +72,12 @@ export function ReviewList({ initial, endpoint, responderName, showListing, colu
       <ul className={cn("grid grid-cols-1 gap-x-12 gap-y-10", columns === 2 && "md:grid-cols-2")}>
         {items.map((review) => (
           <li key={review.id}>
-            <PublicReviewCard review={review} responderName={responderName} showListing={showListing} />
+            <PublicReviewCard
+              review={review}
+              responderName={responderName}
+              showListing={showListing}
+              reportable={viewerId !== null && viewerId !== review.author.id}
+            />
           </li>
         ))}
       </ul>
