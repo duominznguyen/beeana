@@ -154,9 +154,11 @@ describe('Hosting (e2e)', () => {
     });
     expect((await notificationsOf(fading))[0]).toMatchObject({ type: 'SUPERHOST_REVOKED' });
     expect(
-      mailbox.assertSent({ to: rising.email, subject: 'Chúc mừng, bạn đã là Superhost' }).link('/vi/host'),
+      mailbox
+        .assertSent({ to: rising.email, subject: 'Chúc mừng, bạn đã là Chủ nhà siêu cấp' })
+        .link('/vi/host'),
     ).toBeTruthy();
-    mailbox.assertSent({ to: fading.email, subject: 'Bạn chưa giữ được danh hiệu Superhost' });
+    mailbox.assertSent({ to: fading.email, subject: 'Bạn chưa giữ được danh hiệu Chủ nhà siêu cấp' });
 
     // Chạy lại cùng kỳ: không ghi thêm, không báo lại
     expect(await superhost.evaluate(evaluationDay, [rising.id, fading.id])).toEqual({

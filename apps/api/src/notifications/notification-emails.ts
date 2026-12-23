@@ -456,7 +456,7 @@ function reviewEmail(type: 'REVIEW_REMINDER' | 'REVIEW_PUBLISHED', data: ReviewN
 const ratingFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 const percentFormat = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 1 });
 
-/** Số liệu 12 tháng trong email Superhost, vd "Điểm đánh giá 4,9 · 12 chuyến hoàn tất · ..." */
+/** Số liệu 12 tháng trong email Chủ nhà siêu cấp, vd "Điểm đánh giá 4,9 · 12 chuyến hoàn tất · ..." */
 function superhostStatsLine(data: SuperhostNotificationData): string {
   return [
     data.ratingAvg === null ? 'Chưa có đánh giá' : `Điểm đánh giá ${ratingFormat.format(data.ratingAvg)}`,
@@ -475,24 +475,24 @@ function superhostEmail(
   const period = `Trong 12 tháng tính đến ${formatDay(data.periodEnd)}`;
   if (type === 'SUPERHOST_GRANTED') {
     return {
-      subject: 'Chúc mừng, bạn đã là Superhost',
-      heading: 'Bạn đã là Superhost',
+      subject: 'Chúc mừng, bạn đã là Chủ nhà siêu cấp',
+      heading: 'Bạn đã là Chủ nhà siêu cấp',
       paragraphs: [
-        `${period}, bạn đã đạt mọi tiêu chí Superhost.`,
+        `${period}, bạn đã đạt mọi tiêu chí Chủ nhà siêu cấp.`,
         superhostStatsLine(data),
-        'Huy hiệu Superhost giờ hiện trên hồ sơ và các chỗ ở của bạn.',
+        'Huy hiệu Chủ nhà siêu cấp giờ hiện trên hồ sơ và các chỗ ở của bạn.',
       ],
-      actionLabel: 'Xem tiến độ Superhost',
+      actionLabel: 'Xem tiến độ',
     };
   }
   return {
-    subject: 'Bạn chưa giữ được danh hiệu Superhost',
-    heading: 'Huy hiệu Superhost đã được gỡ',
+    subject: 'Bạn chưa giữ được danh hiệu Chủ nhà siêu cấp',
+    heading: 'Huy hiệu Chủ nhà siêu cấp đã được gỡ',
     paragraphs: [
-      `${period}, bạn chưa đạt đủ tiêu chí Superhost nên huy hiệu tạm thời được gỡ.`,
+      `${period}, bạn chưa đạt đủ tiêu chí Chủ nhà siêu cấp nên huy hiệu tạm thời được gỡ.`,
       superhostStatsLine(data),
       'Đợt xét tiếp theo diễn ra vào đầu quý sau. Đạt đủ tiêu chí là bạn có lại huy hiệu.',
     ],
-    actionLabel: 'Xem tiêu chí Superhost',
+    actionLabel: 'Xem tiêu chí',
   };
 }

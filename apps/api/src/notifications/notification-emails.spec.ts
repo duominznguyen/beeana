@@ -199,12 +199,14 @@ describe('renderNotificationEmail', () => {
 
   it('congratulates a new superhost with the period figures', () => {
     const mail = render({ type: 'SUPERHOST_GRANTED', data: superhost });
-    expect(mail.subject).toBe('Chúc mừng, bạn đã là Superhost');
-    expect(mail.body).toContain('Trong 12 tháng tính đến 31/12/2026, bạn đã đạt mọi tiêu chí Superhost.');
+    expect(mail.subject).toBe('Chúc mừng, bạn đã là Chủ nhà siêu cấp');
+    expect(mail.body).toContain(
+      'Trong 12 tháng tính đến 31/12/2026, bạn đã đạt mọi tiêu chí Chủ nhà siêu cấp.',
+    );
     expect(mail.body).toMatch(
       /Điểm đánh giá 4,9 · 12 chuyến hoàn tất · Tỷ lệ hủy 0\s?% · Tỷ lệ phản hồi 95\s?%/,
     );
-    expect(mail.action).toEqual({ label: 'Xem tiến độ Superhost', url: recipient.url });
+    expect(mail.action).toEqual({ label: 'Xem tiến độ', url: recipient.url });
   });
 
   it('explains a revoked badge, including hosts without reviews or messages', () => {
@@ -212,8 +214,8 @@ describe('renderNotificationEmail', () => {
       type: 'SUPERHOST_REVOKED',
       data: { ...superhost, ratingAvg: null, completedStays: 2, cancellationRate: 0.125, responseRate: null },
     });
-    expect(mail.subject).toBe('Bạn chưa giữ được danh hiệu Superhost');
-    expect(mail.body).toContain('bạn chưa đạt đủ tiêu chí Superhost');
+    expect(mail.subject).toBe('Bạn chưa giữ được danh hiệu Chủ nhà siêu cấp');
+    expect(mail.body).toContain('bạn chưa đạt đủ tiêu chí Chủ nhà siêu cấp');
     expect(mail.body).toMatch(
       /Chưa có đánh giá · 2 chuyến hoàn tất · Tỷ lệ hủy 12,5\s?% · Không có tin cần trả lời/,
     );
