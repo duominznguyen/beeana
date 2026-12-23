@@ -203,6 +203,7 @@ export class GuestFixtures {
     });
     const bookingIds = bookings.map((booking) => booking.id);
     await prisma.review.deleteMany({ where: { bookingId: { in: bookingIds } } });
+    await prisma.payout.deleteMany({ where: { bookingId: { in: bookingIds } } });
     await prisma.refund.deleteMany({ where: { payment: { bookingId: { in: bookingIds } } } });
     await prisma.payment.deleteMany({ where: { bookingId: { in: bookingIds } } });
     await prisma.auditLog.deleteMany({ where: { entityType: 'Booking', entityId: { in: bookingIds } } });

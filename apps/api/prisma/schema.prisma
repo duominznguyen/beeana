@@ -653,16 +653,20 @@ model Booking {
   cancellationPolicy CancellationPolicy
 
   /// Hạn thanh toán (AWAITING_PAYMENT) hoặc hạn host trả lời (PENDING_HOST_APPROVAL)
-  expiresAt          DateTime?
+  expiresAt            DateTime?
   /// Lúc khách hoàn tất bước thanh toán: đã trả (Instant Book) hoặc đã giữ tiền (Request to Book).
   /// null = bỏ dở ở cổng thanh toán, không hiện ở trang Chuyến đi và trang host.
-  submittedAt        DateTime?
-  confirmedAt        DateTime?
-  declinedAt         DateTime?
-  cancelledAt        DateTime?
-  cancellationReason String?
-  refundAmount       BigInt    @default(0)
-  completedAt        DateTime?
+  submittedAt          DateTime?
+  confirmedAt          DateTime?
+  declinedAt           DateTime?
+  cancelledAt          DateTime?
+  cancellationReason   String?
+  refundAmount         BigInt    @default(0)
+  completedAt          DateTime?
+  /// Hạn viết và sửa đánh giá, đặt lúc chuyến đi chuyển sang COMPLETED
+  reviewDeadlineAt     DateTime?
+  /// Đã gửi lời nhắc đánh giá lần cuối (trước hạn vài ngày)
+  reviewReminderSentAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -682,6 +686,8 @@ model Booking {
   @@index([hostId, status, checkIn])
   /// Cron job quét booking quá hạn thanh toán / quá hạn host trả lời
   @@index([status, expiresAt])
+  /// Cron job công bố đánh giá khi hết hạn và nhắc đánh giá
+  @@index([status, reviewDeadlineAt])
 }
 
 /// Giao dịch thanh toán (giả lập qua MockPaymentProvider).
@@ -757,6 +763,9 @@ model Payout {
   /// Khoảng 24h sau check-in
   scheduledAt    DateTime
   paidAt         DateTime?
+  /// Tài khoản đã nhận, chụp lại lúc chi (lịch sử còn nguyên khi phương thức bị xóa)
+  bankName       String?
+  accountLast4   String?      @db.VarChar(4)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -900,6 +909,9 @@ model Review {
   checkInRating       Int?
   valueRating         Int?
   comment             String
+  /// Lời trả lời công khai của host dưới bài khách viết (một lần)
+  response            String?
+  respondedAt         DateTime?
 
   publishedAt DateTime?
   createdAt   DateTime  @default(now())
