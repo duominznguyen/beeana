@@ -152,6 +152,35 @@ describe('renderNotificationEmail', () => {
     ).toBe('Khoa đã gửi 3 tin nhắn');
   });
 
+  it('asks each side to review, tells the deadline and when reviews go public', () => {
+    const review = {
+      audience: 'guest' as const,
+      bookingId: 'b1',
+      code: 'BNA0000001',
+      listingTitle: 'Nhà gỗ',
+      checkIn: '2027-01-04',
+      checkOut: '2027-01-06',
+      counterpartName: 'Lan',
+      deadline: '2027-01-20T05:00:00.000Z',
+    };
+    const completed = render({ type: 'REVIEW_REMINDER', data: { ...review, reason: 'COMPLETED' } });
+    expect(completed.subject).toBe('Chuyến đi của bạn thế nào? · Nhà gỗ');
+    expect(completed.body).toContain('12:00 20/01/2027');
+    expect(completed.action).toEqual({ label: 'Viết đánh giá', url: recipient.url });
+    expect(
+      render({ type: 'REVIEW_REMINDER', data: { ...review, audience: 'host', reason: 'COMPLETED' } }).heading,
+    ).toBe('Lan là vị khách thế nào?');
+    expect(render({ type: 'REVIEW_REMINDER', data: { ...review, reason: 'FINAL' } }).subject).toBe(
+      'Sắp hết hạn đánh giá · Nhà gỗ',
+    );
+    expect(render({ type: 'REVIEW_REMINDER', data: { ...review, reason: 'COUNTERPART' } }).body).toContain(
+      'hai đánh giá sẽ cùng hiện ra khi bạn gửi',
+    );
+    const published = render({ type: 'REVIEW_PUBLISHED', data: { ...review, audience: 'host' } });
+    expect(published.heading).toBe('Lan đã đánh giá chỗ ở của bạn');
+    expect(published.body).toContain('trả lời công khai');
+  });
+
   it('has no email for types without one yet', () => {
     expect(renderNotificationEmail({ type: 'PAYOUT_PAID', data: payout }, recipient)).toBeNull();
   });

@@ -4,6 +4,7 @@ import { MessagingModule } from '../messaging/messaging.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { PaymentsModule } from '../payments/payments.module.js';
 import { PricingModule } from '../pricing/pricing.module.js';
+import { ReviewsModule } from '../reviews/reviews.module.js';
 import { BookingCheckoutService } from './booking-checkout.service.js';
 import { BookingEvents } from './booking-events.js';
 import { BookingTransitionsService } from './booking-transitions.service.js';
@@ -17,7 +18,14 @@ import { TripsController } from './trips.controller.js';
 import { TripsService } from './trips.service.js';
 
 @Module({
-  imports: [ListingsModule, PricingModule, PaymentsModule, NotificationsModule, MessagingModule],
+  imports: [
+    ListingsModule,
+    PricingModule,
+    PaymentsModule,
+    NotificationsModule,
+    MessagingModule,
+    ReviewsModule,
+  ],
   controllers: [BookingsController, MockGatewayController, TripsController, HostReservationsController],
   providers: [
     BookingMapper,

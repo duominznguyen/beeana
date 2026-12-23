@@ -5,6 +5,7 @@ import type {
   ListingNotificationData,
   ListingNotificationType,
   NotificationContent,
+  ReviewNotificationData,
 } from '@beeana/shared';
 import type { NoticeMailData } from '../mail/notice.mail.js';
 
@@ -102,6 +103,17 @@ export function renderNotificationEmail(
         paragraphs: [greeting, `“${preview}”`],
         action: { label: 'Trả lời', url: recipient.url },
         footnote: 'Mỗi cuộc trò chuyện chỉ gửi một email cho tới khi bạn mở tin nhắn trên Beeana.',
+      };
+    }
+    case 'REVIEW_REMINDER':
+    case 'REVIEW_PUBLISHED': {
+      const body = reviewEmail(content.type, content.data);
+      return {
+        subject: `${body.subject} · ${content.data.listingTitle}`,
+        heading: body.heading,
+        paragraphs: [greeting, ...body.paragraphs],
+        action: { label: body.actionLabel, url: recipient.url },
+        footnote: `Mã đặt phòng: ${content.data.code}`,
       };
     }
     default:
@@ -351,6 +363,66 @@ function listingEmail(type: ListingNotificationType, data: ListingNotificationDa
           'Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ bộ phận hỗ trợ của Beeana.',
         ],
         actionLabel: 'Xem chỗ ở của tôi',
+      };
+  }
+}
+
+function reviewEmail(type: 'REVIEW_REMINDER' | 'REVIEW_PUBLISHED', data: ReviewNotificationData): EmailBody {
+  const forGuest = data.audience === 'guest';
+  const stay = `${data.listingTitle} từ ${formatDay(data.checkIn)} đến ${formatDay(data.checkOut)}`;
+  const deadline = data.deadline ? formatInstant(data.deadline) : null;
+  const rule =
+    'Đánh giá của hai bên chỉ hiện ra khi cả hai đã viết, hoặc khi hết hạn. Bạn sửa được bài của mình cho tới lúc đó.';
+  if (type === 'REVIEW_PUBLISHED') {
+    return {
+      subject: `${data.counterpartName} đã đánh giá bạn`,
+      heading: forGuest
+        ? `Chủ nhà ${data.counterpartName} đã đánh giá bạn`
+        : `${data.counterpartName} đã đánh giá chỗ ở của bạn`,
+      paragraphs: [
+        `Đánh giá về chuyến đi ${stay} giờ đã hiện công khai.`,
+        ...(forGuest ? [] : ['Bạn có thể trả lời công khai ngay dưới đánh giá.']),
+      ],
+      actionLabel: 'Xem đánh giá',
+    };
+  }
+  switch (data.reason) {
+    case 'COUNTERPART':
+      return {
+        subject: `${data.counterpartName} đã viết đánh giá`,
+        heading: `${data.counterpartName} đã đánh giá ${forGuest ? 'bạn' : 'chuyến ở của mình'}`,
+        paragraphs: [
+          `Hãy viết đánh giá của bạn về ${stay} để xem: hai đánh giá sẽ cùng hiện ra khi bạn gửi${
+            deadline ? `, hoặc khi hết hạn lúc ${deadline} (giờ Việt Nam)` : ''
+          }.`,
+        ],
+        actionLabel: 'Viết đánh giá',
+      };
+    case 'FINAL':
+      return {
+        subject: 'Sắp hết hạn đánh giá',
+        heading: forGuest
+          ? 'Còn ít ngày để đánh giá chuyến đi'
+          : `Còn ít ngày để đánh giá ${data.counterpartName}`,
+        paragraphs: [
+          `Bạn chưa đánh giá ${forGuest ? 'chuyến đi' : 'khách của chuyến'} ${stay}.${
+            deadline ? ` Hạn cuối là ${deadline} (giờ Việt Nam).` : ''
+          }`,
+          rule,
+        ],
+        actionLabel: 'Viết đánh giá',
+      };
+    default:
+      return {
+        subject: forGuest ? 'Chuyến đi của bạn thế nào?' : `Hãy đánh giá ${data.counterpartName}`,
+        heading: forGuest
+          ? `Chuyến đi tới ${data.listingTitle} thế nào?`
+          : `${data.counterpartName} là vị khách thế nào?`,
+        paragraphs: [
+          `Chuyến đi ${stay} đã kết thúc.${deadline ? ` Bạn có tới ${deadline} (giờ Việt Nam) để viết đánh giá.` : ''}`,
+          rule,
+        ],
+        actionLabel: 'Viết đánh giá',
       };
   }
 }

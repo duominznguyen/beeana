@@ -13,6 +13,7 @@ import { AppException } from '../common/errors/app.exception.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { ConversationsService } from '../messaging/conversations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { bookingReviewState, reviewSelect } from '../reviews/review-state.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { BookingTransitionsService } from './booking-transitions.service.js';
 import {
@@ -46,6 +47,7 @@ const tripDetailInclude = {
   listing: { select: { ...bookingListingSelect, ...addressSelect } },
   host: { select: profileSelect },
   payments: { orderBy: { id: 'asc' }, include: { refunds: true } },
+  reviews: { select: reviewSelect },
 } satisfies Prisma.BookingInclude;
 
 type TripRow = Prisma.BookingGetPayload<{ include: typeof tripDetailInclude }>;
@@ -64,7 +66,7 @@ export class TripsService {
     private readonly conversations: ConversationsService,
   ) {}
 
-  async list(guestId: string, query: TripsQuery): Promise<Paginated<TripListItem>> {
+  async list(guestId: string, query: TripsQuery, now = new Date()): Promise<Paginated<TripListItem>> {
     const offset = offsetCursor(query.cursor);
     const rows = await this.prisma.booking.findMany({
       where: { guestId, submittedAt: { not: null }, ...TAB_WHERE[query.tab] },
@@ -74,6 +76,7 @@ export class TripsService {
       include: {
         listing: { select: bookingListingSelect },
         host: { select: { id: true, firstName: true, avatarKey: true } },
+        reviews: { where: { type: 'GUEST_TO_HOST' }, select: { id: true } },
       },
     });
     const items = rows.slice(0, query.limit);
@@ -96,6 +99,11 @@ export class TripsService {
         },
         expiresAt: row.status === 'PENDING_HOST_APPROVAL' ? (row.expiresAt?.toISOString() ?? null) : null,
         submittedAt: row.submittedAt!.toISOString(),
+        reviewDue:
+          row.status === 'COMPLETED' &&
+          row.reviewDeadlineAt !== null &&
+          row.reviewDeadlineAt > now &&
+          row.reviews.length === 0,
       })),
       nextCursor: nextOffsetCursor(offset, query.limit, rows.length),
     };
@@ -134,6 +142,7 @@ export class TripsService {
       address: ADDRESS_VISIBLE.has(row.status) ? this.mapper.address(row.listing) : null,
       canCancel: row.status === 'PENDING_HOST_APPROVAL' || (row.status === 'CONFIRMED' && checkInAt > now),
       pendingPaymentId: payable ? (row.payments.at(-1)?.id ?? null) : null,
+      review: bookingReviewState(row, 'guest', now),
     };
   }
 

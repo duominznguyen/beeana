@@ -9,6 +9,7 @@ import {
   type RoomType,
 } from './listings.js';
 import { paginationQuerySchema } from './pagination.js';
+import type { BookingReviewState } from './reviews.js';
 import { countField, refineStay, type NightlyRate, type StayDiscount, type StayQuote } from './search.js';
 import type { AdminAuditEntry, PublicProfile } from './users.js';
 import { ValidationMessage as M } from './validation.js';
@@ -250,6 +251,8 @@ export interface TripListItem {
   /** Hạn host trả lời (PENDING_HOST_APPROVAL) */
   expiresAt: string | null;
   submittedAt: string;
+  /** Chuyến đã hoàn tất, còn hạn và khách chưa đánh giá */
+  reviewDue: boolean;
 }
 
 /** Địa chỉ chính xác: chỉ khách có booking đã xác nhận mới thấy */
@@ -294,6 +297,7 @@ export interface TripDetail {
   canCancel: boolean;
   /** Còn chờ thanh toán và chưa hết hạn: lần thanh toán để quay lại cổng */
   pendingPaymentId: string | null;
+  review: BookingReviewState;
 }
 
 /** Xem trước trước khi hủy: CANCEL (đã xác nhận, hoàn theo chính sách) hoặc WITHDRAW (rút yêu cầu, nhả tiền giữ) */
@@ -360,6 +364,7 @@ export interface ReservationDetail {
   canRespond: boolean;
   /** Đã xác nhận và chưa tới giờ nhận phòng */
   canCancel: boolean;
+  review: BookingReviewState;
 }
 
 // Admin (A5)

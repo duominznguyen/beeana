@@ -12,6 +12,7 @@ import {
 import type { Prisma } from '../generated/prisma/client.js';
 import { ConversationsService } from '../messaging/conversations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { bookingReviewState, reviewSelect } from '../reviews/review-state.js';
 import { BookingMapper, bookingInstants, bookingPrice, profileSelect } from './booking.mapper.js';
 import { nextOffsetCursor, offsetCursor } from './pagination.js';
 
@@ -119,7 +120,11 @@ export class HostReservationsService {
   async detail(hostId: string, id: string, now = new Date()): Promise<ReservationDetail> {
     const row = await this.prisma.booking.findFirst({
       where: { id, hostId, submittedAt: { not: null } },
-      include: { listing: { select: listingSelect }, guest: { select: profileSelect } },
+      include: {
+        listing: { select: listingSelect },
+        guest: { select: profileSelect },
+        reviews: { select: reviewSelect },
+      },
     });
     if (!row) {
       throw new NotFoundException();
@@ -160,6 +165,7 @@ export class HostReservationsService {
       guest: { ...this.mapper.profile(row.guest), completedTrips },
       canRespond: row.status === 'PENDING_HOST_APPROVAL' && row.expiresAt !== null && row.expiresAt > now,
       canCancel: row.status === 'CONFIRMED' && checkInAt > now,
+      review: bookingReviewState(row, 'host', now),
     };
   }
 }

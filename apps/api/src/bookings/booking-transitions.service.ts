@@ -4,8 +4,9 @@ import { AppException } from '../common/errors/app.exception.js';
 import type { Booking, Payment, Prisma } from '../generated/prisma/client.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ReviewsService } from '../reviews/reviews.service.js';
 import { SettingsService } from '../settings/settings.service.js';
-import { BookingEvents, mergeEffects, type BookingEffects } from './booking-events.js';
+import { BookingEvents, mergeEffects, noEffects, type BookingEffects } from './booking-events.js';
 import { notifiableInclude } from './booking-notifications.js';
 import {
   auditBooking,
@@ -22,6 +23,7 @@ type Tx = Prisma.TransactionClient;
 
 /** Số booking mỗi lượt cron xử lý; còn thì lượt sau làm tiếp */
 const JOB_BATCH = 100;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Lý do ghi vào Payment khi lần thanh toán đang chờ bị bỏ */
 export type AbandonReason = 'expired' | 'cancelled' | 'superseded';
@@ -53,6 +55,7 @@ export class BookingTransitionsService {
     private readonly payments: PaymentsService,
     private readonly events: BookingEvents,
     private readonly settings: SettingsService,
+    private readonly reviews: ReviewsService,
   ) {}
 
   // Host
@@ -282,11 +285,16 @@ export class BookingTransitionsService {
     return count;
   }
 
-  /** Cron: booking đã qua giờ trả phòng (theo giờ địa phương của listing) thành COMPLETED */
+  /**
+   * Cron: booking đã qua giờ trả phòng (theo giờ địa phương của listing) thành COMPLETED, mở hạn
+   * đánh giá (`review.windowDays` ngày) và nhắc cả hai bên viết đánh giá.
+   */
   async completeFinishedStays(now = new Date()): Promise<number> {
     // Lấy dư một ngày cho các múi giờ đi trước UTC, rồi lọc chính xác theo giờ trả phòng
     const cutoff = toDate(addDays(toDay(now), 1));
-    return this.prisma.$transaction(async (tx) => {
+    const reviewDeadline = new Date(now.getTime() + (await this.settings.get('review.windowDays')) * DAY_MS);
+    let count = 0;
+    await this.run(async (tx) => {
       const rows = await tx.$queryRaw<
         { id: string; checkOut: Date; timezone: string; checkOutTime: string | null }[]
       >`
@@ -303,11 +311,11 @@ export class BookingTransitionsService {
         )
         .map((row) => row.id);
       if (due.length === 0) {
-        return 0;
+        return { effects: noEffects() };
       }
       await tx.booking.updateMany({
         where: { id: { in: due }, status: 'CONFIRMED' },
-        data: { status: 'COMPLETED', completedAt: now },
+        data: { status: 'COMPLETED', completedAt: now, reviewDeadlineAt: reviewDeadline },
       });
       await tx.auditLog.createMany({
         data: due.map((id) => ({
@@ -318,8 +326,16 @@ export class BookingTransitionsService {
           metadata: {},
         })),
       });
-      return due.length;
+      const completed = await tx.booking.findMany({ where: { id: { in: due } }, include: notifiableInclude });
+      count = due.length;
+      return {
+        effects: {
+          notifications: await this.reviews.remindCompleted(tx, completed, reviewDeadline),
+          messages: [],
+        },
+      };
     });
+    return count;
   }
 
   // Nội bộ
