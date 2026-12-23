@@ -123,6 +123,10 @@ async function seedSystemSettings() {
   console.log(`✔ ${Object.keys(SETTING_DEFAULTS).length} system settings`);
 }
 
+/**
+ * Chỉ tạo nhóm và tiện nghi còn thiếu: tên, icon, thứ tự do admin sửa (A4) không bị ghi đè khi chạy lại.
+ * Tiện nghi admin đã xóa sẽ được tạo lại nếu vẫn còn trong danh sách dưới đây.
+ */
 async function seedAmenities() {
   let amenityCount = 0;
   for (const [groupIndex, group] of AMENITY_GROUPS.entries()) {
@@ -130,7 +134,7 @@ async function seedAmenities() {
     const savedGroup = await prisma.amenityGroup.upsert({
       where: { key: group.key },
       create: { key: group.key, name: groupName, position: groupIndex },
-      update: { name: groupName, position: groupIndex },
+      update: {},
     });
 
     for (const [index, amenity] of group.amenities.entries()) {
@@ -143,7 +147,7 @@ async function seedAmenities() {
       await prisma.amenity.upsert({
         where: { key: amenity.key },
         create: { key: amenity.key, ...data },
-        update: data,
+        update: {},
       });
       amenityCount++;
     }

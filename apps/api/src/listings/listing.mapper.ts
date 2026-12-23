@@ -15,7 +15,8 @@ import { PUBLIC_DISK } from '../storage/storage.config.js';
 export const listingDetailInclude = {
   photos: { orderBy: { position: 'asc' } },
   rooms: { orderBy: { position: 'asc' }, include: { beds: true } },
-  amenities: { select: { amenityId: true } },
+  // Tiện nghi admin đã ẩn (A4) không còn chọn được: bỏ khỏi bước Tiện nghi để lưu lại không bị từ chối
+  amenities: { where: { amenity: { isActive: true } }, select: { amenityId: true } },
 } satisfies Prisma.ListingInclude;
 
 export type ListingWithDetail = Prisma.ListingGetPayload<{ include: typeof listingDetailInclude }>;
