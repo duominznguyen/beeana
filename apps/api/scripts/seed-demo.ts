@@ -2,12 +2,14 @@
  * Dữ liệu demo cho môi trường dev: vài host và ~16 listing đã xuất bản ở Đà Lạt, Hội An, Hà Nội,
  * TP.HCM, Nha Trang, Sa Pa, để thử tìm kiếm, bản đồ, trang chi tiết và wishlist.
  * Ảnh là hình phong cảnh đơn giản tự vẽ (PNG), không lấy ảnh trên mạng.
+ * Mỗi listing có 3–6 chuyến đã hoàn tất trong 12 tháng qua của khách demo, với đánh giá hai chiều đã công bố
+ * (vài bài có lời trả lời của host) và payout đã chi, để trang chỗ ở, hồ sơ và thu nhập có dữ liệu.
  *
  *   pnpm --filter @beeana/api db:seed           # cần chạy trước: tiện nghi, cấu hình
  *   pnpm --filter @beeana/api db:seed:demo      # tạo (hoặc tạo lại) dữ liệu demo
  *   pnpm --filter @beeana/api db:seed:demo --remove   # gỡ hết dữ liệu demo
  *
- * Không chạy trên production. Host demo không có mật khẩu nên không đăng nhập được.
+ * Không chạy trên production. Host và khách demo không có mật khẩu nên không đăng nhập được.
  */
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
@@ -49,6 +51,45 @@ const HOSTS = [
   { key: 'tuan', firstName: 'Tuấn', lastName: 'Võ', superhost: false, bio: null },
 ] as const;
 type HostKey = (typeof HOSTS)[number]['key'];
+
+/** Tài khoản nhận tiền của từng host demo (chỉ 4 số cuối, như phương thức thật) */
+const PAYOUT_ACCOUNTS: Record<HostKey, { bankName: string; last4: string }> = {
+  minh: { bankName: 'Vietcombank', last4: '2468' },
+  ha: { bankName: 'Techcombank', last4: '1357' },
+  tuan: { bankName: 'ACB', last4: '9090' },
+};
+
+const GUESTS = [
+  { key: 'khoa', firstName: 'Khoa', lastName: 'Nguyễn' },
+  { key: 'mai', firstName: 'Mai', lastName: 'Trần' },
+  { key: 'linh', firstName: 'Linh', lastName: 'Đỗ' },
+  { key: 'nam', firstName: 'Nam', lastName: 'Hoàng' },
+  { key: 'thao', firstName: 'Thảo', lastName: 'Bùi' },
+  { key: 'quan', firstName: 'Quân', lastName: 'Phan' },
+] as const;
+
+const GUEST_COMMENTS = [
+  'Chỗ ở sạch sẽ, đúng như ảnh. Chủ nhà nhiệt tình, chỉ cho nhiều quán ăn ngon gần đó.',
+  'Vị trí thuận tiện, yên tĩnh buổi tối. Giường êm, phòng tắm rộng. Sẽ quay lại.',
+  'Nhận phòng dễ, hướng dẫn rõ ràng. Bếp đủ đồ để tự nấu bữa sáng.',
+  'View đẹp hơn mong đợi, sáng sớm ngồi uống cà phê rất thích. Wifi hơi chập chờn lúc tối.',
+  'Không gian ấm cúng, trang trí có gu. Đường vào hơi khó tìm nhưng chủ nhà ra đón tận nơi.',
+  'Giá hợp lý so với chất lượng. Phòng thoáng, có chỗ để xe máy.',
+];
+
+const HOST_COMMENTS = [
+  'Khách giữ nhà gọn gàng, trả phòng đúng giờ. Rất hoan nghênh quay lại.',
+  'Khách lịch sự, liên lạc nhanh và tôn trọng nội quy.',
+  'Một vị khách tuyệt vời, để lại nhà sạch như lúc nhận.',
+];
+
+const HOST_RESPONSES = [
+  'Cảm ơn bạn đã chọn ở lại! Hẹn gặp lại bạn lần sau.',
+  'Cảm ơn góp ý về wifi, mình đã lắp thêm bộ phát sóng rồi nhé.',
+];
+
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 
 interface DemoListing {
   host: HostKey;
@@ -370,6 +411,33 @@ async function seedDemo() {
     });
     hostIds.set(host.key, user.id);
   }
+  const payoutMethods = new Map<HostKey, string>();
+  for (const host of HOSTS) {
+    const account = PAYOUT_ACCOUNTS[host.key];
+    const method = await prisma.payoutMethod.create({
+      data: {
+        userId: hostIds.get(host.key)!,
+        bankName: account.bankName,
+        accountHolderName: `${host.lastName} ${host.firstName}`.toUpperCase(),
+        accountNumberLast4: account.last4,
+        isDefault: true,
+      },
+    });
+    payoutMethods.set(host.key, method.id);
+  }
+  const guestIds: string[] = [];
+  for (const guest of GUESTS) {
+    const user = await prisma.user.create({
+      data: {
+        email: `${guest.key}@${DEMO_EMAIL_DOMAIN}`,
+        emailVerifiedAt: new Date(),
+        identityVerifiedAt: new Date(),
+        firstName: guest.firstName,
+        lastName: guest.lastName,
+      },
+    });
+    guestIds.push(user.id);
+  }
 
   const today = todayInVietnam();
   for (const [index, listing] of LISTINGS.entries()) {
@@ -460,8 +528,154 @@ async function seedDemo() {
         data: [...calendar].map(([date, day]) => ({ listingId: id, date: toDate(date), ...day })),
       });
     }
-    console.log(`  ${listing.province.padEnd(22)} ${listing.title}`);
+    const stays = await seedStays(id, index, listing, {
+      hostId: hostIds.get(listing.host)!,
+      payoutMethodId: payoutMethods.get(listing.host)!,
+      account: PAYOUT_ACCOUNTS[listing.host],
+      guestIds,
+    });
+    console.log(`  ${listing.province.padEnd(22)} ${listing.title} · ${stays} chuyến đã ở`);
   }
+}
+
+/**
+ * Các chuyến đã hoàn tất của một listing, cách nhau khoảng 50 ngày, gần nhất kết thúc khoảng 8–12 ngày trước:
+ * đánh giá hai chiều đã công bố, payout đã chi; chuyến gần nhất có tin hỏi được trả lời trong vòng một giờ
+ * (để thẻ host có tỷ lệ và thời gian phản hồi). Xong thì tính lại điểm của listing.
+ */
+async function seedStays(
+  listingId: string,
+  index: number,
+  listing: DemoListing,
+  host: { hostId: string; payoutMethodId: string; account: { bankName: string; last4: string }; guestIds: string[] },
+): Promise<number> {
+  const today = todayInVietnam();
+  const count = 3 + (index % 4);
+  const ratings: number[] = [];
+  for (let k = 0; k < count; k++) {
+    const nights = 2 + ((index + k) % 4);
+    const checkOut = addDays(today, -(8 + k * 50 + (index % 5)));
+    const checkIn = addDays(checkOut, -nights);
+    const guestId = host.guestIds[(index + k) % host.guestIds.length];
+    const total = listing.price * nights;
+    const fee = Math.round((total * 1500) / 10_000);
+    const checkInAt = new Date(toDate(checkIn).getTime() + 7 * HOUR_MS); // 14:00 giờ Việt Nam
+    const checkOutAt = new Date(toDate(checkOut).getTime() + 4 * HOUR_MS); // 11:00 giờ Việt Nam
+    const booking = await prisma.booking.create({
+      data: {
+        code: `DM${randomUUID().slice(0, 8).toUpperCase()}`,
+        listingId,
+        guestId,
+        hostId: host.hostId,
+        status: 'COMPLETED',
+        instantBook: listing.instantBook ?? false,
+        checkIn: toDate(checkIn),
+        checkOut: toDate(checkOut),
+        nights,
+        guestCount: Math.min(2, listing.guests),
+        currency: 'VND',
+        nightlyRates: Array.from({ length: nights }, (_, night) => ({
+          date: addDays(checkIn, night),
+          price: listing.price,
+        })),
+        subtotal: BigInt(total),
+        totalPrice: BigInt(total),
+        hostFeeBps: 1500,
+        hostFeeAmount: BigInt(fee),
+        hostPayout: BigInt(total - fee),
+        cancellationPolicy: listing.policy,
+        submittedAt: new Date(checkInAt.getTime() - 30 * DAY_MS),
+        confirmedAt: new Date(checkInAt.getTime() - 30 * DAY_MS),
+        completedAt: new Date(checkOutAt.getTime() + HOUR_MS),
+        reviewDeadlineAt: new Date(checkOutAt.getTime() + 14 * DAY_MS),
+      },
+    });
+    const paidAt = new Date(checkInAt.getTime() + DAY_MS);
+    await prisma.payout.create({
+      data: {
+        hostId: host.hostId,
+        bookingId: booking.id,
+        payoutMethodId: host.payoutMethodId,
+        amount: BigInt(total - fee),
+        currency: 'VND',
+        status: 'PAID',
+        scheduledAt: paidAt,
+        paidAt,
+        bankName: host.account.bankName,
+        accountLast4: host.account.last4,
+      },
+    });
+
+    const overall = (index + k) % 5 === 0 ? 4 : 5;
+    ratings.push(overall);
+    const publishedAt = new Date(checkOutAt.getTime() + 2 * DAY_MS);
+    const responded = k === 0 && index % 2 === 0;
+    await prisma.review.createMany({
+      data: [
+        {
+          bookingId: booking.id,
+          type: 'GUEST_TO_HOST',
+          authorId: guestId,
+          subjectId: host.hostId,
+          listingId,
+          overallRating: overall,
+          cleanlinessRating: overall,
+          accuracyRating: overall,
+          communicationRating: 5,
+          locationRating: index % 3 === 0 ? 4 : 5,
+          checkInRating: 5,
+          valueRating: overall === 5 && k % 2 === 1 ? 5 : 4,
+          comment: GUEST_COMMENTS[(index + k) % GUEST_COMMENTS.length],
+          response: responded ? HOST_RESPONSES[index % HOST_RESPONSES.length] : null,
+          respondedAt: responded ? new Date(publishedAt.getTime() + DAY_MS) : null,
+          publishedAt,
+        },
+        {
+          bookingId: booking.id,
+          type: 'HOST_TO_GUEST',
+          authorId: host.hostId,
+          subjectId: guestId,
+          listingId,
+          overallRating: 5,
+          comment: HOST_COMMENTS[(index + k) % HOST_COMMENTS.length],
+          publishedAt,
+        },
+      ],
+    });
+
+    if (k === 0) {
+      // Khách hỏi trước chuyến đi, host trả lời sau 20–80 phút
+      const askedAt = new Date(checkInAt.getTime() - 5 * DAY_MS);
+      const answeredAt = new Date(askedAt.getTime() + (20 + ((index * 17) % 60)) * 60_000);
+      await prisma.conversation.create({
+        data: {
+          listingId,
+          guestId,
+          hostId: host.hostId,
+          lastMessageAt: answeredAt,
+          lastGuestMessageAt: askedAt,
+          lastHostMessageAt: answeredAt,
+          guestLastReadAt: answeredAt,
+          hostLastReadAt: answeredAt,
+          messages: {
+            create: [
+              { senderId: guestId, body: 'Chào bạn, nhà có chỗ đậu xe máy không ạ?', createdAt: askedAt },
+              { senderId: host.hostId, body: 'Chào bạn, có nhé, sân trước để được 3–4 xe.', createdAt: answeredAt },
+            ],
+          },
+          hostResponses: {
+            create: [{ hostId: host.hostId, kind: 'INQUIRY', requestedAt: askedAt, respondedAt: answeredAt }],
+          },
+        },
+      });
+    }
+  }
+  const average = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+  await prisma.listing.update({
+    where: { id: listingId },
+    data: { ratingAvg: Math.round(average * 100) / 100, reviewCount: ratings.length },
+  });
+  return count;
 }
 
 async function main() {
@@ -473,7 +687,7 @@ async function main() {
     return;
   }
   await seedDemo();
-  console.log(`✔ ${LISTINGS.length} listing demo của ${HOSTS.length} host`);
+  console.log(`✔ ${LISTINGS.length} listing demo của ${HOSTS.length} host, ${GUESTS.length} khách demo`);
 }
 
 main()
