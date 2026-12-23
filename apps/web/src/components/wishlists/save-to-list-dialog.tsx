@@ -121,7 +121,7 @@ export function SaveToListDialog({ listingId, onClose, onSaved }: SaveToListDial
                         <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
                           {list.coverPhotoUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element -- ảnh từ kho file
-                            <img src={list.coverPhotoUrl} alt="" className="size-full object-cover" />
+                            <img src={list.coverPhotoUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                           ) : (
                             <HeartIcon className="size-5 text-muted-foreground" aria-hidden="true" />
                           )}

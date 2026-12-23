@@ -3,10 +3,11 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { HostNav, HostNavLinks } from "@/components/host/host-nav";
 import { AreaHeader } from "@/components/layout/area-header";
+import { MAIN_CONTENT_ID } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
-  return { title: { default: t("pages.host"), template: t("titleTemplate") } };
+  return { title: { default: t("pages.host"), template: t("titleTemplate") }, robots: { index: false } };
 }
 
 /** Khu vực chủ nhà. Cùng tài khoản với khu vực khách, chỉ khác giao diện (C2). */
@@ -25,7 +26,9 @@ export default async function HostLayout({ children }: LayoutProps<"/[locale]/ho
           </Suspense>
         }
       />
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main id={MAIN_CONTENT_ID} className="flex flex-1 flex-col">
+        {children}
+      </main>
     </>
   );
 }

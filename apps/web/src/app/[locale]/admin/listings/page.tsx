@@ -94,7 +94,7 @@ async function ListingsQueue({ searchParams }: { searchParams: SearchParams }) {
                       <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
                         {listing.coverPhotoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element -- ảnh từ kho file
-                          <img src={listing.coverPhotoUrl} alt="" className="size-full object-cover" />
+                          <img src={listing.coverPhotoUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                         ) : (
                           <ImageIcon className="size-5 text-muted-foreground" aria-hidden="true" />
                         )}

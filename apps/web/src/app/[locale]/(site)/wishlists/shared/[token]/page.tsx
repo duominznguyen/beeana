@@ -6,12 +6,13 @@ import { cache, Suspense } from "react";
 import { ListingTile } from "@/components/listing/listing-tile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HeartButton } from "@/components/wishlists/heart-button";
-import { ApiError, apiFetch } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
+import { publicApiFetch } from "@/lib/api/server";
 
 /** Xem qua link chia sẻ: công khai, không gửi cookie. Link đã thu hồi hoặc sai là trang 404. */
 const getSharedWishlist = cache(async (token: string) => {
   try {
-    return await apiFetch<SharedWishlist>(`/shared-wishlists/${encodeURIComponent(token)}`);
+    return await publicApiFetch<SharedWishlist>(`/shared-wishlists/${encodeURIComponent(token)}`);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 400 || error.status === 404)) {
       notFound();

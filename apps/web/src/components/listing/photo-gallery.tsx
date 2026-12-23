@@ -47,7 +47,10 @@ export function PhotoGallery({ photos, title }: { photos: ListingPhotoDto[]; tit
             <img
               src={photo.url}
               alt=""
+              // Ảnh đầu là phần lớn nhất khi trang hiện ra (LCP): tải trước các ảnh khác
               loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : undefined}
+              decoding="async"
               className="size-full object-cover transition-[filter] group-hover:brightness-90"
             />
           </button>
@@ -82,6 +85,7 @@ export function PhotoGallery({ photos, title }: { photos: ListingPhotoDto[]; tit
                   src={photo.url}
                   alt={t("photoAlt", { index: index + 1, total: photos.length })}
                   loading="lazy"
+                  decoding="async"
                   width={photo.width ?? undefined}
                   height={photo.height ?? undefined}
                   className="h-auto w-full rounded-xl bg-muted"

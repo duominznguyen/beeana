@@ -1,7 +1,7 @@
 import type { CurrentUser, ListingReviews } from "@beeana/shared";
 import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { apiFetch } from "@/lib/api/client";
+import { publicApiFetch } from "@/lib/api/server";
 import { getCurrentUserOrNull } from "@/lib/auth/session";
 import { RatingSummary } from "./rating-summary";
 import { ReviewList } from "./review-list";
@@ -22,7 +22,7 @@ export async function ListingReviewsSection({
   let reviews: ListingReviews;
   let viewer: CurrentUser | null;
   try {
-    [reviews, viewer] = await Promise.all([apiFetch<ListingReviews>(endpoint), getCurrentUserOrNull()]);
+    [reviews, viewer] = await Promise.all([publicApiFetch<ListingReviews>(endpoint), getCurrentUserOrNull()]);
   } catch (error) {
     unstable_rethrow(error);
     console.error("Could not load listing reviews", error);

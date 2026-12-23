@@ -45,7 +45,8 @@
   "Common": {
     "fullName": "{lastName} {firstName}",
     "decrease": "Giảm",
-    "increase": "Tăng"
+    "increase": "Tăng",
+    "skipToContent": "Bỏ qua tới nội dung chính"
   },
   "Header": {
     "home": "Beeana — Trang chủ",
@@ -72,6 +73,13 @@
     "title": "Không tìm thấy trang",
     "description": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
     "backHome": "Về trang chủ"
+  },
+  "ErrorPage": {
+    "title": "Đã có lỗi xảy ra",
+    "description": "Trang này gặp sự cố ngoài ý muốn. Bạn thử lại, nếu vẫn lỗi hãy quay lại sau ít phút.",
+    "retry": "Thử lại",
+    "backHome": "Về trang chủ",
+    "code": "Mã lỗi: {digest}"
   },
   "Errors": {
     "BAD_REQUEST": "Yêu cầu không hợp lệ.",

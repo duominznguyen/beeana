@@ -80,6 +80,8 @@ async function TripList({ searchParams }: { searchParams: SearchParams }) {
                     <img
                       src={trip.listing.coverPhotoUrl}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       className="size-full object-cover transition-transform group-hover:scale-[1.02]"
                     />
                   ) : (

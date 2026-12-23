@@ -11,12 +11,13 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/user-avatar";
-import { ApiError, apiFetch } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
+import { publicApiFetch } from "@/lib/api/server";
 
 /** Hồ sơ công khai, không phụ thuộc người xem. 400 (id sai định dạng) hay 404 đều là trang 404. */
 const getProfile = cache(async (id: string) => {
   try {
-    return await apiFetch<UserProfile>(`/users/${encodeURIComponent(id)}`);
+    return await publicApiFetch<UserProfile>(`/users/${encodeURIComponent(id)}`);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 400 || error.status === 404)) {
       notFound();

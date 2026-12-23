@@ -5,6 +5,7 @@ import { AdminNav, AdminNavLinks } from "@/components/admin/admin-nav";
 import { AreaHeader } from "@/components/layout/area-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdmin } from "@/lib/auth/session";
+import { MAIN_CONTENT_ID } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
@@ -27,7 +28,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
             <AdminNav />
           </Suspense>
         </aside>
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main id={MAIN_CONTENT_ID} className="flex min-w-0 flex-1 flex-col">
           <Suspense fallback={<AdminPageSkeleton />}>
             <AdminGate>{children}</AdminGate>
           </Suspense>

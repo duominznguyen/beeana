@@ -41,6 +41,8 @@ export function ConversationRow({ conversation }: { conversation: ConversationLi
           <img
             src={listing.coverPhotoUrl}
             alt=""
+            loading="lazy"
+            decoding="async"
             className="absolute -right-1 -bottom-1 size-6 rounded-md border-2 border-background object-cover"
           />
         )}

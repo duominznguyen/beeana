@@ -51,6 +51,8 @@ export function ListingTile({ listing, href, highlighted = false, onHover, actio
               src={photos[photo]}
               alt=""
               loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : undefined}
+              decoding="async"
               className="size-full object-cover"
             />
           ) : (

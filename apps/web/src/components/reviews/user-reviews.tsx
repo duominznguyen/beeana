@@ -1,7 +1,7 @@
 import type { CurrentUser, Paginated, PublicReview, ReviewAbout } from "@beeana/shared";
 import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { apiFetch } from "@/lib/api/client";
+import { publicApiFetch } from "@/lib/api/server";
 import { getCurrentUserOrNull } from "@/lib/auth/session";
 import { ReviewList } from "./review-list";
 
@@ -21,7 +21,7 @@ export async function UserReviews({
   let viewer: CurrentUser | null;
   try {
     [reviews, viewer] = await Promise.all([
-      apiFetch<Paginated<PublicReview>>(endpoint),
+      publicApiFetch<Paginated<PublicReview>>(endpoint),
       getCurrentUserOrNull(),
     ]);
   } catch (error) {

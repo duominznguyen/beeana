@@ -23,7 +23,13 @@ export async function ListingCard({ listing }: { listing: HostListingSummary }) 
       <div className="relative aspect-4/3 bg-muted">
         {listing.coverPhotoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- ảnh từ kho file
-          <img src={listing.coverPhotoUrl} alt="" className="size-full object-cover" />
+          <img
+            src={listing.coverPhotoUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+          />
         ) : (
           <div className="flex size-full items-center justify-center text-muted-foreground">
             <ImageIcon className="size-10" aria-hidden="true" />

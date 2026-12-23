@@ -3,6 +3,7 @@ import { EmailVerificationBanner } from "@/components/layout/email-verification-
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SavedListingsProvider } from "@/components/wishlists/saved-listings-provider";
+import { MAIN_CONTENT_ID } from "@/lib/site";
 
 /** Khu vực dành cho khách: header, footer, nhắc xác minh email và trạng thái thả tim dùng chung */
 export default function SiteLayout({ children }: LayoutProps<"/[locale]">) {
@@ -12,7 +13,7 @@ export default function SiteLayout({ children }: LayoutProps<"/[locale]">) {
       <Suspense fallback={null}>
         <EmailVerificationBanner />
       </Suspense>
-      <main className="flex flex-1 flex-col">
+      <main id={MAIN_CONTENT_ID} className="flex flex-1 flex-col">
         <SavedListingsProvider>{children}</SavedListingsProvider>
       </main>
       <SiteFooter />

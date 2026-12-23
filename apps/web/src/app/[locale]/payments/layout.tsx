@@ -1,7 +1,11 @@
 import { FlaskConicalIcon } from "lucide-react";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/layout/logo";
 import { Badge } from "@/components/ui/badge";
+import { MAIN_CONTENT_ID } from "@/lib/site";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Khu vực cổng thanh toán: tách khỏi giao diện Beeana như một cổng thật, không có menu để khách
@@ -21,7 +25,9 @@ export default async function PaymentsLayout({ children }: LayoutProps<"/[locale
           </Badge>
         </div>
       </header>
-      <main className="flex flex-1 flex-col bg-muted/40">{children}</main>
+      <main id={MAIN_CONTENT_ID} className="flex flex-1 flex-col bg-muted/40">
+        {children}
+      </main>
     </>
   );
 }

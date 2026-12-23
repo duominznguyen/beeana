@@ -31,7 +31,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/user-avatar";
 import { HeartButton } from "@/components/wishlists/heart-button";
 import { Link } from "@/i18n/navigation";
-import { ApiError, apiFetch } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
+import { publicApiFetch } from "@/lib/api/server";
+import { openGraphBase } from "@/lib/site";
 
 /**
  * Chi tiết công khai của một chỗ ở, không phụ thuộc người xem (không gửi cookie).
@@ -39,7 +41,7 @@ import { ApiError, apiFetch } from "@/lib/api/client";
  */
 const getListing = cache(async (id: string) => {
   try {
-    return await apiFetch<PublicListingDetail>(`/listings/${encodeURIComponent(id)}`);
+    return await publicApiFetch<PublicListingDetail>(`/listings/${encodeURIComponent(id)}`);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 400 || error.status === 404)) {
       notFound();
@@ -49,14 +51,22 @@ const getListing = cache(async (id: string) => {
 });
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/rooms/[id]">): Promise<Metadata> {
-  const { id } = await params;
+  const { id, locale } = await params;
   const listing = await getListing(id);
   const description = listing.description.replace(/\s+/g, " ").slice(0, 160);
   const cover = listing.photos[0]?.url;
+  const url = `/${locale}/rooms/${listing.id}`;
   return {
     title: listing.title,
     description,
-    openGraph: { title: listing.title, description, images: cover ? [cover] : undefined },
+    alternates: { canonical: url },
+    openGraph: {
+      ...openGraphBase(locale),
+      title: listing.title,
+      description,
+      url,
+      images: cover ? [{ url: cover, alt: listing.title }] : undefined,
+    },
   };
 }
 
