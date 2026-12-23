@@ -68,6 +68,21 @@ Upload thẳng lên MinIO bằng presigned URL.
 
 ### C7. Báo cáo vi phạm
 Người dùng báo cáo được listing, người dùng khác, đánh giá hoặc tin nhắn, kèm lý do. Báo cáo vào hàng đợi của admin (A7).
+- **Nút báo cáo ở:**
+  - trang chỗ ở, dưới thẻ đặt phòng;
+  - hồ sơ người dùng;
+  - menu của từng đánh giá;
+  - menu của từng tin nhắn bên kia gửi.
+
+  Không báo cáo được nội dung của chính mình. Chưa đăng nhập thì được mời đăng nhập rồi quay lại.
+- **Lý do theo loại đối tượng:**
+  - chỗ ở: thông tin sai thực tế, lừa đảo, nội dung không phù hợp, lo ngại an toàn, spam;
+  - người dùng: lừa đảo, quấy rối, lo ngại an toàn, spam;
+  - đánh giá: nội dung không phù hợp, quấy rối, spam;
+  - tin nhắn: quấy rối, lừa đảo, nội dung không phù hợp, spam.
+
+  "Lý do khác" bắt buộc ghi chi tiết (tối đa 1000 ký tự).
+- Mỗi người chỉ có một báo cáo đang mở cho mỗi đối tượng, tối đa 10 báo cáo mỗi giờ. Người báo cáo không nhận thông báo về kết quả xử lý.
 
 ### C8. Xác minh danh tính (giả lập)
 1. Chọn loại giấy tờ: CCCD, hộ chiếu hoặc bằng lái xe.
@@ -226,6 +241,12 @@ Tự xét lúc 00:00 ngày đầu mỗi quý (giờ Việt Nam), dựa trên d�
 
 ### A1. Dashboard
 Số user, listing, booking; doanh thu phí theo thời gian.
+- **Số liệu:**
+  - user: tổng và mới trong 30 ngày;
+  - listing: đang hiển thị và chờ duyệt;
+  - booking: đã xác nhận, tổng và trong 30 ngày.
+- **Việc đang chờ** (listing chờ duyệt, hồ sơ danh tính, báo cáo đang mở) kèm link tới hàng đợi.
+- **Doanh thu phí:** tổng phí host của booking đã xác nhận, theo tháng của năm đang chọn, nhóm theo tháng của ngày nhận phòng. Tháng đã tới ngày nhận phòng là "đã thu", còn lại là "dự kiến". Hiện bằng biểu đồ cột chồng kèm bảng số.
 
 ### A2. Quản lý user
 Tìm kiếm, xem chi tiết, khóa/mở khóa, cấp/thu quyền admin.
@@ -235,18 +256,52 @@ Hàng chờ duyệt; duyệt hoặc từ chối kèm lý do; ẩn/khôi phục l
 
 ### A4. Quản lý tiện nghi
 Thêm/sửa/xóa, icon, tên đa ngôn ngữ, nhóm tiện nghi, thứ tự hiển thị.
+- **Thông tin:**
+  - key cố định sau khi tạo;
+  - tên tiếng Việt bắt buộc, tiếng Anh không bắt buộc;
+  - icon chọn trong bộ lucide, có ô tìm và xem trước.
+- Sắp xếp nhóm và tiện nghi bằng nút lên/xuống.
+- **Ẩn tiện nghi:** không còn ở bước Tiện nghi khi đăng chỗ ở, ở bộ lọc tìm kiếm và trên trang chỗ ở. Listing vẫn giữ lựa chọn, hiện lại thì như cũ.
+- **Xóa:** chỉ xóa được tiện nghi chưa listing nào dùng (đang dùng thì gợi ý ẩn), và nhóm đã hết tiện nghi.
 
 ### A5. Booking
 Xem và lọc booking; chi tiết thanh toán, hoàn tiền và payout.
 
 ### A6. Cấu hình hệ thống
 % phí host, hạn trả lời yêu cầu đặt, hạn viết đánh giá, quy tắc của 4 chính sách hủy.
+- **Giới hạn:**
+  - phí host: 0–50%;
+  - hạn trả lời: 1–72 giờ;
+  - hạn viết đánh giá: 1–60 ngày.
+- **Mỗi chính sách hủy có 1–5 mức hoàn tiền,** mốc giảm dần và mức cuối là 0 giờ. Tùy chọn:
+  - "trừ đêm đầu";
+  - thời gian ân hạn sau khi đặt (như Strict).
+- Mỗi lần sửa ghi nhật ký kèm giá trị cũ và mới.
+- **Chỉ áp cho booking mới:** phí host, hạn trả lời và quy tắc hủy đã chốt vào booking lúc đặt; hạn viết đánh giá chốt lúc chuyến hoàn thành. Câu chữ về chính sách hủy và hạn trả lời trên web đọc từ cấu hình hiện hành.
 
 ### A7. Báo cáo vi phạm
 Hàng đợi báo cáo. Các cách xử lý: bỏ qua, ẩn nội dung, khóa user.
+- Lọc theo trạng thái (đang mở, đã bỏ qua, đã xử lý) và loại đối tượng.
+- **Trang chi tiết:**
+  - xem trước nội dung bị báo cáo;
+  - chủ nội dung và người báo cáo;
+  - các báo cáo khác về cùng đối tượng;
+  - lịch sử thao tác.
+- Xử lý một báo cáo là đóng mọi báo cáo đang mở của cùng đối tượng. Ẩn nội dung hoặc khóa user bắt buộc ghi lý do.
+- **Ẩn nội dung:**
+  - listing bị đình chỉ (host nhận thông báo);
+  - đánh giá bị ẩn và điểm listing được tính lại; tác giả vẫn thấy bài của mình kèm nhãn "đã bị ẩn";
+  - tin nhắn hiện "Tin nhắn đã bị ẩn" với cả hai bên ngay lập tức.
+
+  Báo cáo về người dùng thì chỉ khóa được.
+- **Khóa user:** khóa chủ nội dung (host của listing, tác giả đánh giá, người gửi tin, hoặc chính người bị báo cáo) và đăng xuất họ khỏi mọi thiết bị. Chủ nội dung là admin thì không khóa được từ báo cáo.
+- Đánh giá và tin nhắn đã ẩn hiện lại được. Listing hiện lại ở trang duyệt listing.
 
 ### A8. Xác minh danh tính
 Hàng đợi hồ sơ; xem ảnh giấy tờ và selfie cạnh nhau; duyệt hoặc từ chối kèm lý do.
+
+### A9. Nhật ký thao tác
+Xem mọi thao tác được ghi lại (admin, hệ thống, người dùng), lọc theo hành động, loại đối tượng, người thực hiện, id đối tượng và khoảng ngày; mở được chi tiết và link tới đối tượng.
 
 ---
 
@@ -294,6 +349,7 @@ host nhận       = khách trả − tiền đã hoàn cho khách − phí host
 
 Bảng trên dựa theo Airbnb và được lưu dạng cấu hình (`cancellation.policies`). Đã đối chiếu ngày 20/12/2026 qua các nguồn bên thứ ba (không tìm được trang chính thức của Airbnb): Airbnb hiện dùng Flexible / Moderate / Limited / Firm, còn Strict chỉ dành cho host được mời. Beeana giữ nguyên bảng 4 chính sách trên cho MVP. Bản MVP chỉ cho hủy trước check-in.
 
+- Quy tắc của chính sách được **chép vào booking lúc đặt**. Admin sửa chính sách (A6) chỉ áp cho booking mới.
 - Mốc tính là **giờ nhận phòng** theo múi giờ của listing (giờ check-in sớm nhất host đặt, mặc định 14:00). Mốc "48h sau khi đặt" của Strict tính từ lúc khách hoàn tất bước thanh toán.
 - Flexible hủy sát giờ: phần không hoàn của đêm đầu = giá đêm đầu × khách trả / tạm tính, để mức giảm giá được chia đều cho các đêm.
 
@@ -318,7 +374,9 @@ Bảng trên dựa theo Airbnb và được lưu dạng cấu hình (`cancellati
 - **Nhắn tin realtime:** WebSocket qua NestJS Gateway.
 - **Kiểm duyệt:** admin duyệt tay. Luồng duyệt chừa sẵn một bước kiểm tra tự động để sau này gắn quy tắc hoặc AI.
 - **Lưu trữ file:** MinIO qua API S3. Bucket `beeana-public` (ảnh listing, avatar) và `beeana-private` (giấy tờ tùy thân). Môi trường dev dùng image MinIO của Chainguard, vì image chính thức `minio/minio` đã bị gỡ khỏi Docker Hub.
-- **Cấu hình hệ thống:** các giá trị mặc định ở mục 5 nằm trong bảng `SystemSetting`, được nạp bằng seed. Seed không ghi đè giá trị admin đã chỉnh.
+- **Cấu hình hệ thống:** các giá trị mặc định ở mục 5 nằm trong bảng `SystemSetting`, được nạp bằng seed. Seed không ghi đè giá trị admin đã chỉnh (A6) và tiện nghi admin đã sửa (A4).
+- **Triển khai:** Docker Compose trên một máy chủ: PostgreSQL, MinIO, API, web (Next.js `standalone`), Caddy (HTTPS tự động, tên miền riêng cho kho ảnh). Chạy một instance API. Hướng dẫn: [DEPLOY.md](DEPLOY.md).
+- **Giám sát:** log JSON có request id, `/health` kiểm tra database và kho ảnh, NestJS Observe khi có khóa.
 
 ---
 

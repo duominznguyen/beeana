@@ -13,6 +13,7 @@ Monorepo dùng pnpm workspaces + Turborepo:
 | `apps/api` | Backend: NestJS 12 + Prisma 7 + PostgreSQL |
 | `packages/shared` | Type và hằng số dùng chung cho web và api |
 | `docker-compose.yml` | Hạ tầng dev: PostgreSQL, MinIO (S3), Mailpit |
+| `deploy/` | Stack production: Docker Compose (PostgreSQL, MinIO, API, web, Caddy). Xem [docs/DEPLOY.md](docs/DEPLOY.md) |
 
 ## Yêu cầu
 
@@ -76,7 +77,7 @@ Chưa nối cổng thanh toán thật, không có tiền thật nào được ch
 - **Mô phỏng thất bại:** booking vẫn giữ lịch, khách thử lại được cho tới khi hết hạn.
 - **Hủy:** booking hết hạn ngay, lịch được nhả.
 
-Khách cần email đã xác minh và danh tính đã được duyệt mới đặt được. Mọi lệnh gửi tới cổng (giữ, thu, nhả, hoàn tiền) đi qua interface `PaymentProvider` (`apps/api/src/payments/`); hiện chỉ có `MockPaymentProvider`. Thời hạn giữ lịch, thời hạn host trả lời, phí host và bảng chính sách hủy đọc từ bảng `SystemSetting` (`booking.*`, `cancellation.policies`), giá trị mặc định nằm ở `apps/api/src/settings/setting-defaults.ts`.
+Khách cần email đã xác minh và danh tính đã được duyệt mới đặt được. Mọi lệnh gửi tới cổng (giữ, thu, nhả, hoàn tiền) đi qua interface `PaymentProvider` (`apps/api/src/payments/`); hiện chỉ có `MockPaymentProvider`. Thời hạn giữ lịch, thời hạn host trả lời, phí host và bảng chính sách hủy đọc từ bảng `SystemSetting` (`booking.*`, `cancellation.policies`), giá trị mặc định nằm ở `apps/api/src/settings/setting-defaults.ts`. Admin sửa phí host, hạn trả lời, hạn viết đánh giá và 4 chính sách hủy ở `/admin/settings`. Quy tắc hủy được chép vào booking lúc đặt (`Booking.cancellationRule`), nên sửa chính sách không làm đổi số tiền hoàn của booking cũ. Câu chữ chính sách hủy trên web dựng từ quy tắc (`apps/web/src/lib/cancellation/describe.ts`), không viết cứng.
 
 ### Đánh giá
 
@@ -85,7 +86,7 @@ Khi chuyến đi chuyển sang `COMPLETED`, booking được đặt hạn viết
 - **Ẩn tới khi công bố:** mỗi bên sửa được bài của mình cho tới khi công bố, chỉ biết bên kia "đã viết". Bên thứ hai gửi bài thì cả hai bài được công bố ngay trong cùng transaction; hết hạn thì cron công bố bài nào có. Công bố rồi thì không sửa được (`REVIEW_ALREADY_PUBLISHED`).
 - **Nhắc:** lúc chuyến hoàn tất, lúc bên kia viết lần đầu, và một lần 3 ngày trước hạn cho bên chưa viết.
 - **Điểm listing** (`ratingAvg`, `reviewCount`) tính lại từ các bài khách viết đã công bố mỗi khi có bài mới được công bố; điểm 6 tiêu chí tính lúc xem. Host trả lời công khai được một lần dưới mỗi bài của khách (`POST /host/reviews/:id/response`), không sửa.
-- Trang chỗ ở và hồ sơ chỉ đọc bài đã công bố (`GET /listings/:id/reviews`, `GET /users/:id/reviews?about=host|guest`).
+- Trang chỗ ở và hồ sơ chỉ đọc bài đã công bố và không bị admin ẩn (`PUBLIC_REVIEW_WHERE`; `GET /listings/:id/reviews`, `GET /users/:id/reviews?about=host|guest`).
 
 ### Thu nhập và payout giả lập
 
@@ -126,7 +127,7 @@ Mỗi hội thoại gồm một khách, một host và một listing, dùng chun
 - **Khi mất kết nối:** client tự kết nối lại và tải lại dữ liệu qua REST; trong lúc mất kết nối, trang hội thoại hỏi tin mới mỗi 15 giây. Proxy không chuyển được WebSocket thì client dùng long-polling.
 - **Email tin nhắn:** tin mới tạo một thông báo `NEW_MESSAGE` cho mỗi hội thoại (gộp số tin cho tới khi đọc). Email chỉ gửi khi thông báo vẫn chưa đọc sau `message.emailDelayMinutes` phút (mặc định 5, bảng `SystemSetting`), và mỗi chuỗi tin chưa đọc chỉ gửi một email; đang trò chuyện trực tiếp thì không có email nào.
 - **Ghi nhận phản hồi của host** (bảng `HostResponse`, dùng để tính tỷ lệ và thời gian phản hồi, xem [Chủ nhà siêu cấp và tỷ lệ phản hồi](#chủ-nhà-siêu-cấp-và-tỷ-lệ-phản-hồi)): tin hỏi đầu tiên của khách trong hội thoại, đóng khi host nhắn lại hoặc trả lời một yêu cầu đặt; và mỗi yêu cầu đặt phòng, đóng khi host chấp nhận hoặc từ chối.
-- **Khi deploy:** reverse proxy phải chuyển header `Upgrade` cho `/api/socket.io`, ví dụ với nginx:
+- **Khi deploy:** stack trong `deploy/` dùng Caddy, tự chuyển WebSocket. Dùng reverse proxy khác thì phải chuyển header `Upgrade` cho `/api/socket.io`, ví dụ với nginx:
 
   ```nginx
   map $http_upgrade $connection_upgrade {
@@ -144,7 +145,33 @@ Mỗi hội thoại gồm một khách, một host và một listing, dùng chun
   }
   ```
 
-- **Một instance API:** sự kiện realtime được phát trong tiến trình. Chạy nhiều instance thì cần adapter của socket.io (vd `@socket.io/postgres-adapter`) và sticky session cho long-polling (GĐ 7).
+- **Một instance API:** sự kiện realtime được phát trong tiến trình (giới hạn tần suất và cache cấu hình cũng nằm trong bộ nhớ), nên production chạy một instance. Muốn chạy nhiều instance thì cần adapter của socket.io (vd `@socket.io/postgres-adapter`), sticky session cho long-polling và chuyển giới hạn tần suất sang Redis.
+
+### Quản trị và báo cáo vi phạm
+
+Khu vực `/admin` (chỉ tài khoản `ADMIN`, kiểm tra bằng `AdminPolicy` ở API): tổng quan, duyệt chỗ ở, xác minh danh tính, booking, người dùng, báo cáo vi phạm, tiện nghi, cấu hình và nhật ký. Mọi thao tác của admin được ghi vào `AuditLog`.
+
+- **Tổng quan** (`GET /admin/dashboard?year=`): số user, listing, booking, việc đang chờ xử lý, và doanh thu phí theo tháng. Doanh thu là tổng `hostFeeAmount` của booking đã xác nhận, nhóm theo tháng của ngày nhận phòng (giờ Việt Nam). Tháng đã tới ngày nhận phòng tính là đã thu, còn lại là dự kiến.
+- **Báo cáo vi phạm:** người dùng đã đăng nhập báo cáo listing, người dùng khác, đánh giá hoặc tin nhắn (`POST /reports`, tối đa 10 lần/giờ). Mỗi người chỉ có một báo cáo đang mở cho mỗi đối tượng (partial unique index). Admin xử lý bằng một trong ba cách:
+  - **bỏ qua** (`dismiss`);
+  - **ẩn nội dung** (`hide-content`): listing bị đình chỉ; đánh giá và tin nhắn được đánh dấu `hiddenAt`;
+  - **khóa chủ nội dung** (`suspend-user`).
+
+  Xử lý một báo cáo là đóng mọi báo cáo đang mở của cùng đối tượng, trong một transaction có khóa dòng. Ẩn đánh giá thì điểm listing được tính lại. Ẩn tin nhắn thì hai bên thấy ngay qua sự kiện `message.updated`. Đánh giá và tin nhắn đã ẩn có thể hiện lại.
+- **Tiện nghi** (`/admin/amenities`): thêm, sửa (tên tiếng Việt và tiếng Anh, icon lucide), sắp xếp, ẩn, xóa. Chỉ xóa được tiện nghi chưa listing nào dùng (`AMENITY_IN_USE`) và nhóm đã rỗng. `db:seed` chỉ tạo tiện nghi còn thiếu, không ghi đè sửa đổi của admin.
+- **Nhật ký** (`GET /admin/audit-logs`): lọc theo hành động, loại đối tượng, người thực hiện, id đối tượng và khoảng ngày. Danh sách hành động là `AUDIT_ACTIONS` trong `packages/shared`; thêm hành động mới mà thiếu nhãn ở web thì TypeScript báo lỗi.
+
+### Log, giám sát và bảo mật
+
+- **Log:** khi `NODE_ENV=production`, API ghi log JSON và che các trường như mật khẩu, token, cookie. Mỗi request (trừ `/health`) ghi một dòng gồm method, đường dẫn không kèm query, status, thời gian, user, IP và `requestId`. Request id lấy từ header `X-Request-Id` của proxy hoặc tự sinh, và được trả lại trong response. Lỗi 5xx ghi kèm stack. Web ghi lỗi server dạng JSON (`apps/web/src/instrumentation.ts`).
+- **`/health`** kiểm tra PostgreSQL và kho ảnh (tối đa 3 giây), một phần hỏng thì trả 503.
+- **NestJS Observe:** chỉ bật khi có `OBSERVE_APP_KEY` và `OBSERVE_APP_SECRET` (chạy `npx @nestjs/observe link` trong `apps/api`). Không có khóa hoặc khi chạy test thì không gửi gì ra ngoài.
+- **Header bảo mật:**
+  - API: `app.useSecurityHeaders()`;
+  - web: `headers()` trong `next.config.ts` (`nosniff`, `Referrer-Policy`, chống nhúng iframe, `Permissions-Policy`);
+  - HSTS do reverse proxy đặt khi chạy HTTPS.
+- **Giới hạn tần suất theo IP thật:** Server Component chuyển tiếp `X-Forwarded-For` của request gốc khi gọi API, nên mỗi khách có lượt riêng thay vì dùng chung IP của server web. API chỉ tin proxy khai báo trong `TRUST_PROXY`.
+- **SEO:** `SITE_URL` (đọc lúc build) cho `metadataBase` và Open Graph. Có `robots.txt` chặn các trang riêng tư, và `sitemap.xml` gồm trang chủ, trang tìm kiếm và listing đang hiển thị (`GET /listings/sitemap`). Các trang riêng tư và trang đăng nhập có `noindex`.
 
 ## Cổng dịch vụ
 
@@ -174,7 +201,7 @@ Chạy ở gốc repo:
 | `pnpm test:e2e` | Test e2e của API với Postgres, MinIO, Mailpit thật (cần `pnpm infra:up` và đã migrate) |
 | `pnpm infra:up` / `pnpm infra:down` | Bật / tắt hạ tầng Docker |
 
-CI (`.github/workflows/ci.yml`) chạy lint, check-types, test, build và test e2e cho mỗi pull request và mỗi lần push lên `main`.
+CI (`.github/workflows/ci.yml`) chạy lint, check-types, test, build và test e2e cho mỗi pull request và mỗi lần push lên `main`. Job `docker` chạy song song: build ba image production và kiểm tra file compose.
 
 Database (`pnpm --filter @beeana/api <lệnh>`):
 
@@ -189,18 +216,26 @@ Database (`pnpm --filter @beeana/api <lệnh>`):
 | `admin:create` | Tạo tài khoản admin hoặc nâng một tài khoản có sẵn lên admin |
 | `superhost:evaluate` | Xét Chủ nhà siêu cấp ngay (sau `build`); `--date=` chọn ngày xét, `--host=` chỉ xét vài host |
 
+## Triển khai
+
+- **Image:**
+  - API: `apps/api/Dockerfile`, gồm target `runtime` và `tools` (migration, seed, `admin:create`);
+  - web: `apps/web/Dockerfile`, Next `standalone`.
+- **Stack production:** `deploy/docker-compose.prod.yml` (PostgreSQL, MinIO, migrate, API, web, Caddy với HTTPS tự động).
+- **Hướng dẫn:** cấu hình, chạy lần đầu, cập nhật, sao lưu và giám sát ở [docs/DEPLOY.md](docs/DEPLOY.md). Cả stack chạy thử được trên máy dev tại http://localhost:8080.
+
 ## Ghi chú kỹ thuật
 
 - **Prisma 7:** generator `prisma-client` sinh code vào `apps/api/src/generated/prisma` (không commit; được sinh lại tự động). URL kết nối nằm trong `apps/api/prisma.config.ts`, không nằm trong schema. Client bắt buộc dùng driver adapter `@prisma/adapter-pg`.
 - **Ràng buộc viết tay:** exclusion constraint chống đặt trùng (`Booking_no_overlap`) và các CHECK nằm ở cuối migration `*_init/migration.sql`, vì Prisma schema không biểu diễn được. Prisma không coi chúng là lệch schema, nên `db:migrate` sau này không xóa chúng.
 - **Partial unique index** (mỗi user chỉ có một hồ sơ xác minh đang chờ duyệt, một phương thức nhận tiền mặc định) khai báo ngay trong schema, dùng preview feature `partialIndexes`.
 - **MinIO:** Docker Hub đã gỡ image chính thức `minio/minio`. Bản cộng đồng ngừng phát hành từ 10/2025 và kho mã đã lưu trữ. Môi trường dev dùng bản build lại của Chainguard (`cgr.dev/chainguard/minio`). Code chỉ dùng API S3, nên đổi sang dịch vụ S3 khác chỉ cần đổi biến `S3_*`.
-- **Gọi API từ web:** trình duyệt gọi `<web>/api/*`, Next chuyển tiếp tới `API_URL` (rewrite trong `apps/web/next.config.ts`; khi deploy do reverse proxy làm). Nhờ vậy cookie phiên là cookie của chính trang web và không cần CORS. Server Component gọi thẳng `API_URL` và tự chuyển cookie phiên (`apps/web/src/lib/api/server.ts`).
+- **Gọi API từ web:** trình duyệt gọi `<web>/api/*`, Next chuyển tiếp tới `API_URL` (rewrite trong `apps/web/next.config.ts`; khi deploy do reverse proxy làm). Nhờ vậy cookie phiên là cookie của chính trang web và không cần CORS. Server Component gọi thẳng `API_URL` và tự chuyển cookie phiên cùng `X-Forwarded-For` (`apps/web/src/lib/api/server.ts`).
 - **Đăng nhập:** `@nestjs/authentication` với phiên lưu ở server (bảng `Session`, cookie `__Host-sid`), không dùng JWT, nên khóa tài khoản hay "đăng xuất khỏi mọi thiết bị" có hiệu lực ngay. Mọi route API mặc định phải đăng nhập (`@nestjs/authorization`); route công khai đánh dấu `@Public()`, route admin dùng `@Can(AdminPolicy, 'manageUsers')`.
 - **Trang cần đăng nhập ở web:** đọc phiên bằng `getCurrentUser()` / `requireUser()` (`apps/web/src/lib/auth/session.ts`) trong một component đặt dưới `<Suspense>`, vì Cache Components không cho đọc cookie ngoài `<Suspense>`.
 - **Lỗi API** luôn có dạng `{ "error": { "code", "message", "issues"? } }`. Mã lỗi (`ErrorCode`) nằm trong `packages/shared`, web dịch theo mã (`Errors` trong `apps/web/messages/vi.json`). Body được kiểm tra bằng schema zod: `@Body({ schema })`. Message lỗi của schema dùng chung là key dịch (`ValidationMessage`), web dịch qua namespace `Validation`.
 - **Tiền** lưu bằng `BigInt` (VND). Khi trả JSON, API đổi sang số; nếu vượt quá `Number.MAX_SAFE_INTEGER` thì báo lỗi, không làm tròn ngầm.
-- **Upload file:** trình duyệt PUT thẳng lên MinIO bằng URL ký sẵn (`signedUpload`), không đi qua API. Bucket `beeana-public` cho phép đọc công khai, còn bucket `beeana-private` chỉ đọc được qua URL ký có hạn (`signedUrl`).
+- **Upload file:** trình duyệt PUT thẳng lên MinIO bằng URL ký sẵn (`signedUpload`), không đi qua API. Bucket `beeana-public` cho phép đọc công khai (production chỉ cho đọc từng ảnh, không liệt kê được bucket), còn bucket `beeana-private` chỉ đọc được qua URL ký có hạn (`signedUrl`).
 - **Tìm kiếm và riêng tư vị trí:** API công khai (`/listings/search`, `/listings/:id`, lịch trống, báo giá, wishlist chia sẻ) chỉ trả listing `PUBLISHED` của host còn hoạt động, và không bao giờ trả tọa độ thật, địa chỉ hay `osmPlaceId`. Lọc theo khung bản đồ chạy trên tọa độ gần đúng (lệch 150–400 m) để không dò được vị trí thật. Lịch công khai chỉ cho biết ngày còn trống hay không, không phân biệt ngày host chặn với ngày đã có khách.
 - **Tính giá** (`apps/api/src/pricing/`): tổng giá từng đêm (giá riêng của ngày nếu có, không thì giá cơ bản), trừ đi **một** mức giảm cao nhất trong các mức đủ điều kiện (tuần, tháng, khai trương). Tìm kiếm, trang chi tiết và đặt phòng (GĐ 4) dùng chung module này. Ngưỡng và tỷ lệ đọc từ bảng `SystemSetting`, cache 60 giây.
 - **Hội thoại và đã đọc:** mỗi cặp (listing, khách) có đúng một hội thoại (unique `[listingId, guestId]`, tạo bằng `INSERT … ON CONFLICT DO NOTHING` rồi khóa dòng). Gửi tin và đánh dấu đã đọc đều khóa dòng `Conversation` rồi mới lấy thời điểm, nên thứ tự tin và mốc "đã đọc" không bị lệch khi hai bên thao tác cùng lúc; luồng đặt phòng khóa `Booking` trước rồi mới tới `Conversation`. Chưa đọc là tin cuối của bên kia (`lastGuestMessageAt` / `lastHostMessageAt`) mới hơn mốc đọc của mình. Giai đoạn của hội thoại (đang hỏi, chờ duyệt, sắp tới, đang ở, đã qua, đã hủy) tính lúc truy vấn từ booking liên quan nhất, không lưu, vì nó đổi theo thời gian mà không có sự kiện nào.

@@ -19,8 +19,8 @@
 | 3 | Khách tìm và xem | G1, G2, G3, G6 | M | Xong |
 | 4 | Đặt phòng & thanh toán giả lập | G4, G5, H4, C4, A5 | L | Xong. Mốc **MVP lõi** |
 | 5 | Nhắn tin | G7, H5 | M | Xong |
-| 6 | Sau chuyến đi & thu nhập | G8, H6, H7, H8 | M | Xong, chờ review. Mốc **MVP đầy đủ** |
-| 7 | Quản trị & sẵn sàng ra mắt | A1, A4, A6, A7, C7 | M | |
+| 6 | Sau chuyến đi & thu nhập | G8, H6, H7, H8 | M | Xong. Mốc **MVP đầy đủ** |
+| 7 | Quản trị & sẵn sàng ra mắt | A1, A4, A6, A7, A9, C7 | M | Xong, chờ review |
 
 Monorepo, Prisma schema và hạ tầng dev đã xong ở bước scaffold, trước GĐ 0.
 
@@ -140,7 +140,7 @@ Làm sau đặt phòng vì tin nhắn hệ thống phải gắn vào các sự k
 
 **Mốc "MVP đầy đủ":** có đủ toàn bộ tính năng phía khách và phía host trong FEATURES.md.
 
-## GĐ 7 — Quản trị & sẵn sàng ra mắt: A1, A4, A6, A7, C7 (M)
+## GĐ 7 — Quản trị & sẵn sàng ra mắt: A1, A4, A6, A7, A9, C7 (M)
 
 - **Admin:** dashboard, giao diện quản lý tiện nghi, giao diện cấu hình hệ thống, xử lý báo cáo vi phạm, xem audit log.
 - **Người dùng:** gửi báo cáo vi phạm.
@@ -150,3 +150,11 @@ Làm sau đặt phòng vì tin nhắn hệ thống phải gắn vào các sự k
 **Xong khi:** admin vận hành được mà không phải đụng vào database, và bản production chạy được.
 
 Tiện nghi và cấu hình hệ thống để giao diện admin đến GĐ 7, vì seed đã nạp sẵn dữ liệu nên các giai đoạn trước vẫn chạy được.
+
+**Đã chốt khi làm:**
+- **Lưu trữ:** giữ MinIO tự host (bản Chainguard).
+- **Production:** chưa chọn nơi chạy. Đã có image, stack Docker Compose + Caddy và hướng dẫn trong [DEPLOY.md](DEPLOY.md), và cả stack đã chạy thử trên máy dev. Deploy thật làm khi chọn xong máy chủ và tên miền.
+- **Quy tắc hủy:** chép vào từng booking lúc đặt, nên admin sửa chính sách chỉ áp cho booking mới.
+- **Giám sát:** log JSON và NestJS Observe (chỉ gửi dữ liệu khi có khóa).
+- **Quy mô:** chạy một instance API.
+- **Báo cáo vi phạm:** xử lý một báo cáo là đóng mọi báo cáo đang mở của cùng đối tượng.
