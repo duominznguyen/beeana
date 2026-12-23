@@ -38,6 +38,8 @@ Mỗi tính năng có mã để tiện trao đổi: **C** = chung, **G** = khác
 
 ### C2. Hồ sơ người dùng
 Avatar, tên, giới thiệu, ngày tham gia, huy hiệu "Đã xác minh danh tính", huy hiệu Superhost (với host), đánh giá đã nhận.
+- Với người từng làm host: số chỗ ở đang đón khách, điểm trung bình và số đánh giá từ khách, tỷ lệ và thời gian phản hồi 30 ngày gần nhất, danh sách đánh giá từ khách (kèm lời trả lời).
+- Đánh giá host viết về người đó khi làm khách.
 
 ### C3. Chuyển chế độ
 Chuyển qua lại Khách ↔ Host trên cùng một tài khoản.
@@ -48,7 +50,9 @@ Có thông báo trong app (biểu tượng chuông) và qua email. Gửi khi:
 - có tin nhắn mới. Mỗi hội thoại chỉ có một thông báo (gộp số tin) cho tới khi đọc; email chỉ gửi nếu sau 5 phút vẫn chưa đọc, mỗi chuỗi tin chưa đọc một email;
 - có kết quả duyệt listing;
 - có kết quả xác minh danh tính. Khi được duyệt, thông báo kèm link quay lại trang đặt phòng đang dở, giữ nguyên listing, ngày và số khách;
-- cần nhắc viết đánh giá.
+- cần nhắc viết đánh giá (lúc chuyến kết thúc, lúc bên kia đã viết, 3 ngày trước hạn), và khi đánh giá về mình được công bố;
+- payout đã được chi;
+- kết quả xét Superhost thay đổi (được cấp hoặc bị gỡ huy hiệu).
 
 ### C5. Upload ảnh
 Upload thẳng lên MinIO bằng presigned URL.
@@ -109,8 +113,8 @@ Người dùng báo cáo được listing, người dùng khác, đánh giá ho�
 - Tiện nghi, chi tiết phòng ngủ và giường.
 - Lịch trống, nội quy, giờ check-in/out, chính sách hủy.
 - Vị trí **gần đúng** (vòng tròn trên bản đồ). Địa chỉ chính xác chỉ hiện sau khi booking được xác nhận.
-- Thẻ thông tin host: Superhost, đã xác minh, tỷ lệ phản hồi, nút nhắn tin.
-- Đánh giá: điểm tổng và điểm trung bình theo 6 tiêu chí (sạch sẽ, chính xác, giao tiếp, vị trí, nhận phòng, giá trị).
+- Thẻ thông tin host: Superhost, đã xác minh, tỷ lệ và thời gian phản hồi (30 ngày gần nhất, ẩn khi chưa có lượt nào), nút nhắn tin.
+- Đánh giá: điểm tổng và điểm trung bình theo 6 tiêu chí (sạch sẽ, chính xác, giao tiếp, vị trí, nhận phòng, giá trị); danh sách bài đã công bố, mới nhất trước, kèm lời trả lời của host.
 
 ### G4. Đặt phòng & thanh toán giả lập
 - Bảng giá chi tiết: số đêm × giá, mức giảm được áp dụng, tổng tiền. **Không có phí dịch vụ phía khách.**
@@ -141,9 +145,15 @@ Người dùng báo cáo được listing, người dùng khác, đánh giá ho�
 - Listing bị ẩn sau khi đã có hội thoại thì hai bên vẫn nhắn tiếp được.
 
 ### G8. Đánh giá hai chiều
-- Sau check-out, hai bên có 14 ngày để viết đánh giá.
-- Khách chấm 6 tiêu chí và viết nhận xét; host đánh giá khách.
-- Đánh giá **bị ẩn cho đến khi cả hai bên đã viết hoặc hết hạn**.
+- Sau check-out (khi chuyến chuyển sang "đã hoàn thành"), hai bên có 14 ngày để viết đánh giá. Hạn được chốt lúc chuyến hoàn thành.
+- Khách chấm điểm tổng, 6 tiêu chí và viết nhận xét; host chấm điểm tổng và viết nhận xét về khách. Tối đa 1000 ký tự.
+- Đánh giá **bị ẩn cho đến khi cả hai bên đã viết hoặc hết hạn**. Trong lúc chờ, mỗi bên chỉ biết bên kia đã viết hay chưa.
+- Mỗi bên sửa được bài của mình cho tới khi công bố; công bố rồi thì khóa.
+- Bên thứ hai gửi bài thì cả hai bài được công bố cùng lúc; hết hạn thì bài nào đã viết được công bố.
+- Nhắc viết đánh giá: lúc chuyến kết thúc, khi bên kia vừa viết ("viết để xem đánh giá về bạn"), và một lần 3 ngày trước hạn cho bên chưa viết.
+- Host trả lời công khai được một lần dưới bài của khách, không sửa.
+- Điểm listing là trung bình điểm tổng các bài khách viết đã công bố, cập nhật mỗi khi có bài mới được công bố.
+- Danh sách chuyến đi có nhãn "Viết đánh giá" cho chuyến còn hạn mà khách chưa viết.
 
 ---
 
@@ -190,19 +200,25 @@ Giao diện phía host của hệ thống nhắn tin (G7), lọc theo trạng th
 - Giai đoạn tính theo booking liên quan nhất giữa khách và listing (yêu cầu đang chờ, rồi kỳ ở đã xác nhận còn hiệu lực gần nhất, rồi booking mới nhất): **đang hỏi** (chưa có booking), **chờ duyệt**, **sắp tới**, **đang ở**, **đã qua**, **đã hủy** (bị hủy, từ chối hoặc hết hạn).
 
 ### H6. Today / Dashboard
-Check-in và check-out hôm nay và sắp tới, khách đang ở, yêu cầu chờ duyệt, việc cần làm (ví dụ đánh giá chưa viết).
+- Việc cần làm: nhắc xác minh email/danh tính, nhắc thêm tài khoản nhận tiền (kèm số tiền đang bị giữ), yêu cầu đặt phòng chờ trả lời.
+- Đặt phòng theo ngày (giờ Việt Nam), mỗi tab tối đa 10 mục kèm tổng số: trả phòng hôm nay, đang đón khách, sắp đến (nhận phòng hôm nay hoặc ngày mai), sắp tới (30 ngày tới), khách cần đánh giá (còn hạn, hạn gần nhất trước). Mặc định mở tab đầu tiên có việc.
+- Tiến độ Superhost theo số liệu 12 tháng tới hôm nay: từng tiêu chí, số hiện tại, mức cần đạt, ngày xét kế tiếp, kết quả lần xét gần nhất.
+- Các chỗ ở của host.
 
 ### H7. Thu nhập
-- Doanh thu theo tháng/năm và theo listing.
-- Khoản đã nhận và sắp nhận, lịch sử payout (giả lập).
-- Quản lý phương thức nhận tiền (thông tin tài khoản ngân hàng).
+- Doanh thu theo năm: tổng đã nhận, sắp nhận, đang giữ; biểu đồ theo tháng (đã nhận và sắp nhận, kèm bảng số); theo listing. Đã nhận tính theo ngày chi, sắp nhận theo ngày dự kiến chi, giờ Việt Nam.
+- Khoản sắp nhận và lịch sử payout (giả lập).
+- Payout tạo khoảng 24h sau giờ nhận phòng cho booking đã xác nhận/đã ở, hoặc khách hủy mà host vẫn được giữ một phần; chi vào tài khoản mặc định. Chưa có tài khoản thì khoản tới hạn được giữ lại, thêm tài khoản là chi ngay.
+- Quản lý phương thức nhận tiền (tài khoản ngân hàng): tối đa 5, một tài khoản mặc định. Giả lập nên chỉ lưu tên ngân hàng, chủ tài khoản và 4 số cuối.
 
 ### H8. Superhost
-Tự xét mỗi quý, dựa trên dữ liệu 12 tháng gần nhất. Tiêu chí:
-- điểm đánh giá trung bình ≥ 4.8;
-- đủ số chuyến tối thiểu;
-- tỷ lệ hủy < 1%;
-- tỷ lệ phản hồi tin nhắn ≥ 90%. Tính trên tin hỏi đầu tiên của khách trong mỗi hội thoại (đã phản hồi khi host nhắn lại, hoặc trả lời một yêu cầu đặt trong hội thoại đó) và trên mỗi yêu cầu đặt phòng (đã phản hồi khi host chấp nhận hoặc từ chối).
+Tự xét lúc 00:00 ngày đầu mỗi quý (giờ Việt Nam), dựa trên dữ liệu 12 tháng trước ngày xét. Tiêu chí:
+- điểm trung bình các đánh giá khách viết được công bố trong kỳ ≥ 4.8;
+- ít nhất 10 chuyến hoàn tất (theo ngày trả phòng), hoặc ít nhất 3 chuyến với tổng 100 đêm;
+- tỷ lệ hủy < 1% (booking host hủy trong kỳ trên booking được xác nhận trong kỳ);
+- tỷ lệ phản hồi tin nhắn ≥ 90%. Tính trên tin hỏi đầu tiên của khách trong mỗi hội thoại (đã phản hồi khi host nhắn lại, hoặc trả lời một yêu cầu đặt trong hội thoại đó) và trên mỗi yêu cầu đặt phòng (đã phản hồi khi host chấp nhận hoặc từ chối). "Đã phản hồi" là trả lời trong 24 giờ; bỏ qua lượt chưa quá 24 giờ mà chưa trả lời, và yêu cầu đặt khách tự rút trước khi tròn 24 giờ. Không có lượt nào thì coi như đạt.
+
+Đạt đủ thì được cấp huy hiệu, không đạt thì bị gỡ; host được báo khi trạng thái đổi. Mỗi kỳ chỉ xét một lần. Thời gian phản hồi hiển thị là trung vị, chia 4 mức: trong một giờ, vài giờ (≤ 12 giờ), một ngày, vài ngày.
 
 ---
 
@@ -246,6 +262,7 @@ Hàng đợi hồ sơ; xem ảnh giấy tờ và selfie cạnh nhau; duyệt ho�
 | Giữ lịch khi khách đang ở bước thanh toán (Instant Book) | 15 phút, quá hạn thì nhả lịch |
 | Hạn viết đánh giá | 14 ngày sau check-out |
 | Payout giả lập | khoảng 24h sau check-in |
+| Tiêu chí Superhost | điểm ≥ 4.8; ≥ 10 chuyến hoặc ≥ 3 chuyến và 100 đêm; hủy < 1%; phản hồi ≥ 90% |
 | Giảm giá theo tuần | từ 7 đêm trở lên |
 | Giảm giá theo tháng | từ 28 đêm trở lên |
 | Khuyến mãi khai trương | giảm 20% cho 3 booking đầu tiên |

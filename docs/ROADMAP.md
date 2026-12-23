@@ -1,6 +1,6 @@
 # Beeana — Lộ trình MVP
 
-> Cập nhật: 2026-12-19 · Đặc tả tính năng: [FEATURES.md](FEATURES.md). Các mã C/G/H/A tham chiếu tới file đó.
+> Cập nhật: 2026-12-23 · Đặc tả tính năng: [FEATURES.md](FEATURES.md). Các mã C/G/H/A tham chiếu tới file đó.
 
 ## Nguyên tắc
 
@@ -18,8 +18,8 @@
 | 2 | Host đăng listing | C5, C8, H1, H2, H3, A3, A8 | L | Xong |
 | 3 | Khách tìm và xem | G1, G2, G3, G6 | M | Xong |
 | 4 | Đặt phòng & thanh toán giả lập | G4, G5, H4, C4, A5 | L | Xong. Mốc **MVP lõi** |
-| 5 | Nhắn tin | G7, H5 | M | Xong, chờ review |
-| 6 | Sau chuyến đi & thu nhập | G8, H6, H7, H8 | M | Mốc **MVP đầy đủ** |
+| 5 | Nhắn tin | G7, H5 | M | Xong |
+| 6 | Sau chuyến đi & thu nhập | G8, H6, H7, H8 | M | Xong, chờ review. Mốc **MVP đầy đủ** |
 | 7 | Quản trị & sẵn sàng ra mắt | A1, A4, A6, A7, C7 | M | |
 
 Monorepo, Prisma schema và hạ tầng dev đã xong ở bước scaffold, trước GĐ 0.
@@ -135,6 +135,8 @@ Làm sau đặt phòng vì tin nhắn hệ thống phải gắn vào các sự k
 **Xong khi:**
 - Sau check-out cả hai bên đánh giá, và hai đánh giá hiện ra cùng lúc.
 - Host thấy khoản payout chuyển sang `PAID`.
+
+**Đã chốt khi làm:** đánh giá sửa được cho tới khi công bố; host trả lời công khai một lần dưới bài của khách; payout tới hạn mà host chưa có tài khoản nhận tiền thì giữ lại, thêm tài khoản là chi ngay; tỷ lệ và thời gian phản hồi hiển thị tính trên 30 ngày gần nhất (xét Superhost vẫn dùng 12 tháng).
 
 **Mốc "MVP đầy đủ":** có đủ toàn bộ tính năng phía khách và phía host trong FEATURES.md.
 

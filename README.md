@@ -44,7 +44,9 @@ pnpm --filter @beeana/api db:seed:demo            # tạo (hoặc tạo lại) d
 pnpm --filter @beeana/api db:seed:demo --remove   # gỡ hết dữ liệu demo
 ```
 
-Lệnh tạo vài host demo (email `@demo.beeana.local`, không có mật khẩu nên không đăng nhập được) và khoảng 16 listing đã xuất bản ở Đà Lạt, Hội An, Hà Nội, TP.HCM, Nha Trang, Sa Pa, kèm giá cuối tuần, ngày bị chặn và giảm giá tuần/tháng. Ảnh là hình vẽ tự sinh, upload lên MinIO. Cần chạy `db:seed` trước; chạy lại thì dữ liệu demo cũ bị thay bằng bộ mới. Không chạy được khi `NODE_ENV=production`.
+Lệnh tạo vài host và khách demo (email `@demo.beeana.local`, không có mật khẩu nên không đăng nhập được) và khoảng 16 listing đã xuất bản ở Đà Lạt, Hội An, Hà Nội, TP.HCM, Nha Trang, Sa Pa, kèm giá cuối tuần, ngày bị chặn và giảm giá tuần/tháng. Mỗi listing có 3–6 chuyến đã hoàn tất trong 12 tháng qua, với đánh giá hai chiều đã công bố (vài bài có lời trả lời của host), payout đã chi và một tin hỏi host đã trả lời, nên trang chỗ ở, hồ sơ và tỷ lệ phản hồi có sẵn dữ liệu. Ảnh là hình vẽ tự sinh, upload lên MinIO. Cần chạy `db:seed` trước; chạy lại thì dữ liệu demo cũ (kể cả mọi booking trên listing demo) bị thay bằng bộ mới. Không chạy được khi `NODE_ENV=production`.
+
+Host demo "Minh" được gắn sẵn huy hiệu Chủ nhà siêu cấp; lần xét đầu quý tiếp theo sẽ giữ hoặc gỡ huy hiệu theo số liệu thật của host này.
 
 ### Đăng nhập Google (tùy chọn)
 
@@ -76,19 +78,45 @@ Chưa nối cổng thanh toán thật, không có tiền thật nào được ch
 
 Khách cần email đã xác minh và danh tính đã được duyệt mới đặt được. Mọi lệnh gửi tới cổng (giữ, thu, nhả, hoàn tiền) đi qua interface `PaymentProvider` (`apps/api/src/payments/`); hiện chỉ có `MockPaymentProvider`. Thời hạn giữ lịch, thời hạn host trả lời, phí host và bảng chính sách hủy đọc từ bảng `SystemSetting` (`booking.*`, `cancellation.policies`), giá trị mặc định nằm ở `apps/api/src/settings/setting-defaults.ts`.
 
+### Đánh giá
+
+Khi chuyến đi chuyển sang `COMPLETED`, booking được đặt hạn viết đánh giá `reviewDeadlineAt` (`review.windowDays`, mặc định 14 ngày, cố định lúc hoàn tất) và cả hai bên nhận lời nhắc. Khách chấm điểm tổng, 6 tiêu chí và viết nhận xét (`PUT /trips/:id/review`); host chấm điểm tổng và nhận xét về khách (`PUT /host/reservations/:id/review`).
+
+- **Ẩn tới khi công bố:** mỗi bên sửa được bài của mình cho tới khi công bố, chỉ biết bên kia "đã viết". Bên thứ hai gửi bài thì cả hai bài được công bố ngay trong cùng transaction; hết hạn thì cron công bố bài nào có. Công bố rồi thì không sửa được (`REVIEW_ALREADY_PUBLISHED`).
+- **Nhắc:** lúc chuyến hoàn tất, lúc bên kia viết lần đầu, và một lần 3 ngày trước hạn cho bên chưa viết.
+- **Điểm listing** (`ratingAvg`, `reviewCount`) tính lại từ các bài khách viết đã công bố mỗi khi có bài mới được công bố; điểm 6 tiêu chí tính lúc xem. Host trả lời công khai được một lần dưới mỗi bài của khách (`POST /host/reviews/:id/response`), không sửa.
+- Trang chỗ ở và hồ sơ chỉ đọc bài đã công bố (`GET /listings/:id/reviews`, `GET /users/:id/reviews?about=host|guest`).
+
+### Thu nhập và payout giả lập
+
+Không có tiền thật nào được chuyển. `payout.delayHoursAfterCheckIn` giờ (mặc định 24) sau giờ nhận phòng, cron tạo một `Payout` `SCHEDULED` cho booking đã xác nhận, đã ở, hoặc khách hủy mà host vẫn được giữ một phần (số tiền là `hostPayout` đã chốt, vì sau giờ nhận phòng không hủy được nữa). Khoản tới hạn được chi (`PAID`) vào tài khoản nhận tiền mặc định của host, kèm thông báo và email; tên ngân hàng và 4 số cuối được chụp lại vào payout để lịch sử còn nguyên khi tài khoản bị xóa.
+
+- **Chưa có tài khoản nhận tiền:** khoản tới hạn được giữ ở `SCHEDULED`; trang Thu nhập và trang Hôm nay nhắc host. Thêm tài khoản đầu tiên thì các khoản đang giữ được chi ngay.
+- **Tài khoản nhận tiền** (`/host/payout-methods`): chỉ lưu tên ngân hàng, chủ tài khoản và 4 số cuối; tối đa 5; tài khoản đầu tiên là mặc định; xóa tài khoản mặc định thì tài khoản mới nhất còn lại thành mặc định.
+- **Báo cáo** (`GET /host/earnings?year=`): đã nhận nhóm theo ngày chi, sắp nhận theo ngày dự kiến chi, cùng theo giờ Việt Nam; kèm theo listing, các khoản sắp nhận và lịch sử chi (`GET /host/payouts`).
+
+### Chủ nhà siêu cấp và tỷ lệ phản hồi
+
+- **Tỷ lệ và thời gian phản hồi** tính từ bảng `HostResponse` (ghi từ GĐ 5): chỉ tính lượt đã ngã ngũ (host đã trả lời, hoặc đã quá 24 giờ), bỏ yêu cầu đặt mà khách rút trước khi tròn 24 giờ; "đã phản hồi" là trả lời trong 24 giờ; thời gian là trung vị, chia 4 mức (trong một giờ, vài giờ, một ngày, vài ngày). Trang chỗ ở và hồ sơ hiện số liệu 30 ngày gần nhất, không có lượt nào thì ẩn.
+- **Xét Chủ nhà siêu cấp** lúc 00:00 ngày đầu mỗi quý (giờ Việt Nam) trên 12 tháng trước đó, với tiêu chí `superhost.criteria`: điểm trung bình bài khách viết được công bố trong kỳ, số chuyến hoàn tất (theo ngày trả phòng) và số đêm, tỷ lệ host hủy trên số booking được xác nhận trong kỳ, tỷ lệ phản hồi (không có lượt nào thì coi như đạt). Mỗi kỳ ghi một `SuperhostEvaluation` cho mỗi host (unique `[hostId, periodEnd]`, chạy lại không ghi trùng), cập nhật huy hiệu và báo host khi trạng thái đổi. Trang Hôm nay hiện tiến độ theo số liệu 12 tháng tới hôm nay (`GET /host/superhost`).
+- **Chạy tay:** `pnpm --filter @beeana/api build` rồi `pnpm --filter @beeana/api superhost:evaluate [--date=2027-01-01] [--host=<user id>]`. Script chạy trên bản build (không dùng `tsx`) vì DI của Nest cần decorator metadata mà `tsx` không sinh.
+
 ### Việc định kỳ (cron)
 
 API chạy cron ngay trong tiến trình (`@nestjs/schedule`, các file `*.jobs.ts` trong `apps/api/src`):
 
 - **Mỗi phút:** hết hạn booking chưa thanh toán đã quá hạn giữ lịch, và yêu cầu đặt phòng host chưa trả lời quá 24 giờ (nhả khoản giữ, báo cho cả hai bên).
 - **Mỗi phút:** gửi email tin nhắn đã tới hạn mà người nhận vẫn chưa đọc (xem [Nhắn tin và realtime](#nhắn-tin-và-realtime)).
-- **Mỗi giờ:** chuyển đặt phòng đã qua giờ trả phòng sang `COMPLETED`.
+- **Mỗi giờ:** chuyển đặt phòng đã qua giờ trả phòng sang `COMPLETED` (đặt hạn đánh giá, nhắc hai bên viết đánh giá).
+- **Mỗi giờ:** công bố đánh giá của các chuyến đã hết hạn viết, và nhắc lần cuối 3 ngày trước hạn (xem [Đánh giá](#đánh-giá)).
+- **Mỗi 10 phút:** lên lịch và chi payout tới hạn (xem [Thu nhập và payout giả lập](#thu-nhập-và-payout-giả-lập)).
+- **00:00 ngày đầu mỗi quý** (giờ Việt Nam): xét Chủ nhà siêu cấp.
 
 Mỗi job chọn dòng bằng `FOR UPDATE SKIP LOCKED`, nên chạy nhiều instance API cũng không xử lý trùng. Tắt bằng `CRON_ENABLED=false` trong `apps/api/.env`; test e2e tắt sẵn và gọi thẳng các hàm của job.
 
 ### Thông báo
 
-Sự kiện đặt phòng (đặt mới, yêu cầu mới, chấp nhận, từ chối, hết hạn, hủy), kết quả xác minh danh tính và kết quả duyệt listing tạo thông báo trong app (chuông ở header, trang `/notifications`) kèm email. Thông báo được ghi trong cùng transaction với thay đổi trạng thái; email gửi sau khi commit, gửi lỗi thì chỉ ghi log, không làm hỏng thao tác. Web dựng câu chữ và đường dẫn từ `type` + `data` (namespace `Notifications`), nên đổi lời văn không cần sửa dữ liệu đã lưu. Chuông cập nhật realtime (sự kiện `notifications.changed`), và vẫn tải lại số chưa đọc mỗi 5 phút, khi tab được focus và khi kết nối lại, phòng khi realtime không tới.
+Sự kiện đặt phòng (đặt mới, yêu cầu mới, chấp nhận, từ chối, hết hạn, hủy), kết quả xác minh danh tính, kết quả duyệt listing, nhắc viết đánh giá, đánh giá được công bố, payout đã chi và kết quả xét Chủ nhà siêu cấp tạo thông báo trong app (chuông ở header, trang `/notifications`) kèm email. Thông báo được ghi trong cùng transaction với thay đổi trạng thái; email gửi sau khi commit, gửi lỗi thì chỉ ghi log, không làm hỏng thao tác. Web dựng câu chữ và đường dẫn từ `type` + `data` (namespace `Notifications`), nên đổi lời văn không cần sửa dữ liệu đã lưu. Chuông cập nhật realtime (sự kiện `notifications.changed`), và vẫn tải lại số chưa đọc mỗi 5 phút, khi tab được focus và khi kết nối lại, phòng khi realtime không tới.
 
 ### Nhắn tin và realtime
 
@@ -97,7 +125,7 @@ Mỗi hội thoại gồm một khách, một host và một listing, dùng chun
 - **Realtime:** socket.io gắn vào API ở đường dẫn `/socket.io` (`apps/api/src/realtime/`). Trình duyệt kết nối `/api/socket.io` trên chính trang web, đi qua rewrite `/api` như mọi request khác (Next 16 chuyển tiếp cả WebSocket, cả `next dev` lẫn `next start`). Bắt tay được xác thực bằng cookie phiên; origin lạ thì cookie bị bỏ qua và kết nối bị từ chối. Socket chỉ nhận sự kiện (`message.created`, `conversation.read`, `notifications.changed`), mọi thao tác ghi đi qua REST. Đăng xuất, đăng xuất mọi thiết bị, đặt lại mật khẩu và khóa tài khoản ngắt socket ngay.
 - **Khi mất kết nối:** client tự kết nối lại và tải lại dữ liệu qua REST; trong lúc mất kết nối, trang hội thoại hỏi tin mới mỗi 15 giây. Proxy không chuyển được WebSocket thì client dùng long-polling.
 - **Email tin nhắn:** tin mới tạo một thông báo `NEW_MESSAGE` cho mỗi hội thoại (gộp số tin cho tới khi đọc). Email chỉ gửi khi thông báo vẫn chưa đọc sau `message.emailDelayMinutes` phút (mặc định 5, bảng `SystemSetting`), và mỗi chuỗi tin chưa đọc chỉ gửi một email; đang trò chuyện trực tiếp thì không có email nào.
-- **Ghi nhận phản hồi của host** (bảng `HostResponse`, để GĐ 6 tính tỷ lệ và thời gian phản hồi): tin hỏi đầu tiên của khách trong hội thoại, đóng khi host nhắn lại hoặc trả lời một yêu cầu đặt; và mỗi yêu cầu đặt phòng, đóng khi host chấp nhận hoặc từ chối.
+- **Ghi nhận phản hồi của host** (bảng `HostResponse`, dùng để tính tỷ lệ và thời gian phản hồi, xem [Chủ nhà siêu cấp và tỷ lệ phản hồi](#chủ-nhà-siêu-cấp-và-tỷ-lệ-phản-hồi)): tin hỏi đầu tiên của khách trong hội thoại, đóng khi host nhắn lại hoặc trả lời một yêu cầu đặt; và mỗi yêu cầu đặt phòng, đóng khi host chấp nhận hoặc từ chối.
 - **Khi deploy:** reverse proxy phải chuyển header `Upgrade` cho `/api/socket.io`, ví dụ với nginx:
 
   ```nginx
@@ -159,6 +187,7 @@ Database (`pnpm --filter @beeana/api <lệnh>`):
 | `db:reset` | Xóa sạch database, chạy lại migration và seed |
 | `db:studio` | Mở Prisma Studio |
 | `admin:create` | Tạo tài khoản admin hoặc nâng một tài khoản có sẵn lên admin |
+| `superhost:evaluate` | Xét Chủ nhà siêu cấp ngay (sau `build`); `--date=` chọn ngày xét, `--host=` chỉ xét vài host |
 
 ## Ghi chú kỹ thuật
 
@@ -176,6 +205,7 @@ Database (`pnpm --filter @beeana/api <lệnh>`):
 - **Tính giá** (`apps/api/src/pricing/`): tổng giá từng đêm (giá riêng của ngày nếu có, không thì giá cơ bản), trừ đi **một** mức giảm cao nhất trong các mức đủ điều kiện (tuần, tháng, khai trương). Tìm kiếm, trang chi tiết và đặt phòng (GĐ 4) dùng chung module này. Ngưỡng và tỷ lệ đọc từ bảng `SystemSetting`, cache 60 giây.
 - **Hội thoại và đã đọc:** mỗi cặp (listing, khách) có đúng một hội thoại (unique `[listingId, guestId]`, tạo bằng `INSERT … ON CONFLICT DO NOTHING` rồi khóa dòng). Gửi tin và đánh dấu đã đọc đều khóa dòng `Conversation` rồi mới lấy thời điểm, nên thứ tự tin và mốc "đã đọc" không bị lệch khi hai bên thao tác cùng lúc; luồng đặt phòng khóa `Booking` trước rồi mới tới `Conversation`. Chưa đọc là tin cuối của bên kia (`lastGuestMessageAt` / `lastHostMessageAt`) mới hơn mốc đọc của mình. Giai đoạn của hội thoại (đang hỏi, chờ duyệt, sắp tới, đang ở, đã qua, đã hủy) tính lúc truy vấn từ booking liên quan nhất, không lưu, vì nó đổi theo thời gian mà không có sự kiện nào.
 - **Chống đặt trùng:** `POST /bookings` khóa dòng listing (`FOR UPDATE`) rồi mới kiểm tra lịch, nên hai khách đặt cùng ngày thì chỉ một người thành công, người kia nhận `LISTING_DATES_UNAVAILABLE`. Exclusion constraint `Booking_no_overlap` là lưới an toàn cuối cùng. Mọi chuyển trạng thái booking (host chấp nhận, cron hết hạn, khách hủy...) khóa dòng `Booking` rồi đọc lại trạng thái; bên đến sau nhận `BOOKING_STATUS_CONFLICT`. Mỗi chuyển trạng thái ghi một dòng `AuditLog` (`entityType: 'Booking'`), dùng làm dòng thời gian ở trang admin.
+- **Đánh giá và payout không lệch khi chạy song song:** viết đánh giá và cron công bố đều khóa dòng `Booking` trước, nên hai bên gửi cùng lúc hay cron chạy cùng lúc với người viết thì vẫn công bố đúng một lần; tính lại điểm listing khóa thêm dòng `Listing` (thứ tự Booking → Listing). Payout có `bookingId` unique, cron chọn dòng bằng `FOR UPDATE SKIP LOCKED` và chỉ đổi `SCHEDULED → PAID` có điều kiện, nên không chi trùng.
 - **URL trang tìm kiếm** là nguồn sự thật: đổi bộ lọc hay trang thì thêm một mục lịch sử (nút Back quay lại được), kéo bản đồ thì chỉ thay URL hiện tại. Bản đồ phân biệt lần di chuyển do code (fit theo điểm đến) với lần do người dùng kéo, và chờ người dùng dừng tay 350 ms mới tải lại kết quả.
 - **Xuất bản listing:** listing chỉ `PUBLISHED` khi admin đã duyệt **và** host đã xác minh danh tính; duyệt cái nào sau thì thao tác đó chuyển listing sang `PUBLISHED`. Mọi transaction có thể xuất bản đều khóa dòng `User` của host trước rồi mới khóa listing (`apps/api/src/listings/listing-locks.ts`), nên hai admin duyệt song song không bỏ sót listing nào. Listing đã duyệt thì host sửa được ngay, không phải duyệt lại; đang chờ duyệt hoặc bị đình chỉ thì không sửa được.
 - **Ảnh xác minh danh tính** nằm trong bucket riêng tư. Mỗi lần admin mở một hồ sơ, API ghi `identity.document.viewed` (kèm IP) vào `AuditLog` trước khi ký URL ảnh có hạn 5 phút.
