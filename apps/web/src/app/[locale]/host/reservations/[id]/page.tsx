@@ -15,6 +15,7 @@ import { Suspense, type ReactNode } from "react";
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
 import { PriceBreakdown, PriceRow } from "@/components/booking/price-breakdown";
 import { ReservationActions } from "@/components/host/reservation-actions";
+import { BookingReviewSection } from "@/components/reviews/booking-review-section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -120,6 +121,17 @@ async function Reservation({ params }: Pick<ReservationPageProps, "params">) {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
         <div className="flex flex-col gap-8">
+          {reservation.review.status !== "NOT_YET" && (
+            <>
+              <BookingReviewSection
+                audience="host"
+                bookingId={reservation.id}
+                state={reservation.review}
+                counterpartName={guest.firstName}
+              />
+              <Separator />
+            </>
+          )}
           <Section title={t("guestTitle")}>
             <Link
               href={`/users/${guest.id}`}

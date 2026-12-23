@@ -21,6 +21,7 @@ import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
 import { PriceBreakdown, PriceRow } from "@/components/booking/price-breakdown";
 import { TripCancelDialog } from "@/components/booking/trip-cancel-dialog";
 import { LocationSection } from "@/components/listing/location-section";
+import { BookingReviewSection } from "@/components/reviews/booking-review-section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -111,6 +112,17 @@ async function Trip({ params }: Pick<TripPageProps, "params">) {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
         <div className="flex flex-col gap-8">
+          {trip.review.status !== "NOT_YET" && (
+            <>
+              <BookingReviewSection
+                audience="guest"
+                bookingId={trip.id}
+                state={trip.review}
+                counterpartName={host.firstName}
+              />
+              <Separator />
+            </>
+          )}
           <Section title={t("details")}>
             <dl className="grid gap-4 sm:grid-cols-3">
               <Detail label={t("checkIn")}>{instant(trip.checkInAt)}</Detail>

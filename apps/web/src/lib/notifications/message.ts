@@ -101,6 +101,47 @@ export function notificationMessage(
         values: { name: senderName, title: listingTitle, preview, count },
       };
     }
+    case "REVIEW_REMINDER": {
+      const data = notification.data;
+      const forGuest = data.audience === "guest";
+      const key = ((): NotificationMessageKey => {
+        switch (data.reason) {
+          case "COUNTERPART":
+            return forGuest ? "reviewCounterpartGuest" : "reviewCounterpartHost";
+          case "FINAL":
+            return forGuest ? "reviewFinalGuest" : "reviewFinalHost";
+          default:
+            return forGuest ? "reviewReminderGuest" : "reviewReminderHost";
+        }
+      })();
+      return {
+        key,
+        values: {
+          title: data.listingTitle,
+          name: data.counterpartName,
+          dates: format.stay(data.checkIn, data.checkOut),
+          deadline: data.deadline ? format.instant(data.deadline) : "",
+        },
+      };
+    }
+    case "REVIEW_PUBLISHED": {
+      const data = notification.data;
+      return {
+        key: data.audience === "guest" ? "reviewPublishedGuest" : "reviewPublishedHost",
+        values: { title: data.listingTitle, name: data.counterpartName },
+      };
+    }
+    case "PAYOUT_PAID": {
+      const { amount, currency, code, listingTitle } = notification.data;
+      return {
+        key: "payoutPaid",
+        values: { amount: format.money(amount, currency), code, title: listingTitle },
+      };
+    }
+    case "SUPERHOST_GRANTED":
+      return { key: "superhostGranted", values: {} };
+    case "SUPERHOST_REVOKED":
+      return { key: "superhostRevoked", values: {} };
     default:
       return { key: "generic", values: {} };
   }

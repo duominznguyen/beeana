@@ -18,8 +18,10 @@ import { cache, Suspense, type ReactNode } from "react";
 import { AmenityList } from "@/components/listing/amenity-list";
 import { BookingPanel } from "@/components/listing/booking-panel";
 import { ContactHost } from "@/components/listing/contact-host";
+import { HostResponse } from "@/components/listing/host-response";
 import { LocationSection } from "@/components/listing/location-section";
 import { PhotoGallery } from "@/components/listing/photo-gallery";
+import { ListingReviewsSection } from "@/components/reviews/listing-reviews";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -162,6 +164,7 @@ async function Room({ params }: Pick<PageProps<"/[locale]/rooms/[id]">, "params"
                 </span>
               </span>
             </Link>
+            <HostResponse stats={listing.host} />
             {/* Phụ thuộc người xem (đã đăng nhập, là chủ nhà, đã có hội thoại) nên tải riêng */}
             <Suspense fallback={null}>
               <ContactHost listingId={listing.id} hostId={listing.host.id} hostName={listing.host.firstName} />
@@ -256,7 +259,9 @@ async function Room({ params }: Pick<PageProps<"/[locale]/rooms/[id]">, "params"
 
           <Separator />
           <Section title={t("reviewsTitle")}>
-            <p className="text-muted-foreground">{rated ? t("reviewsSoon") : t("noReviews")}</p>
+            <Suspense fallback={<Skeleton className="h-48 w-full" />}>
+              <ListingReviewsSection listingId={listing.id} hostName={listing.host.firstName} />
+            </Suspense>
           </Section>
         </div>
 

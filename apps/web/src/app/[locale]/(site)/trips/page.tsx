@@ -1,10 +1,11 @@
 import { TRIP_TABS, tripsQuerySchema, type Paginated, type TripListItem, type TripTab } from "@beeana/shared";
-import { ImageIcon, LuggageIcon } from "lucide-react";
+import { ImageIcon, LuggageIcon, StarIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
 import { StatusTabs } from "@/components/layout/status-tabs";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
@@ -85,6 +86,12 @@ async function TripList({ searchParams }: { searchParams: SearchParams }) {
                     <ImageIcon className="size-10" aria-hidden="true" />
                   )}
                   <BookingStatusBadge status={trip.status} className="absolute top-3 left-3 shadow-sm" />
+                  {trip.reviewDue && (
+                    <Badge className="absolute top-3 right-3 shadow-sm">
+                      <StarIcon data-icon="inline-start" aria-hidden="true" />
+                      {t("writeReview")}
+                    </Badge>
+                  )}
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <p className="line-clamp-1 font-medium">{trip.listing.title}</p>

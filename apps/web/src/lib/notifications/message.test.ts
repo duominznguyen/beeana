@@ -1,4 +1,9 @@
-import { NOTIFICATION_TYPES, notificationPath, type BookingNotificationData } from "@beeana/shared";
+import {
+  NOTIFICATION_TYPES,
+  notificationPath,
+  type BookingNotificationData,
+  type ReviewNotificationData,
+} from "@beeana/shared";
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import messages from "../../../messages/vi.json";
@@ -101,5 +106,60 @@ describe("notificationMessage", () => {
   it("explains listing moderation results", () => {
     const data = { listingId: "l1", listingTitle: "Nhà gỗ", reason: "Ảnh mờ" };
     expect(text({ type: "LISTING_REJECTED", data }, format)).toContain("Ảnh mờ");
+  });
+
+  it("asks each side to review, with the deadline, and says why", () => {
+    const review: ReviewNotificationData = {
+      audience: "guest",
+      bookingId: "b1",
+      code: "BNA0000001",
+      listingTitle: "Nhà gỗ",
+      checkIn: "2027-01-04",
+      checkOut: "2027-01-06",
+      counterpartName: "Minh",
+      deadline: "2027-01-20T03:00:00Z",
+    };
+    expect(text({ type: "REVIEW_REMINDER", data: { ...review, reason: "COMPLETED" } }, format)).toBe(
+      "Chuyến đi tại Nhà gỗ (2027-01-04→2027-01-06) đã kết thúc. Hãy đánh giá trước @2027-01-20T03:00:00Z.",
+    );
+    expect(
+      text({ type: "REVIEW_REMINDER", data: { ...review, audience: "host", reason: "FINAL" } }, format),
+    ).toBe("Sắp hết hạn đánh giá Minh. Hãy viết trước @2027-01-20T03:00:00Z.");
+    expect(text({ type: "REVIEW_REMINDER", data: { ...review, reason: "COUNTERPART" } }, format)).toBe(
+      "Minh đã đánh giá bạn. Đánh giá chuyến đi tại Nhà gỗ để xem.",
+    );
+    expect(notificationPath({ type: "REVIEW_REMINDER", data: { ...review, audience: "host" } })).toBe(
+      "/host/reservations/b1/review",
+    );
+    expect(text({ type: "REVIEW_PUBLISHED", data: { ...review, audience: "host" } }, format)).toBe(
+      "Minh đã đánh giá Nhà gỗ. Bạn có thể trả lời công khai.",
+    );
+  });
+
+  it("reports payouts and superhost results", () => {
+    const payout = {
+      payoutId: "p1",
+      bookingId: "b1",
+      code: "BNA0000001",
+      listingTitle: "Nhà gỗ",
+      amount: 850000,
+      currency: "VND",
+      bankName: "ACB",
+      accountLast4: "6789",
+    };
+    expect(text({ type: "PAYOUT_PAID", data: payout }, format)).toBe(
+      "Đã chuyển 850000 VND cho đặt phòng BNA0000001 tại Nhà gỗ.",
+    );
+    const period = {
+      periodEnd: "2026-12-31",
+      ratingAvg: 4.9,
+      completedStays: 12,
+      cancellationRate: 0,
+      responseRate: 1,
+    };
+    expect(text({ type: "SUPERHOST_GRANTED", data: period }, format)).toContain("Chủ nhà siêu cấp");
+    expect(notificationMessage({ type: "SUPERHOST_REVOKED", data: period }, format).key).toBe(
+      "superhostRevoked",
+    );
   });
 });

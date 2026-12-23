@@ -1,7 +1,16 @@
 "use client";
 
 import { notificationPath, type NotificationDto } from "@beeana/shared";
-import { BellIcon, CalendarDaysIcon, HouseIcon, IdCardIcon, MessageCircleIcon } from "lucide-react";
+import {
+  AwardIcon,
+  BanknoteIcon,
+  BellIcon,
+  CalendarDaysIcon,
+  HouseIcon,
+  IdCardIcon,
+  MessageCircleIcon,
+  StarIcon,
+} from "lucide-react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
@@ -38,6 +47,15 @@ function NotificationIcon({ type }: { type: NotificationDto["type"] }) {
   }
   if (type === "NEW_MESSAGE") {
     return <MessageCircleIcon className={className} aria-hidden="true" />;
+  }
+  if (type.startsWith("REVIEW_")) {
+    return <StarIcon className={className} aria-hidden="true" />;
+  }
+  if (type === "PAYOUT_PAID") {
+    return <BanknoteIcon className={className} aria-hidden="true" />;
+  }
+  if (type.startsWith("SUPERHOST_")) {
+    return <AwardIcon className={className} aria-hidden="true" />;
   }
   return <BellIcon className={className} aria-hidden="true" />;
 }

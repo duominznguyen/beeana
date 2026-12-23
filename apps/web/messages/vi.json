@@ -31,7 +31,9 @@
       "adminBookings": "Đặt phòng",
       "messages": "Tin nhắn",
       "hostInbox": "Hộp thư",
-      "conversation": "Hội thoại"
+      "conversation": "Hội thoại",
+      "tripReview": "Đánh giá chuyến đi",
+      "reservationReview": "Đánh giá khách"
     }
   },
   "Common": {
@@ -246,7 +248,13 @@
     "identityVerified": "Đã xác minh danh tính",
     "superhost": "Chủ nhà siêu cấp",
     "about": "Giới thiệu về {name}",
-    "noBio": "{name} chưa viết phần giới thiệu."
+    "noBio": "{name} chưa viết phần giới thiệu.",
+    "hostingTitle": "Làm chủ nhà",
+    "hostRating": "{rating} · {count} đánh giá",
+    "listingCount": "{count} chỗ ở đang đón khách",
+    "reviewsFromGuests": "Khách nói gì ({count})",
+    "reviewsFromHosts": "Chủ nhà nói gì ({count})",
+    "reviewsUnavailable": "Chưa tải được đánh giá. Vui lòng tải lại trang."
   },
   "Host": {
     "title": "Chế độ chủ nhà",
@@ -1021,7 +1029,7 @@
     "cancellationTitle": "Chính sách hủy",
     "reviewsTitle": "Đánh giá",
     "noReviews": "Chỗ ở này chưa có đánh giá nào.",
-    "reviewsSoon": "Danh sách đánh giá sẽ sớm có trên trang này.",
+    "reviewsUnavailable": "Chưa tải được đánh giá. Vui lòng tải lại trang.",
     "perNight": "<strong>{price}</strong> / đêm",
     "checkAvailability": "Chọn ngày"
   },
@@ -1238,7 +1246,8 @@
       "keep": "Giữ đặt phòng",
       "confirm": "Xác nhận hủy",
       "withdrawConfirm": "Rút yêu cầu"
-    }
+    },
+    "writeReview": "Viết đánh giá"
   },
   "HostReservations": {
     "title": "Đặt phòng",
@@ -1470,6 +1479,17 @@
       "listingSuspended": "{title} đã bị tạm ẩn: {reason}",
       "newMessage": "{name} nhắn tin về {title}: “{preview}”",
       "newMessages": "{name} đã gửi {count} tin nhắn về {title}. Tin mới nhất: “{preview}”",
+      "reviewReminderGuest": "Chuyến đi tại {title} ({dates}) đã kết thúc. Hãy đánh giá trước {deadline}.",
+      "reviewReminderHost": "{name} đã trả phòng {title} ({dates}). Hãy đánh giá khách trước {deadline}.",
+      "reviewFinalGuest": "Sắp hết hạn đánh giá chuyến đi tại {title}. Hãy viết trước {deadline}.",
+      "reviewFinalHost": "Sắp hết hạn đánh giá {name}. Hãy viết trước {deadline}.",
+      "reviewCounterpartGuest": "{name} đã đánh giá bạn. Đánh giá chuyến đi tại {title} để xem.",
+      "reviewCounterpartHost": "{name} đã đánh giá {title}. Viết đánh giá của bạn để xem.",
+      "reviewPublishedGuest": "{name} đã đánh giá bạn sau chuyến đi tại {title}.",
+      "reviewPublishedHost": "{name} đã đánh giá {title}. Bạn có thể trả lời công khai.",
+      "payoutPaid": "Đã chuyển {amount} cho đặt phòng {code} tại {title}.",
+      "superhostGranted": "Chúc mừng! Bạn đã trở thành Chủ nhà siêu cấp.",
+      "superhostRevoked": "Kỳ này bạn chưa đạt đủ tiêu chí Chủ nhà siêu cấp nên huy hiệu tạm thời được gỡ.",
       "generic": "Bạn có một thông báo mới."
     }
   },
@@ -1557,5 +1577,87 @@
     },
     "listingFilter": "Chỗ ở",
     "allListings": "Tất cả chỗ ở"
+  },
+  "HostStats": {
+    "responseRate": "Tỷ lệ phản hồi: {rate}",
+    "responseTime": {
+      "WITHIN_HOUR": "Thường phản hồi trong vòng một giờ",
+      "WITHIN_HOURS": "Thường phản hồi trong vài giờ",
+      "WITHIN_DAY": "Thường phản hồi trong một ngày",
+      "DAYS": "Thường phản hồi sau vài ngày"
+    }
+  },
+  "Reviews": {
+    "stars": "{count} sao",
+    "outOfFive": "{rating} trên 5 sao",
+    "ratingLabel": {
+      "1": "Rất tệ",
+      "2": "Chưa tốt",
+      "3": "Bình thường",
+      "4": "Tốt",
+      "5": "Tuyệt vời"
+    },
+    "category": {
+      "cleanliness": "Sạch sẽ",
+      "accuracy": "Đúng mô tả",
+      "communication": "Giao tiếp",
+      "location": "Vị trí",
+      "checkIn": "Nhận phòng",
+      "value": "Đáng đồng tiền"
+    },
+    "categoryHint": {
+      "cleanliness": "Chỗ ở có sạch sẽ, gọn gàng không?",
+      "accuracy": "Chỗ ở có đúng như ảnh và mô tả không?",
+      "communication": "Chủ nhà có trả lời nhanh và rõ ràng không?",
+      "location": "Bạn có thích khu vực xung quanh không?",
+      "checkIn": "Nhận phòng có dễ dàng không?",
+      "value": "Chuyến đi có xứng với số tiền bỏ ra không?"
+    },
+    "summary": "{rating} · {count} đánh giá",
+    "stayMonth": "Ở vào {month}",
+    "responseFrom": "Phản hồi của {name}",
+    "more": "Xem thêm đánh giá",
+    "form": {
+      "backToTrip": "Quay lại chuyến đi",
+      "backToReservation": "Quay lại đặt phòng",
+      "guestTitle": "Đánh giá chuyến đi tại {title}",
+      "guestStay": "{dates} · Chủ nhà {name}",
+      "hostTitle": "Đánh giá {name}",
+      "hostStay": "{dates} · {title}",
+      "overallGuest": "Nhìn chung, chuyến đi thế nào?",
+      "overallHost": "Nhìn chung, {name} là vị khách thế nào?",
+      "categoriesTitle": "Chấm điểm từng mặt",
+      "commentGuest": "Chia sẻ trải nghiệm của bạn",
+      "commentGuestHint": "Đánh giá hiện công khai ở trang chỗ ở và hồ sơ của {name}.",
+      "commentHost": "Nhận xét về {name}",
+      "commentHostHint": "Đánh giá hiện công khai ở hồ sơ của {name} và giúp các chủ nhà khác.",
+      "hiddenUntil": "Đánh giá chỉ hiện khi {name} cũng viết xong, hoặc khi hết hạn vào {deadline}. Bạn sửa được cho tới lúc đó.",
+      "submit": "Gửi đánh giá",
+      "save": "Lưu thay đổi"
+    },
+    "section": {
+      "title": "Đánh giá",
+      "openGuest": "Chuyến đi của bạn thế nào? Đánh giá của bạn giúp {name} và các vị khách khác.",
+      "openHost": "{name} là vị khách thế nào? Đánh giá của bạn giúp các chủ nhà khác.",
+      "counterpartSubmitted": "{name} đã viết đánh giá. Viết của bạn để cả hai cùng hiện.",
+      "deadline": "Hạn viết: {deadline}",
+      "write": "Viết đánh giá",
+      "submitted": "Đã gửi. Đánh giá của bạn sẽ hiện khi {name} viết xong, hoặc khi hết hạn vào {deadline}.",
+      "publishing": "Đã hết hạn viết. Đánh giá của bạn sẽ được công bố trong ít phút nữa.",
+      "edit": "Sửa đánh giá",
+      "yours": "Đánh giá của bạn",
+      "theirs": "Đánh giá của {name}",
+      "responseFrom": "Phản hồi của {name}",
+      "yourResponse": "Phản hồi của bạn",
+      "closed": "Đã hết hạn viết đánh giá cho chuyến đi này.",
+      "noTheirs": "{name} không viết đánh giá."
+    },
+    "response": {
+      "open": "Trả lời công khai",
+      "label": "Trả lời {name}",
+      "hint": "Câu trả lời hiện dưới đánh giá ở trang chỗ ở. Mỗi đánh giá chỉ trả lời được một lần và không sửa được.",
+      "submit": "Gửi câu trả lời",
+      "cancel": "Hủy"
+    }
   }
 }
