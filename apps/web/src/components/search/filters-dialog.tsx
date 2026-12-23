@@ -8,12 +8,15 @@ import {
   ROOM_TYPES,
   SEARCH_AMENITIES_MAX,
   type AmenityGroupDto,
+  type CancellationPolicies,
+  type PublicSettings,
 } from "@beeana/shared";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Stepper } from "@/components/forms/stepper";
+import { CancellationRuleText } from "@/components/listing/cancellation-rule-text";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -43,6 +46,16 @@ function loadAmenities() {
     throw error;
   });
   return amenitiesRequest;
+}
+
+/** Quy tắc hủy hiện hành (A6) để mô tả từng chính sách; cũng tải một lần cho cả phiên */
+let settingsRequest: Promise<PublicSettings> | null = null;
+function loadSettings() {
+  settingsRequest ??= apiFetch<PublicSettings>("/settings/public").catch((error: unknown) => {
+    settingsRequest = null;
+    throw error;
+  });
+  return settingsRequest;
 }
 
 interface FiltersDialogProps {
@@ -104,12 +117,17 @@ function FiltersForm({
   const [priceMax, setPriceMax] = useState(initial.priceMax?.toString() ?? "");
   const [groups, setGroups] = useState<AmenityGroupDto[] | null>(null);
   const [amenitiesFailed, setAmenitiesFailed] = useState(false);
+  const [policies, setPolicies] = useState<CancellationPolicies | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     loadAmenities()
       .then((loaded) => !cancelled && setGroups(loaded))
       .catch(() => !cancelled && setAmenitiesFailed(true));
+    // Không tải được thì chỉ thiếu phần mô tả, bộ lọc vẫn dùng được
+    loadSettings()
+      .then((settings) => !cancelled && setPolicies(settings.cancellationPolicies))
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -302,7 +320,11 @@ function FiltersForm({
                 />
                 <div className="flex flex-col gap-0.5">
                   <Label htmlFor={`${id}-${policy}`}>{tListing(`cancellation.${policy}`)}</Label>
-                  <p className="text-sm text-muted-foreground">{tListing(`cancellationHint.${policy}`)}</p>
+                  {policies && (
+                    <p className="text-sm text-muted-foreground">
+                      <CancellationRuleText rule={policies[policy]} />
+                    </p>
+                  )}
                 </div>
               </div>
             ))}

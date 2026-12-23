@@ -3,7 +3,17 @@ import { describe, expect, it } from "vitest";
 import { groupByDay, laterInstant, mergeMessages, seenMarker, vietnamDay } from "./timeline";
 
 function user(id: string, createdAt: string, sender: "guest" | "host"): MessageDto {
-  return { id, conversationId: "c1", body: id, bookingId: null, createdAt, type: "USER", sender, data: null };
+  return {
+    id,
+    conversationId: "c1",
+    body: id,
+    hidden: false,
+    bookingId: null,
+    createdAt,
+    type: "USER",
+    sender,
+    data: null,
+  };
 }
 
 function system(id: string, createdAt: string): MessageDto {
@@ -11,6 +21,7 @@ function system(id: string, createdAt: string): MessageDto {
     id,
     conversationId: "c1",
     body: id,
+    hidden: false,
     bookingId: "b1",
     createdAt,
     type: "SYSTEM",

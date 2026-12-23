@@ -17,6 +17,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { cache, Suspense, type ReactNode } from "react";
 import { AmenityList } from "@/components/listing/amenity-list";
 import { BookingPanel } from "@/components/listing/booking-panel";
+import { CancellationRuleText } from "@/components/listing/cancellation-rule-text";
 import { ContactHost } from "@/components/listing/contact-host";
 import { HostResponse } from "@/components/listing/host-response";
 import { LocationSection } from "@/components/listing/location-section";
@@ -179,7 +180,7 @@ async function Room({ params }: Pick<PageProps<"/[locale]/rooms/[id]">, "params"
             <Highlight
               icon={<CalendarXIcon />}
               title={t("cancellationShort", { policy: tListing(`cancellation.${listing.cancellationPolicy}`) })}
-              hint={tListing(`cancellationHint.${listing.cancellationPolicy}`)}
+              hint={<CancellationRuleText rule={listing.cancellationRule} />}
             />
           </ul>
 
@@ -253,7 +254,7 @@ async function Room({ params }: Pick<PageProps<"/[locale]/rooms/[id]">, "params"
           <Section title={t("cancellationTitle")}>
             <p>
               <span className="font-medium">{tListing(`cancellation.${listing.cancellationPolicy}`)}. </span>
-              {tListing(`cancellationHint.${listing.cancellationPolicy}`)}
+              <CancellationRuleText rule={listing.cancellationRule} />
             </p>
           </Section>
 
@@ -299,7 +300,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Highlight({ icon, title, hint }: { icon: ReactNode; title: string; hint: string }) {
+function Highlight({ icon, title, hint }: { icon: ReactNode; title: string; hint: ReactNode }) {
   return (
     <li className="flex gap-4">
       <span className="mt-0.5 shrink-0 [&_svg]:size-6" aria-hidden="true">

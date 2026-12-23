@@ -20,6 +20,7 @@ import { Suspense, type ReactNode } from "react";
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
 import { PriceBreakdown, PriceRow } from "@/components/booking/price-breakdown";
 import { TripCancelDialog } from "@/components/booking/trip-cancel-dialog";
+import { CancellationRuleText } from "@/components/listing/cancellation-rule-text";
 import { LocationSection } from "@/components/listing/location-section";
 import { BookingReviewSection } from "@/components/reviews/booking-review-section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -228,7 +229,7 @@ async function Trip({ params }: Pick<TripPageProps, "params">) {
             <p className="text-sm">
               <span className="font-medium">{tListing(`cancellation.${trip.cancellationPolicy}`)}. </span>
               <span className="text-muted-foreground">
-                {tListing(`cancellationHint.${trip.cancellationPolicy}`)}
+                <CancellationRuleText rule={trip.cancellationRule} />
               </span>
             </p>
             {trip.canCancel ? (

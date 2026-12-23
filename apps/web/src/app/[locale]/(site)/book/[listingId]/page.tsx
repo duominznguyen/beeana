@@ -7,6 +7,7 @@ import { Suspense, type ReactNode } from "react";
 import { CheckoutForm } from "@/components/booking/checkout-form";
 import { PriceBreakdown } from "@/components/booking/price-breakdown";
 import { RefundSchedule } from "@/components/booking/refund-schedule";
+import { CancellationRuleText } from "@/components/listing/cancellation-rule-text";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -160,7 +161,7 @@ async function Checkout({ params, searchParams }: CheckoutPageProps) {
             <p className="text-sm">
               <span className="font-medium">{tListing(`cancellation.${listing.cancellationPolicy}`)}. </span>
               <span className="text-muted-foreground">
-                {tListing(`cancellationHint.${listing.cancellationPolicy}`)}
+                <CancellationRuleText rule={listing.cancellationRule} />
               </span>
             </p>
             {preview.refundSchedule.length > 0 ? (

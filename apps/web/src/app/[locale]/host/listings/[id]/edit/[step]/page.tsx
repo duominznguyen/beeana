@@ -18,7 +18,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
-import { getAmenityGroups, getHostListing, getHostOverview } from "@/lib/listings/server";
+import { getAmenityGroups, getHostListing, getHostOverview, getPublicSettings } from "@/lib/listings/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata.pages");
@@ -67,9 +67,11 @@ async function WizardStep({ params }: { params: Params }) {
     case "pricing":
       return <PricingStep listing={listing} settings={await getHostOverview()} />;
     case "booking":
-      return <BookingStep listing={listing} />;
+      return (
+        <BookingStep listing={listing} requestResponseHours={(await getPublicSettings()).requestResponseHours} />
+      );
     case "rules":
-      return <RulesStep listing={listing} />;
+      return <RulesStep listing={listing} policies={(await getPublicSettings()).cancellationPolicies} />;
     case "review": {
       const [groups, overview] = await Promise.all([getAmenityGroups(), getHostOverview()]);
       return (

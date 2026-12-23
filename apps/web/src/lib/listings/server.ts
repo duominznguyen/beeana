@@ -1,5 +1,5 @@
 import "server-only";
-import type { AmenityGroupDto, HostOverview, ListingDetail } from "@beeana/shared";
+import type { AmenityGroupDto, HostOverview, ListingDetail, PublicSettings } from "@beeana/shared";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { serverApiFetch } from "@/lib/api/server";
@@ -26,4 +26,9 @@ export function getHostOverview() {
 
 export function getAmenityGroups() {
   return serverApiFetch<AmenityGroupDto[]>("/amenities");
+}
+
+/** Cấu hình hiện hành hiển thị cho người dùng: quy tắc hủy, hạn trả lời yêu cầu (A6) */
+export function getPublicSettings() {
+  return serverApiFetch<PublicSettings>("/settings/public");
 }

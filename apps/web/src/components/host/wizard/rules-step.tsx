@@ -5,12 +5,14 @@ import {
   LISTING_CHECK_IN_INSTRUCTIONS_MAX_LENGTH,
   LISTING_RULES_MAX_LENGTH,
   listingRulesSchema,
+  type CancellationPolicies,
   type CancellationPolicy,
   type ListingDetail,
 } from "@beeana/shared";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { TextAreaField, TextField } from "@/components/forms/text-field";
+import { CancellationRuleText } from "@/components/listing/cancellation-rule-text";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -20,7 +22,7 @@ import { useStepSave } from "./use-step-save";
 
 const HOUSE_RULES = ["petsAllowed", "smokingAllowed", "eventsAllowed"] as const;
 
-export function RulesStep({ listing }: { listing: ListingDetail }) {
+export function RulesStep({ listing, policies }: { listing: ListingDetail; policies: CancellationPolicies }) {
   const t = useTranslations("Wizard.rules");
   const tl = useTranslations("Listing");
   const [policy, setPolicy] = useState<CancellationPolicy>(listing.cancellationPolicy);
@@ -75,7 +77,9 @@ export function RulesStep({ listing }: { listing: ListingDetail }) {
               <RadioGroupItem value={value} className="mt-0.5" />
               <span className="flex flex-col gap-1">
                 <span className="font-medium">{tl(`cancellation.${value}`)}</span>
-                <span className="text-sm text-muted-foreground">{tl(`cancellationHint.${value}`)}</span>
+                <span className="text-sm text-muted-foreground">
+                  <CancellationRuleText rule={policies[value]} />
+                </span>
               </span>
             </Label>
           ))}

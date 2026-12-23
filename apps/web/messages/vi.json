@@ -579,12 +579,19 @@
       "MODERATE": "Trung bình",
       "FIRM": "Chặt chẽ",
       "STRICT": "Nghiêm ngặt"
-    },
-    "cancellationHint": {
-      "FLEXIBLE": "Hoàn tiền đầy đủ nếu khách hủy trước giờ nhận phòng ít nhất 24 giờ. Sau đó hoàn tất cả trừ đêm đầu.",
-      "MODERATE": "Hoàn tiền đầy đủ nếu khách hủy trước ít nhất 5 ngày. Sau đó hoàn 50%.",
-      "FIRM": "Hoàn tiền đầy đủ nếu hủy trước ít nhất 30 ngày, hoàn 50% nếu hủy trước 7–30 ngày, sau đó không hoàn.",
-      "STRICT": "Hoàn tiền đầy đủ nếu hủy trong 48 giờ sau khi đặt và còn ít nhất 14 ngày tới ngày nhận phòng, hoàn 50% nếu hủy trước ít nhất 7 ngày, sau đó không hoàn."
+    }
+  },
+  "CancellationRule": {
+    "sentences": {
+      "grace": "Hoàn tiền đầy đủ nếu hủy trong {hours} giờ sau khi đặt và còn ít nhất {days} ngày tới ngày nhận phòng.",
+      "tierDays": "{percent, plural, =100 {Hoàn tiền đầy đủ} =0 {Không hoàn tiền} other {Hoàn #%}} nếu hủy trước giờ nhận phòng ít nhất {count} ngày.",
+      "tierHours": "{percent, plural, =100 {Hoàn tiền đầy đủ} =0 {Không hoàn tiền} other {Hoàn #%}} nếu hủy trước giờ nhận phòng ít nhất {count} giờ.",
+      "tierDaysExceptFirstNight": "{percent, plural, =100 {Hoàn toàn bộ trừ đêm đầu} other {Hoàn #% sau khi trừ đêm đầu}} nếu hủy trước giờ nhận phòng ít nhất {count} ngày.",
+      "tierHoursExceptFirstNight": "{percent, plural, =100 {Hoàn toàn bộ trừ đêm đầu} other {Hoàn #% sau khi trừ đêm đầu}} nếu hủy trước giờ nhận phòng ít nhất {count} giờ.",
+      "only": "{percent, plural, =100 {Hoàn tiền đầy đủ nếu hủy trước giờ nhận phòng} =0 {Không hoàn tiền khi hủy} other {Hoàn #% nếu hủy trước giờ nhận phòng}}.",
+      "onlyExceptFirstNight": "{percent, plural, =100 {Hoàn toàn bộ trừ đêm đầu} other {Hoàn #% sau khi trừ đêm đầu}} nếu hủy trước giờ nhận phòng.",
+      "after": "Sau đó {percent, plural, =100 {vẫn hoàn tiền đầy đủ} =0 {không hoàn tiền} other {hoàn #%}}.",
+      "afterExceptFirstNight": "Sau đó {percent, plural, =100 {hoàn toàn bộ trừ đêm đầu} other {hoàn #% sau khi trừ đêm đầu}}."
     }
   },
   "HostListings": {
@@ -714,7 +721,7 @@
       },
       "request": {
         "label": "Yêu cầu đặt phòng",
-        "hint": "Khách gửi yêu cầu, bạn có 24 giờ để chấp nhận hoặc từ chối."
+        "hint": "Khách gửi yêu cầu, bạn có {hours} giờ để chấp nhận hoặc từ chối."
       },
       "goodTrackRecord": "Chỉ cho khách có lịch sử tốt đặt ngay",
       "goodTrackRecordHint": "Khách đã có chuyến đi hoàn thành và không bị đánh giá xấu. Khách khác sẽ gửi yêu cầu đặt phòng.",
@@ -1129,7 +1136,7 @@
     "beforeCheckIn": "Hủy trước giờ nhận phòng ({date})",
     "afterCheckIn": "Sau giờ nhận phòng",
     "refund": "Hoàn {percent}% ({amount})",
-    "refundExceptFirstNight": "Hoàn {amount}: toàn bộ trừ đêm đầu",
+    "refundExceptFirstNight": "Hoàn {amount}: {percent, plural, =100 {toàn bộ} other {#%}} sau khi trừ đêm đầu",
     "noRefund": "Không hoàn tiền",
     "noCancel": "Không thể hủy"
   },
@@ -1251,7 +1258,7 @@
       "loading": "Đang tính số tiền được hoàn...",
       "withdrawDescription": "Khoản giữ {total} sẽ được nhả ngay và chủ nhà sẽ nhận được thông báo.",
       "refund": "Nếu hủy bây giờ, bạn được hoàn {refund} trên tổng {total} ({percent}%).",
-      "refundExceptFirstNight": "Nếu hủy bây giờ, bạn được hoàn {refund} trên tổng {total}: toàn bộ trừ đêm đầu.",
+      "refundExceptFirstNight": "Nếu hủy bây giờ, bạn được hoàn {refund} trên tổng {total}: {percent, plural, =100 {toàn bộ} other {#%}} sau khi trừ đêm đầu.",
       "noRefund": "Theo chính sách hủy, hủy bây giờ sẽ không được hoàn tiền.",
       "scheduleTitle": "Các mốc hoàn tiền",
       "reason": "Lý do (không bắt buộc)",

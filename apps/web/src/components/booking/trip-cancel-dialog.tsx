@@ -101,6 +101,7 @@ export function TripCancelDialog({ tripId, withdraw }: { tripId: string; withdra
                     ? t("refundExceptFirstNight", {
                         refund: price(preview.refundAmount, preview.currency),
                         total: price(preview.total, preview.currency),
+                        percent: preview.refundPercent,
                       })
                     : t("refund", {
                         refund: price(preview.refundAmount, preview.currency),

@@ -14,7 +14,14 @@ function toInt(value: string): number {
   return value.trim() === "" ? Number.NaN : Number(value);
 }
 
-export function BookingStep({ listing }: { listing: ListingDetail }) {
+/** `requestResponseHours`: hạn host trả lời yêu cầu đặt hiện hành (A6) */
+export function BookingStep({
+  listing,
+  requestResponseHours,
+}: {
+  listing: ListingDetail;
+  requestResponseHours: number;
+}) {
   const t = useTranslations("Wizard.booking");
   const [instantBook, setInstantBook] = useState(listing.instantBook);
   const [goodTrackRecord, setGoodTrackRecord] = useState(listing.instantBookRequiresGoodTrackRecord);
@@ -53,7 +60,9 @@ export function BookingStep({ listing }: { listing: ListingDetail }) {
             <RadioGroupItem value={mode} className="mt-0.5" />
             <span className="flex flex-col gap-1">
               <span className="font-medium">{t(`${mode}.label`)}</span>
-              <span className="text-sm text-muted-foreground">{t(`${mode}.hint`)}</span>
+              <span className="text-sm text-muted-foreground">
+                {mode === "request" ? t("request.hint", { hours: requestResponseHours }) : t("instant.hint")}
+              </span>
             </span>
           </Label>
         ))}

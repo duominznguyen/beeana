@@ -31,7 +31,7 @@ export function RefundSchedule({ schedule, currency }: RefundScheduleProps) {
   function refund(period: RefundPeriod) {
     const amount = price(period.refundAmount, currency);
     if (period.excludesFirstNight) {
-      return t("refundExceptFirstNight", { amount });
+      return t("refundExceptFirstNight", { amount, percent: period.refundPercent });
     }
     if (period.refundPercent === 0) {
       return t("noRefund");
