@@ -243,12 +243,29 @@ describe('Admin amenities (e2e)', () => {
         await http()
           .post('/admin/amenities')
           .set('Cookie', admin.cookie)
-          .send({ key: key('temp_item'), groupId, name: { vi: 'Tạm' }, icon: '' })
+          // Form web gửi dữ liệu đã parse: không có icon là null
+          .send({ key: key('temp_item'), groupId, name: { vi: 'Tạm' }, icon: null })
           .expect(201)
       ).body as AdminAmenityGroup[],
     );
     const amenity = groupOf(groups, groupKey).amenities[0];
     expect(amenity.icon).toBeNull();
+    const withIcon = (
+      await http()
+        .patch(`/admin/amenities/${amenity.id}`)
+        .set('Cookie', admin.cookie)
+        .send({ icon: 'circle' })
+        .expect(200)
+    ).body as AdminAmenityGroup[];
+    expect(groupOf(withIcon, groupKey).amenities[0].icon).toBe('circle');
+    const cleared = (
+      await http()
+        .patch(`/admin/amenities/${amenity.id}`)
+        .set('Cookie', admin.cookie)
+        .send({ icon: '' })
+        .expect(200)
+    ).body as AdminAmenityGroup[];
+    expect(groupOf(cleared, groupKey).amenities[0].icon).toBeNull();
     await http().delete(`/admin/amenities/${amenity.id}`).set('Cookie', admin.cookie).expect(200);
     groups = (await http().delete(`/admin/amenity-groups/${groupId}`).set('Cookie', admin.cookie).expect(200))
       .body as AdminAmenityGroup[];

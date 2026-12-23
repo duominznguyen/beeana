@@ -47,11 +47,13 @@ export const cancellationRuleSchema = z
     tiers: z.array(cancellationTierSchema).min(1, { error: M.required }).max(CANCELLATION_TIERS_MAX),
   })
   .superRefine((rule, ctx) => {
+    // Lỗi thứ tự gắn vào mức phía trên: mức cuối luôn là giờ nhận phòng (form không cho sửa),
+    // nên mức phía trên luôn là ô người dùng sửa được
     rule.tiers.forEach((tier, index) => {
       if (index > 0 && tier.minHoursBeforeCheckIn >= rule.tiers[index - 1].minHoursBeforeCheckIn) {
         ctx.addIssue({
           code: 'custom',
-          path: ['tiers', index, 'minHoursBeforeCheckIn'],
+          path: ['tiers', index - 1, 'minHoursBeforeCheckIn'],
           message: M.cancellationTierOrder,
         });
       }

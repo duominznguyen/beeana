@@ -367,12 +367,16 @@ export const amenityNameSchema = z.object({
   en: z.string().trim().max(AMENITY_NAME_MAX_LENGTH, { error: M.tooLong }).default(''),
 });
 
-/** Chuỗi rỗng là không có icon */
+/**
+ * Chuỗi rỗng hoặc null là không có icon. Nhận cả null vì form web gửi dữ liệu đã parse (đã đổi
+ * chuỗi rỗng thành null), rồi API parse lại bằng đúng schema này.
+ */
 const amenityIcon = z
   .string()
   .trim()
   .max(64, { error: M.iconInvalid })
   .refine((value) => value === '' || AMENITY_ICON_PATTERN.test(value), { error: M.iconInvalid })
+  .nullable()
   .transform((value) => value || null);
 
 export const createAmenityGroupSchema = z.object({ key: amenityKey, name: amenityNameSchema });

@@ -79,7 +79,7 @@ describe('Admin settings (e2e)', () => {
       .expect(400);
     expect(order.body.error.issues).toEqual(
       expect.arrayContaining([
-        { path: 'value.MODERATE.tiers.1.minHoursBeforeCheckIn', message: 'cancellationTierOrder' },
+        { path: 'value.MODERATE.tiers.0.minHoursBeforeCheckIn', message: 'cancellationTierOrder' },
         { path: 'value.MODERATE.tiers.1.minHoursBeforeCheckIn', message: 'cancellationLastTier' },
       ]),
     );

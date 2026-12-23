@@ -27,7 +27,7 @@ describe('cancellation rule schema', () => {
       ],
     };
     expect(issues(cancellationRuleSchema.safeParse(rule))).toEqual([
-      'tiers.1.minHoursBeforeCheckIn: cancellationTierOrder',
+      'tiers.0.minHoursBeforeCheckIn: cancellationTierOrder',
       'tiers.2.minHoursBeforeCheckIn: cancellationLastTier',
     ]);
   });
