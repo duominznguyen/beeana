@@ -23,8 +23,15 @@ interface ReviewListProps {
 /** Danh sách đánh giá đã công bố; "Xem thêm" tải tiếp các trang sau */
 export function ReviewList({ initial, endpoint, responderName, showListing, columns = 2 }: ReviewListProps) {
   const t = useTranslations("Reviews");
+  const [source, setSource] = useState(initial);
   const [items, setItems] = useState(initial.items);
   const [cursor, setCursor] = useState(initial.nextCursor);
+  // Server gửi trang đầu mới (tải lại trang): bắt đầu lại từ đó
+  if (source !== initial) {
+    setSource(initial);
+    setItems(initial.items);
+    setCursor(initial.nextCursor);
+  }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
