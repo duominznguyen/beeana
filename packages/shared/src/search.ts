@@ -19,6 +19,7 @@ import {
   type PropertyType,
   type RoomType,
 } from './listings.js';
+import type { CancellationRule } from './settings.js';
 import type { PublicProfile } from './users.js';
 import { ValidationMessage as M } from './validation.js';
 
@@ -262,6 +263,8 @@ export interface PublicListingDetail {
   minNights: number;
   maxNights: number;
   cancellationPolicy: CancellationPolicy;
+  /** Quy tắc hiện hành của chính sách hủy */
+  cancellationRule: CancellationRule;
   checkInStartTime: string | null;
   checkInEndTime: string | null;
   checkOutTime: string | null;

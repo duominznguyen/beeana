@@ -1,3 +1,4 @@
+export * from './admin.js';
 export * from './auth.js';
 export * from './bookings.js';
 export * from './dates.js';
@@ -14,8 +15,10 @@ export * from './money.js';
 export * from './notifications.js';
 export * from './pagination.js';
 export * from './realtime.js';
+export * from './reports.js';
 export * from './reviews.js';
 export * from './search.js';
+export * from './settings.js';
 export * from './users.js';
 export * from './validation.js';
 export * from './wishlists.js';

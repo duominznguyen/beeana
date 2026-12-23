@@ -120,7 +120,14 @@
     "REVIEW_WINDOW_CLOSED": "Đã hết hạn viết đánh giá cho chuyến đi này.",
     "REVIEW_ALREADY_PUBLISHED": "Đánh giá đã được công bố nên không sửa được nữa.",
     "REVIEW_RESPONSE_EXISTS": "Bạn đã trả lời đánh giá này rồi.",
-    "PAYOUT_METHOD_LIMIT": "Bạn chỉ có thể lưu tối đa 5 phương thức nhận tiền."
+    "PAYOUT_METHOD_LIMIT": "Bạn chỉ có thể lưu tối đa 5 phương thức nhận tiền.",
+    "REPORT_ALREADY_OPEN": "Bạn đã báo cáo nội dung này và báo cáo đang chờ xử lý.",
+    "REPORT_OWN_CONTENT": "Bạn không thể báo cáo chính mình hoặc nội dung của mình.",
+    "REPORT_ALREADY_RESOLVED": "Báo cáo này đã được xử lý. Tải lại trang để xem kết quả.",
+    "REPORT_ACTION_UNAVAILABLE": "Không dùng được cách xử lý này cho nội dung này.",
+    "AMENITY_KEY_TAKEN": "Khóa này đã được dùng. Chọn một khóa khác.",
+    "AMENITY_IN_USE": "Tiện nghi đang được chỗ ở sử dụng nên không xóa được. Bạn có thể ẩn nó.",
+    "AMENITY_GROUP_NOT_EMPTY": "Nhóm vẫn còn tiện nghi. Xóa hoặc chuyển hết tiện nghi sang nhóm khác trước."
   },
   "UserMenu": {
     "account": "Tài khoản",
@@ -514,7 +521,11 @@
     "backImageRequired": "Vui lòng tải lên ảnh mặt sau của giấy tờ.",
     "stepIncomplete": "Bước này chưa hoàn thành.",
     "ratingRequired": "Vui lòng chấm điểm từ 1 đến 5 sao.",
-    "accountNumberInvalid": "Số tài khoản gồm 6–20 chữ số."
+    "accountNumberInvalid": "Số tài khoản gồm 6–20 chữ số.",
+    "cancellationTierOrder": "Mốc của mức này phải nhỏ hơn mức phía trên.",
+    "cancellationLastTier": "Mức cuối phải áp dụng tới giờ nhận phòng (0 giờ).",
+    "iconInvalid": "Chọn một icon trong danh sách.",
+    "keyInvalid": "Chỉ dùng chữ thường không dấu, số và dấu gạch dưới (tối đa 50 ký tự)."
   },
   "Listing": {
     "status": {

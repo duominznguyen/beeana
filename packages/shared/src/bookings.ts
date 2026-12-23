@@ -10,6 +10,7 @@ import {
 } from './listings.js';
 import { paginationQuerySchema } from './pagination.js';
 import type { BookingReviewState } from './reviews.js';
+import type { CancellationRule } from './settings.js';
 import { countField, refineStay, type NightlyRate, type StayDiscount, type StayQuote } from './search.js';
 import type { AdminAuditEntry, PublicProfile } from './users.js';
 import { ValidationMessage as M } from './validation.js';
@@ -161,7 +162,13 @@ export interface BookingHouseRules {
 
 /** Trang đặt phòng (G4) */
 export interface BookingPreview {
-  listing: BookingListingSummary & BookingHouseRules & { maxGuests: number; cancellationPolicy: CancellationPolicy };
+  listing: BookingListingSummary &
+    BookingHouseRules & {
+      maxGuests: number;
+      cancellationPolicy: CancellationPolicy;
+      /** Quy tắc hiện hành của chính sách, sẽ được chốt vào booking */
+      cancellationRule: CancellationRule;
+    };
   host: PublicProfile;
   quote: StayQuote;
   guests: number;
@@ -282,6 +289,8 @@ export interface TripDetail {
   price: BookingPrice;
   money: BookingMoney;
   cancellationPolicy: CancellationPolicy;
+  /** Quy tắc hủy chốt lúc đặt */
+  cancellationRule: CancellationRule;
   expiresAt: string | null;
   submittedAt: string | null;
   confirmedAt: string | null;
@@ -427,6 +436,8 @@ export interface AdminBookingDetail extends AdminBookingListItem {
   hostFeeAmount: number;
   hostPayout: number;
   cancellationPolicy: CancellationPolicy;
+  /** Quy tắc hủy chốt lúc đặt */
+  cancellationRule: CancellationRule;
   guestMessage: string | null;
   expiresAt: string | null;
   confirmedAt: string | null;

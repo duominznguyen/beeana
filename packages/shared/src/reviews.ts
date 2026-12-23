@@ -125,6 +125,8 @@ export interface BookingReview {
   /** null khi chưa công bố */
   publishedAt: string | null;
   response: ReviewResponse | null;
+  /** Admin ẩn bài này sau khi có báo cáo vi phạm (A7). Bài của bên kia bị ẩn thì không có nhận xét. */
+  hidden: boolean;
 }
 
 /**

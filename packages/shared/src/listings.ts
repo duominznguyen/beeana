@@ -351,6 +351,75 @@ export interface AmenityGroupDto {
   amenities: AmenityDto[];
 }
 
+// Admin quản lý tiện nghi (A4)
+
+/** Khóa ổn định của nhóm/tiện nghi, dùng trong code và bộ lọc tìm kiếm; không sửa được sau khi tạo */
+export const AMENITY_KEY_PATTERN = /^[a-z0-9_]{1,50}$/;
+export const AMENITY_NAME_MAX_LENGTH = 60;
+/** Tên icon lucide dạng kebab-case, vd "washing-machine" */
+export const AMENITY_ICON_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const amenityKey = z.string().trim().regex(AMENITY_KEY_PATTERN, { error: M.keyInvalid });
+
+/** Tên theo ngôn ngữ: tiếng Việt bắt buộc, tiếng Anh tùy chọn (chuỗi rỗng là không có) */
+export const amenityNameSchema = z.object({
+  vi: z.string().trim().min(1, { error: M.required }).max(AMENITY_NAME_MAX_LENGTH, { error: M.tooLong }),
+  en: z.string().trim().max(AMENITY_NAME_MAX_LENGTH, { error: M.tooLong }).default(''),
+});
+
+/** Chuỗi rỗng là không có icon */
+const amenityIcon = z
+  .string()
+  .trim()
+  .max(64, { error: M.iconInvalid })
+  .refine((value) => value === '' || AMENITY_ICON_PATTERN.test(value), { error: M.iconInvalid })
+  .transform((value) => value || null);
+
+export const createAmenityGroupSchema = z.object({ key: amenityKey, name: amenityNameSchema });
+export type CreateAmenityGroupInput = z.infer<typeof createAmenityGroupSchema>;
+
+export const updateAmenityGroupSchema = z.object({ name: amenityNameSchema });
+export type UpdateAmenityGroupInput = z.infer<typeof updateAmenityGroupSchema>;
+
+export const createAmenitySchema = z.object({
+  key: amenityKey,
+  groupId: z.uuid({ error: M.required }),
+  name: amenityNameSchema,
+  icon: amenityIcon,
+});
+export type CreateAmenityInput = z.infer<typeof createAmenitySchema>;
+
+/** Sửa một phần: tên, icon, nhóm, ẩn/hiện */
+export const updateAmenitySchema = z
+  .object({
+    groupId: z.uuid({ error: M.required }),
+    name: amenityNameSchema,
+    icon: amenityIcon,
+    isActive: z.boolean(),
+  })
+  .partial();
+export type UpdateAmenityInput = z.infer<typeof updateAmenitySchema>;
+
+/** Thứ tự mới: toàn bộ id của các nhóm, hoặc của các tiện nghi trong một nhóm */
+export const reorderSchema = z.object({ ids: z.array(z.uuid()).min(1).max(500) });
+export type ReorderInput = z.infer<typeof reorderSchema>;
+
+export interface AdminAmenity extends AmenityDto {
+  groupId: string;
+  position: number;
+  isActive: boolean;
+  /** Số listing đang chọn tiện nghi này */
+  listingCount: number;
+}
+
+export interface AdminAmenityGroup {
+  id: string;
+  key: string;
+  name: Record<string, string>;
+  position: number;
+  amenities: AdminAmenity[];
+}
+
 // Dữ liệu trả về
 
 export interface ListingPhotoDto {

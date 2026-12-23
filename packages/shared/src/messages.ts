@@ -109,7 +109,10 @@ export type MessageType = 'USER' | 'SYSTEM';
 interface MessageBase {
   id: string;
   conversationId: string;
+  /** Rỗng khi tin bị admin ẩn */
   body: string;
+  /** Admin ẩn tin này sau khi có báo cáo vi phạm (A7) */
+  hidden: boolean;
   bookingId: string | null;
   createdAt: string;
 }

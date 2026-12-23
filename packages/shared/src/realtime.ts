@@ -15,6 +15,9 @@ export interface MessageCreatedEvent {
   message: MessageDto;
 }
 
+/** Tin nhắn đổi nội dung hiển thị (admin ẩn hoặc hiện lại) */
+export type MessageUpdatedEvent = MessageCreatedEvent;
+
 export interface ConversationReadEvent {
   conversationId: string;
   /** Ai vừa đọc */
@@ -24,6 +27,7 @@ export interface ConversationReadEvent {
 
 export interface ServerToClientEvents {
   'message.created': (event: MessageCreatedEvent) => void;
+  'message.updated': (event: MessageUpdatedEvent) => void;
   'conversation.read': (event: ConversationReadEvent) => void;
   /** Có thông báo mới hoặc thông báo vừa được đọc: tải lại số chưa đọc */
   'notifications.changed': () => void;

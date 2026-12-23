@@ -35,5 +35,13 @@ export const ValidationMessage = {
   ratingRequired: 'ratingRequired',
   /** Số tài khoản ngân hàng không hợp lệ */
   accountNumberInvalid: 'accountNumberInvalid',
+  /** Các mức hoàn tiền phải xếp theo số giờ trước nhận phòng giảm dần */
+  cancellationTierOrder: 'cancellationTierOrder',
+  /** Mức hoàn tiền cuối cùng phải áp dụng tới giờ nhận phòng (0 giờ) */
+  cancellationLastTier: 'cancellationLastTier',
+  /** Tên icon không có trong bộ icon */
+  iconInvalid: 'iconInvalid',
+  /** Khóa chỉ gồm chữ thường, số và dấu gạch dưới */
+  keyInvalid: 'keyInvalid',
 } as const;
 export type ValidationMessage = (typeof ValidationMessage)[keyof typeof ValidationMessage];

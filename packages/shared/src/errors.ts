@@ -101,6 +101,21 @@ export const ErrorCode = {
   REVIEW_ALREADY_PUBLISHED: 'REVIEW_ALREADY_PUBLISHED',
   REVIEW_RESPONSE_EXISTS: 'REVIEW_RESPONSE_EXISTS',
   PAYOUT_METHOD_LIMIT: 'PAYOUT_METHOD_LIMIT',
+
+  // GĐ 7: báo cáo vi phạm, quản trị
+  /** Đã có báo cáo đang chờ xử lý cho đối tượng này */
+  REPORT_ALREADY_OPEN: 'REPORT_ALREADY_OPEN',
+  /** Báo cáo chính mình hoặc nội dung của mình */
+  REPORT_OWN_CONTENT: 'REPORT_OWN_CONTENT',
+  /** Admin xử lý báo cáo đã được xử lý */
+  REPORT_ALREADY_RESOLVED: 'REPORT_ALREADY_RESOLVED',
+  /** Cách xử lý không dùng được cho đối tượng này (vd ẩn nội dung của một user) */
+  REPORT_ACTION_UNAVAILABLE: 'REPORT_ACTION_UNAVAILABLE',
+  AMENITY_KEY_TAKEN: 'AMENITY_KEY_TAKEN',
+  /** Tiện nghi đang được listing dùng nên không xóa được (chỉ ẩn được) */
+  AMENITY_IN_USE: 'AMENITY_IN_USE',
+  /** Nhóm còn tiện nghi nên không xóa được */
+  AMENITY_GROUP_NOT_EMPTY: 'AMENITY_GROUP_NOT_EMPTY',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
