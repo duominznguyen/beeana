@@ -1,6 +1,6 @@
 import { PasswordHasher, type OidcProfile } from '@nestjs/authentication';
 import { ConfigService } from '@nestjs/config';
-import { InMemoryMailTransport } from '@nestjs/mail';
+import { InMemoryMailTransport, MailConnectionError } from '@nestjs/mail';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ErrorCode, type CurrentUser } from '@beeana/shared';
 import request from 'supertest';
@@ -87,6 +87,16 @@ describe('Accounts (e2e)', () => {
 
       const me = await http().get('/me').set('Cookie', cookie).expect(200);
       expect(me.body.emailVerified).toBe(true);
+    });
+
+    it('keeps the new account when the verification email cannot be sent', async () => {
+      mailbox.failNext(new MailConnectionError('SMTP server unreachable', { permanent: true }));
+      const { email, cookie, user } = await signUp('mail-down');
+      expect(user).toMatchObject({ email, emailVerified: false });
+      mailbox.assertNotSent({ to: email });
+
+      await http().post('/auth/email/verification').set('Cookie', cookie).expect(202);
+      await verifyEmail(email);
     });
 
     it('rejects an email that is already registered', async () => {

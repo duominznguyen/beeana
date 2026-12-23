@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Logger, Post } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   Authenticate,
@@ -25,6 +25,8 @@ import { CredentialsService } from './credentials.service.js';
 @Public()
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly credentialsService: CredentialsService,
     private readonly signInService: SignInService,
@@ -39,14 +41,19 @@ export class AuthController {
     return { google: isGoogleEnabled(this.config) };
   }
 
-  /** Đăng ký, đăng nhập luôn trên trình duyệt này, rồi gửi link xác minh email. */
+  /**
+   * Đăng ký, đăng nhập luôn trên trình duyệt này, rồi gửi link xác minh email. Gửi email lỗi (SMTP hỏng)
+   * thì chỉ ghi log: tài khoản đã tạo, người dùng bấm "Gửi lại" sau, không nhận 500 rồi bị báo email đã dùng.
+   */
   @SkipThrottle({ account: true })
   @Throttle({ default: { limit: 10, ttl: hours(1) } })
   @Post('sign-up')
   async signUp(@Body({ schema: signUpSchema }) body: SignUpInput) {
     const user = await this.credentialsService.register(body);
     await this.signInService.signIn(user.id, { method: 'password' });
-    await this.emailVerificationService.send(user);
+    await this.emailVerificationService.send(user).catch((error: unknown) => {
+      this.logger.error(error, { userId: user.id, step: 'sign-up verification email' });
+    });
     return this.usersService.getCurrentUser(user.id);
   }
 
