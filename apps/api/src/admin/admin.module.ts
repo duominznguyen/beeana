@@ -10,6 +10,7 @@ import { AdminIdentityService } from './admin-identity.service.js';
 import { AdminListingsController } from './admin-listings.controller.js';
 import { AdminListingsService } from './admin-listings.service.js';
 import { AdminOverviewController } from './admin-overview.controller.js';
+import { AdminSettingsController } from './admin-settings.controller.js';
 import { AdminUsersController } from './admin-users.controller.js';
 import { AdminUsersService } from './admin-users.service.js';
 
@@ -21,6 +22,7 @@ import { AdminUsersService } from './admin-users.service.js';
     AdminListingsController,
     AdminIdentityController,
     AdminBookingsController,
+    AdminSettingsController,
   ],
   providers: [
     AdminPolicy,

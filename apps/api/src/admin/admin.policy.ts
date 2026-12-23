@@ -30,4 +30,24 @@ export class AdminPolicy {
   manageBookings(user: AuthUser | null) {
     return isAdmin(user);
   }
+
+  /** Thêm, sửa, ẩn tiện nghi (A4) */
+  manageAmenities(user: AuthUser | null) {
+    return isAdmin(user);
+  }
+
+  /** Sửa cấu hình hệ thống (A6) */
+  manageSettings(user: AuthUser | null) {
+    return isAdmin(user);
+  }
+
+  /** Xử lý báo cáo vi phạm (A7) */
+  manageReports(user: AuthUser | null) {
+    return isAdmin(user);
+  }
+
+  /** Xem nhật ký thao tác */
+  viewAuditLog(user: AuthUser | null) {
+    return isAdmin(user);
+  }
 }
