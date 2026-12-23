@@ -101,6 +101,5 @@ describe("notificationMessage", () => {
   it("explains listing moderation results", () => {
     const data = { listingId: "l1", listingTitle: "Nhà gỗ", reason: "Ảnh mờ" };
     expect(text({ type: "LISTING_REJECTED", data }, format)).toContain("Ảnh mờ");
-    expect(text({ type: "PAYOUT_PAID", data: {} }, format)).toBe(messages.Notifications.messages.generic);
   });
 });

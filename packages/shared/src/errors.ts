@@ -92,6 +92,15 @@ export const ErrorCode = {
   // Nhắn tin (GĐ 5)
   /** Host nhắn tin cho chính chỗ ở của mình */
   MESSAGE_OWN_LISTING: 'MESSAGE_OWN_LISTING',
+
+  // GĐ 6: đánh giá, payout
+  /** Chuyến đi chưa hoàn tất nên chưa viết đánh giá được */
+  REVIEW_NOT_OPEN: 'REVIEW_NOT_OPEN',
+  REVIEW_WINDOW_CLOSED: 'REVIEW_WINDOW_CLOSED',
+  /** Đánh giá đã công bố thì không sửa được nữa */
+  REVIEW_ALREADY_PUBLISHED: 'REVIEW_ALREADY_PUBLISHED',
+  REVIEW_RESPONSE_EXISTS: 'REVIEW_RESPONSE_EXISTS',
+  PAYOUT_METHOD_LIMIT: 'PAYOUT_METHOD_LIMIT',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

@@ -112,7 +112,12 @@
     "BOOKING_CANCEL_CLOSED": "Đã qua giờ nhận phòng nên không thể hủy đặt phòng này.",
     "PAYMENT_STATUS_CONFLICT": "Lần thanh toán này đã được xử lý. Vui lòng tải lại trang.",
     "MESSAGE_OWN_LISTING": "Bạn không thể nhắn tin cho chỗ ở của chính mình.",
-    "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "REVIEW_NOT_OPEN": "Chuyến đi chưa kết thúc nên chưa thể viết đánh giá.",
+    "REVIEW_WINDOW_CLOSED": "Đã hết hạn viết đánh giá cho chuyến đi này.",
+    "REVIEW_ALREADY_PUBLISHED": "Đánh giá đã được công bố nên không sửa được nữa.",
+    "REVIEW_RESPONSE_EXISTS": "Bạn đã trả lời đánh giá này rồi.",
+    "PAYOUT_METHOD_LIMIT": "Bạn chỉ có thể lưu tối đa 5 phương thức nhận tiền."
   },
   "UserMenu": {
     "account": "Tài khoản",
@@ -497,7 +502,9 @@
     "bedsRequired": "Cần có ít nhất một giường.",
     "tooYoung": "Bạn cần đủ {minAge} tuổi trở lên.",
     "backImageRequired": "Vui lòng tải lên ảnh mặt sau của giấy tờ.",
-    "stepIncomplete": "Bước này chưa hoàn thành."
+    "stepIncomplete": "Bước này chưa hoàn thành.",
+    "ratingRequired": "Vui lòng chấm điểm từ 1 đến 5 sao.",
+    "accountNumberInvalid": "Số tài khoản gồm 6–20 chữ số."
   },
   "Listing": {
     "status": {

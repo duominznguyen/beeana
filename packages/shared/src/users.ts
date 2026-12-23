@@ -6,6 +6,7 @@ import {
   type ImageUploadRequest,
   type ImageUploadTicket,
 } from './images.js';
+import type { HostResponseStats } from './hosting.js';
 import { ValidationMessage as M } from './validation.js';
 import { paginationQuerySchema } from './pagination.js';
 
@@ -50,6 +51,21 @@ export interface PublicProfile {
   identityVerified: boolean;
   isSuperhost: boolean;
   joinedAt: string;
+}
+
+/** Số liệu làm host trên trang hồ sơ: điểm và số đánh giá từ khách, phản hồi 30 ngày gần nhất */
+export interface HostingSummary extends HostResponseStats {
+  listingCount: number;
+  ratingAvg: number | null;
+  reviewCount: number;
+}
+
+/** Trang hồ sơ công khai (GET /users/:id) */
+export interface UserProfile extends PublicProfile {
+  /** null nếu người này chưa từng làm host (không có chỗ ở công khai, chưa được khách đánh giá) */
+  hosting: HostingSummary | null;
+  /** Số đánh giá host viết về người này khi làm khách */
+  guestReviewCount: number;
 }
 
 export const updateProfileSchema = z.object({

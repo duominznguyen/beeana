@@ -3,6 +3,7 @@ import { bookingPath } from './bookings.js';
 import { checkoutPath, identityVerificationPath, type ResumeStay } from './identity.js';
 import { conversationPath } from './messages.js';
 import { paginationQuerySchema } from './pagination.js';
+import { reviewPath } from './reviews.js';
 
 /*
  * Thông báo trong app (C4), song song với email. Mỗi thông báo lưu `type` và `data`;
@@ -101,6 +102,44 @@ export interface MessageNotificationData {
   count: number;
 }
 
+/** Đánh giá: nhắc viết (REVIEW_REMINDER) hoặc báo đã công bố (REVIEW_PUBLISHED) */
+export interface ReviewNotificationData {
+  /** Người nhận là khách hay host của chuyến đi */
+  audience: 'guest' | 'host';
+  bookingId: string;
+  code: string;
+  listingTitle: string;
+  checkIn: string;
+  checkOut: string;
+  /** Tên của bên kia */
+  counterpartName: string;
+  /** Hạn viết đánh giá (REVIEW_REMINDER) */
+  deadline?: string;
+  /** Vì sao nhắc: chuyến vừa kết thúc, sắp hết hạn, hay bên kia vừa đánh giá mình */
+  reason?: 'COMPLETED' | 'FINAL' | 'COUNTERPART';
+}
+
+/** Đã chi payout giả lập cho host */
+export interface PayoutNotificationData {
+  payoutId: string;
+  bookingId: string;
+  code: string;
+  listingTitle: string;
+  amount: number;
+  currency: string;
+  bankName: string | null;
+  accountLast4: string | null;
+}
+
+/** Kết quả xét Superhost của một kỳ */
+export interface SuperhostNotificationData {
+  periodEnd: string;
+  ratingAvg: number | null;
+  completedStays: number;
+  cancellationRate: number;
+  responseRate: number | null;
+}
+
 interface NotificationBase {
   id: string;
   readAt: string | null;
@@ -113,17 +152,9 @@ export type NotificationContent =
   | { type: 'IDENTITY_VERIFIED' | 'IDENTITY_REJECTED'; data: IdentityNotificationData }
   | { type: ListingNotificationType; data: ListingNotificationData }
   | { type: 'NEW_MESSAGE'; data: MessageNotificationData }
-  | {
-      type: Exclude<
-        NotificationType,
-        | BookingNotificationType
-        | ListingNotificationType
-        | 'IDENTITY_VERIFIED'
-        | 'IDENTITY_REJECTED'
-        | 'NEW_MESSAGE'
-      >;
-      data: Record<string, unknown>;
-    };
+  | { type: 'REVIEW_REMINDER' | 'REVIEW_PUBLISHED'; data: ReviewNotificationData }
+  | { type: 'PAYOUT_PAID'; data: PayoutNotificationData }
+  | { type: 'SUPERHOST_GRANTED' | 'SUPERHOST_REVOKED'; data: SuperhostNotificationData };
 
 export type NotificationDto = NotificationBase & NotificationContent;
 
@@ -169,6 +200,16 @@ export function notificationPath(notification: NotificationContent): string {
       return `/host/listings/${notification.data.listingId}/edit/review`;
     case 'LISTING_SUSPENDED':
       return '/host/listings';
+    case 'REVIEW_REMINDER':
+      return reviewPath(notification.data.audience, notification.data.bookingId);
+    case 'REVIEW_PUBLISHED':
+      // Trang chuyến đi / đặt phòng hiện cả hai bài sau khi công bố
+      return bookingPath(notification.data.audience, notification.data.bookingId);
+    case 'PAYOUT_PAID':
+      return '/host/earnings';
+    case 'SUPERHOST_GRANTED':
+    case 'SUPERHOST_REVOKED':
+      return '/host';
     default:
       return '/notifications';
   }

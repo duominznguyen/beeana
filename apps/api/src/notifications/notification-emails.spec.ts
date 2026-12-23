@@ -21,6 +21,17 @@ function render(content: NotificationContent) {
   return { ...mail!, body: mail!.paragraphs.join('\n') };
 }
 
+const payout = {
+  payoutId: 'p1',
+  bookingId: 'b1',
+  code: 'BNA0000001',
+  listingTitle: 'Nhà',
+  amount: 850000,
+  currency: 'VND',
+  bankName: 'Vietcombank',
+  accountLast4: '6789',
+};
+
 describe('formatting', () => {
   it('formats days, instants in Vietnam time and money', () => {
     expect(formatDay('2027-01-04')).toBe('04/01/2027');
@@ -142,7 +153,7 @@ describe('renderNotificationEmail', () => {
   });
 
   it('has no email for types without one yet', () => {
-    expect(renderNotificationEmail({ type: 'PAYOUT_PAID', data: {} }, recipient)).toBeNull();
+    expect(renderNotificationEmail({ type: 'PAYOUT_PAID', data: payout }, recipient)).toBeNull();
   });
 });
 
@@ -195,6 +206,35 @@ describe('notificationPath', () => {
     expect(notificationPath({ type: 'LISTING_PUBLISHED', data })).toBe('/rooms/l1');
     expect(notificationPath({ type: 'LISTING_REJECTED', data })).toBe('/host/listings/l1/edit/review');
     expect(notificationPath({ type: 'LISTING_SUSPENDED', data })).toBe('/host/listings');
-    expect(notificationPath({ type: 'REVIEW_REMINDER', data: {} })).toBe('/notifications');
+  });
+
+  it('links reviews to the review form or the stay, payouts to earnings and superhost to Today', () => {
+    const review = {
+      audience: 'guest' as const,
+      bookingId: 'b1',
+      code: 'BNA0000001',
+      listingTitle: 'Nhà',
+      checkIn: '2027-01-04',
+      checkOut: '2027-01-06',
+      counterpartName: 'Lan',
+    };
+    expect(notificationPath({ type: 'REVIEW_REMINDER', data: review })).toBe('/trips/b1/review');
+    expect(notificationPath({ type: 'REVIEW_REMINDER', data: { ...review, audience: 'host' } })).toBe(
+      '/host/reservations/b1/review',
+    );
+    expect(notificationPath({ type: 'REVIEW_PUBLISHED', data: review })).toBe('/trips/b1');
+    expect(notificationPath({ type: 'PAYOUT_PAID', data: payout })).toBe('/host/earnings');
+    expect(
+      notificationPath({
+        type: 'SUPERHOST_GRANTED',
+        data: {
+          periodEnd: '2027-01-01',
+          ratingAvg: 4.9,
+          completedStays: 12,
+          cancellationRate: 0,
+          responseRate: 1,
+        },
+      }),
+    ).toBe('/host');
   });
 });

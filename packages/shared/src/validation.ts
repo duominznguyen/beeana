@@ -31,5 +31,9 @@ export const ValidationMessage = {
   backImageRequired: 'backImageRequired',
   /** Một bước của wizard đăng listing chưa xong (path là tên bước) */
   stepIncomplete: 'stepIncomplete',
+  /** Chưa chấm sao (đánh giá) */
+  ratingRequired: 'ratingRequired',
+  /** Số tài khoản ngân hàng không hợp lệ */
+  accountNumberInvalid: 'accountNumberInvalid',
 } as const;
 export type ValidationMessage = (typeof ValidationMessage)[keyof typeof ValidationMessage];
