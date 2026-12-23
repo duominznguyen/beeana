@@ -54,7 +54,9 @@ export function ReportDialog({ targetType, targetId, trigger, children }: Report
     await apiFetch("/reports", { method: "POST", json: data });
     setSent(true);
   });
-  const reasonError = validation(form.fieldErrors.reason);
+  // Lỗi "bắt buộc" mặc định nói "nhập", không hợp với nhóm lựa chọn.
+  const reasonError =
+    form.fieldErrors.reason && reason === null ? t("reasonRequired") : validation(form.fieldErrors.reason);
 
   function onOpenChange(next: boolean) {
     if (form.pending) {

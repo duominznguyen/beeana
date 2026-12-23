@@ -34,7 +34,12 @@
       "conversation": "Hội thoại",
       "tripReview": "Đánh giá chuyến đi",
       "reservationReview": "Đánh giá khách",
-      "hostEarnings": "Thu nhập"
+      "hostEarnings": "Thu nhập",
+      "adminReports": "Báo cáo vi phạm",
+      "adminReport": "Chi tiết báo cáo",
+      "adminAmenities": "Tiện nghi",
+      "adminSettings": "Cấu hình",
+      "adminAudit": "Nhật ký thao tác"
     }
   },
   "Common": {
@@ -298,25 +303,15 @@
     "nav": {
       "label": "Menu quản trị",
       "overview": "Tổng quan",
+      "reports": "Báo cáo vi phạm",
       "listings": "Duyệt chỗ ở",
       "identity": "Xác minh danh tính",
       "bookings": "Đặt phòng",
       "users": "Người dùng",
+      "amenities": "Tiện nghi",
+      "settings": "Cấu hình",
+      "audit": "Nhật ký",
       "backToSite": "Về trang Beeana"
-    },
-    "overview": {
-      "title": "Tổng quan",
-      "listings": "Chỗ ở chờ duyệt",
-      "listingsCaption": "{published} chỗ ở đang hiển thị",
-      "listingsDescription": "Duyệt, từ chối hoặc ẩn chỗ ở của chủ nhà.",
-      "identity": "Hồ sơ danh tính chờ duyệt",
-      "identityCaption": "hồ sơ đang chờ",
-      "identityDescription": "Đối chiếu giấy tờ, selfie và thông tin chủ nhà khai báo.",
-      "users": "Người dùng",
-      "usersCaption": "tài khoản",
-      "usersDescription": "Tìm người dùng, xem lịch sử và khóa hoặc mở khóa tài khoản.",
-      "review": "Duyệt",
-      "open": "Mở"
     },
     "role": {
       "USER": "Người dùng",
@@ -398,7 +393,33 @@
       "empty": "Chưa có thao tác nào.",
       "by": "bởi {name}",
       "byCli": "bằng lệnh admin:create",
-      "reason": "Lý do: {reason}"
+      "reason": "Lý do: {reason}",
+      "identity_approved": "Duyệt hồ sơ danh tính",
+      "identity_rejected": "Từ chối hồ sơ danh tính",
+      "identity_document_viewed": "Xem ảnh giấy tờ",
+      "payout_paid": "Chi tiền cho chủ nhà",
+      "payoutMethod_created": "Thêm phương thức nhận tiền",
+      "payoutMethod_defaultChanged": "Đổi phương thức nhận tiền mặc định",
+      "payoutMethod_deleted": "Xóa phương thức nhận tiền",
+      "superhost_granted": "Được công nhận Chủ nhà siêu cấp",
+      "superhost_revoked": "Mất danh hiệu Chủ nhà siêu cấp",
+      "setting_updated": "Sửa cấu hình",
+      "amenity_group_created": "Thêm nhóm tiện nghi",
+      "amenity_group_updated": "Sửa nhóm tiện nghi",
+      "amenity_group_deleted": "Xóa nhóm tiện nghi",
+      "amenity_group_reordered": "Sắp xếp lại các nhóm tiện nghi",
+      "amenity_created": "Thêm tiện nghi",
+      "amenity_updated": "Sửa tiện nghi",
+      "amenity_deleted": "Xóa tiện nghi",
+      "amenity_reordered": "Sắp xếp lại tiện nghi trong nhóm",
+      "report_dismissed": "Bỏ qua báo cáo",
+      "report_content_hidden": "Ẩn nội dung bị báo cáo",
+      "report_user_suspended": "Khóa tài khoản từ báo cáo",
+      "review_hidden": "Ẩn đánh giá",
+      "review_restored": "Hiện lại đánh giá",
+      "message_hidden": "Ẩn tin nhắn",
+      "message_restored": "Hiện lại tin nhắn",
+      "system": "Hệ thống"
     },
     "actions": {
       "cancel": "Hủy",
@@ -499,6 +520,268 @@
       "viewUser": "Xem tài khoản"
     }
   },
+  "AdminDashboard": {
+    "title": "Tổng quan",
+    "yearLabel": "Chọn năm",
+    "stats": {
+      "users": "Người dùng",
+      "usersHint": "+{count} trong 30 ngày qua",
+      "listings": "Chỗ ở đang hiển thị",
+      "listingsHint": "{count} chỗ ở chờ duyệt",
+      "bookings": "Đặt phòng đã xác nhận",
+      "bookingsHint": "+{count} trong 30 ngày qua",
+      "collected": "Phí đã thu năm {year}",
+      "expected": "Phí dự kiến năm {year}",
+      "expectedHint": "Đặt phòng đã xác nhận, chưa tới ngày nhận phòng"
+    },
+    "pending": {
+      "title": "Việc cần xử lý",
+      "listings": "Chỗ ở chờ duyệt",
+      "identity": "Hồ sơ danh tính chờ duyệt",
+      "reports": "Báo cáo vi phạm đang mở",
+      "open": "Xem"
+    },
+    "revenue": {
+      "title": "Doanh thu phí theo tháng năm {year}",
+      "description": "Phí chủ nhà của các đặt phòng đã xác nhận, tính theo tháng nhận phòng. Phần nhạt phía trên là phí của đặt phòng chưa tới ngày nhận phòng; phí đã tính lại khi khách hủy và được hoàn tiền."
+    },
+    "chart": {
+      "label": "Doanh thu phí theo tháng năm {year}",
+      "collected": "Đã thu",
+      "expected": "Dự kiến",
+      "monthSummary": "{month}: đã thu {collected}, dự kiến {expected}",
+      "month": "Tháng",
+      "showTable": "Xem bảng số liệu"
+    }
+  },
+  "AdminReports": {
+    "title": "Báo cáo vi phạm",
+    "description": "Người dùng báo cáo chỗ ở, người dùng, đánh giá và tin nhắn. Xử lý một báo cáo sẽ đóng mọi báo cáo đang mở về cùng nội dung.",
+    "filter": "Lọc theo trạng thái",
+    "typeFilter": "Lọc theo loại nội dung",
+    "allTypes": "Tất cả",
+    "status": {
+      "OPEN": "Đang mở",
+      "DISMISSED": "Đã bỏ qua",
+      "ACTIONED": "Đã xử lý"
+    },
+    "type": {
+      "LISTING": "Chỗ ở",
+      "USER": "Người dùng",
+      "REVIEW": "Đánh giá",
+      "MESSAGE": "Tin nhắn"
+    },
+    "action": {
+      "CONTENT_HIDDEN": "Đã ẩn nội dung",
+      "USER_SUSPENDED": "Đã khóa tài khoản"
+    },
+    "queueEmpty": "Không có báo cáo nào đang chờ xử lý.",
+    "empty": "Không có báo cáo nào.",
+    "columns": {
+      "target": "Nội dung",
+      "reason": "Lý do",
+      "reporter": "Người báo cáo",
+      "createdAt": "Ngày gửi"
+    },
+    "openCount": "{count, plural, other {# báo cáo đang mở}}",
+    "targetGone": "Nội dung không còn",
+    "back": "Hàng đợi báo cáo",
+    "detail": {
+      "title": "Báo cáo {type}",
+      "report": "Thông tin báo cáo",
+      "reporter": "Người báo cáo",
+      "reason": "Lý do",
+      "details": "Chi tiết",
+      "createdAt": "Gửi lúc",
+      "owner": "Người chịu trách nhiệm",
+      "suspended": "Đã bị khóa",
+      "admin": "Admin",
+      "target": "Nội dung bị báo cáo",
+      "targetGone": "Nội dung này không còn trên Beeana.",
+      "openAdminListing": "Trang quản lý chỗ ở",
+      "openPublic": "Trang công khai",
+      "openUser": "Trang quản lý người dùng",
+      "hiddenAt": "Đã ẩn lúc {date}",
+      "rating": "{rating}/5 sao",
+      "inListing": "Chỗ ở: <link>{title}</link>",
+      "sentAt": "Gửi lúc {date}",
+      "systemSender": "Hệ thống",
+      "resolution": "Kết quả xử lý",
+      "resolvedBy": "{name} xử lý lúc {date}",
+      "note": "Lý do: {note}",
+      "otherReports": "Báo cáo khác về nội dung này",
+      "history": "Lịch sử",
+      "actions": "Xử lý",
+      "noSuspendAdmin": "Không khóa được tài khoản admin từ báo cáo.",
+      "untitled": "Chỗ ở chưa có tên"
+    },
+    "dismiss": {
+      "trigger": "Bỏ qua",
+      "title": "Bỏ qua báo cáo?",
+      "description": "Nội dung không vi phạm. Mọi báo cáo đang mở về nội dung này sẽ được đóng.",
+      "confirm": "Bỏ qua"
+    },
+    "hide": {
+      "trigger": "Ẩn nội dung",
+      "title": "Ẩn nội dung này?",
+      "description": {
+        "LISTING": "Chỗ ở bị ẩn khỏi tìm kiếm, chủ nhà không sửa được cho tới khi admin gỡ ẩn và nhận thông báo kèm lý do.",
+        "REVIEW": "Đánh giá không còn hiện công khai và không được tính vào điểm. Tác giả vẫn thấy bài của mình kèm lời báo đã bị ẩn.",
+        "MESSAGE": "Hai người trong hội thoại chỉ còn thấy lời báo tin nhắn đã bị ẩn."
+      },
+      "reasonHint": {
+        "LISTING": "Chủ nhà sẽ thấy lý do này.",
+        "REVIEW": "Lý do được ghi vào nhật ký, người dùng không thấy.",
+        "MESSAGE": "Lý do được ghi vào nhật ký, người dùng không thấy."
+      },
+      "confirm": "Ẩn"
+    },
+    "suspend": {
+      "trigger": "Khóa tài khoản",
+      "title": "Khóa tài khoản của {name}?",
+      "description": "Người này bị đăng xuất khỏi mọi thiết bị và chỗ ở của họ không còn hiển thị. Mọi báo cáo đang mở về nội dung này sẽ được đóng.",
+      "confirm": "Khóa tài khoản"
+    },
+    "restore": {
+      "trigger": "Hiện lại",
+      "reviewTitle": "Hiện lại đánh giá?",
+      "reviewDescription": "Đánh giá sẽ hiện công khai và được tính vào điểm như trước.",
+      "messageTitle": "Hiện lại tin nhắn?",
+      "messageDescription": "Hai người trong hội thoại sẽ thấy lại nội dung tin nhắn.",
+      "confirm": "Hiện lại"
+    }
+  },
+  "AdminAmenities": {
+    "title": "Tiện nghi",
+    "description": "Nhóm, tên, icon và thứ tự hiển thị của tiện nghi ở bước đăng chỗ ở, trang chỗ ở và bộ lọc tìm kiếm.",
+    "addGroup": "Thêm nhóm",
+    "addAmenity": "Thêm tiện nghi",
+    "editGroup": "Sửa nhóm",
+    "editAmenity": "Sửa tiện nghi",
+    "newGroup": "Nhóm mới",
+    "newAmenity": "Tiện nghi mới trong nhóm {group}",
+    "key": "Khóa",
+    "keyHint": "Chữ thường không dấu, số và dấu gạch dưới. Dùng trong bộ lọc tìm kiếm và link nên không đổi được sau khi tạo.",
+    "nameVi": "Tên tiếng Việt",
+    "nameEn": "Tên tiếng Anh (không bắt buộc)",
+    "group": "Nhóm",
+    "icon": "Icon",
+    "iconSearch": "Tìm icon (tên tiếng Anh, vd wifi, bed, car)",
+    "iconNone": "Không dùng icon",
+    "iconSelected": "Đang chọn: {name}",
+    "iconResults": "{count, plural, =0 {Không tìm thấy icon nào} other {# icon}}",
+    "iconResultsLimited": "Hiện {shown} trên {total} icon, gõ thêm để thu hẹp",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "edit": "Sửa",
+    "editLabel": "Sửa {name}",
+    "moveUp": "Đưa {name} lên",
+    "moveDown": "Đưa {name} xuống",
+    "moved": "Đã chuyển {name} tới vị trí {position}",
+    "hidden": "Đang ẩn",
+    "hide": "Ẩn",
+    "show": "Hiện lại",
+    "hideLabel": "Ẩn {name}",
+    "showLabel": "Hiện lại {name}",
+    "delete": "Xóa",
+    "deleteLabel": "Xóa {name}",
+    "deleteTitle": "Xóa {name}?",
+    "deleteBlockedTitle": "Chưa xóa được {name}",
+    "deleteAmenityDescription": "Chưa có chỗ ở nào dùng tiện nghi này nên xóa hẳn được. Không hoàn tác được.",
+    "deleteGroupDescription": "Nhóm trống sẽ bị xóa hẳn. Không hoàn tác được.",
+    "listingCount": "{count, plural, =0 {Chưa có chỗ ở dùng} other {# chỗ ở đang dùng}}",
+    "inUseHint": "Đang có chỗ ở dùng nên chỉ ẩn được, không xóa được.",
+    "groupNotEmpty": "Xóa hoặc chuyển hết tiện nghi sang nhóm khác trước khi xóa nhóm.",
+    "emptyGroup": "Nhóm chưa có tiện nghi nào.",
+    "hiddenHint": "Tiện nghi đang ẩn không hiện ở bước đăng chỗ ở, trang chỗ ở và bộ lọc tìm kiếm.",
+    "amenityCount": "{count, plural, other {# tiện nghi}}",
+    "empty": "Chưa có nhóm tiện nghi nào.",
+    "close": "Đóng"
+  },
+  "AdminSettings": {
+    "title": "Cấu hình",
+    "description": "Các giá trị áp dụng cho toàn hệ thống. Thay đổi được ghi vào nhật ký.",
+    "updatedBy": "Sửa lần cuối bởi {name} lúc {date}",
+    "neverUpdated": "Chưa ai sửa, đang dùng giá trị mặc định.",
+    "save": "Lưu",
+    "saved": "Đã lưu.",
+    "hostFee": {
+      "title": "Phí chủ nhà",
+      "description": "Phần trăm trừ vào số tiền chủ nhà nhận. Chỉ áp dụng cho đặt phòng mới: đặt phòng đã có giữ mức phí lúc đặt.",
+      "label": "Phí (%)",
+      "range": "Từ 0 đến {max}%."
+    },
+    "requestHours": {
+      "title": "Hạn trả lời yêu cầu đặt",
+      "description": "Chủ nhà phải chấp nhận hoặc từ chối yêu cầu đặt phòng trong thời gian này, quá hạn thì yêu cầu tự hết hạn và tiền giữ được nhả. Áp dụng cho yêu cầu gửi sau khi lưu.",
+      "label": "Số giờ",
+      "range": "Từ {min} đến {max} giờ."
+    },
+    "reviewDays": {
+      "title": "Hạn viết đánh giá",
+      "description": "Thời gian hai bên viết đánh giá sau khi chuyến đi kết thúc. Áp dụng cho chuyến đi hoàn tất sau khi lưu.",
+      "label": "Số ngày",
+      "range": "Từ {min} đến {max} ngày."
+    },
+    "cancellation": {
+      "title": "Quy tắc của chính sách hủy",
+      "description": "Quy tắc được chốt vào đặt phòng lúc khách đặt, nên sửa ở đây chỉ áp dụng cho đặt phòng mới. Đặt phòng đã có vẫn hoàn tiền theo quy tắc lúc đặt.",
+      "grace": "Hoàn tiền đầy đủ nếu hủy ngay sau khi đặt (thời gian ân hạn)",
+      "graceHours": "Trong số giờ sau khi đặt",
+      "graceDays": "Và còn ít nhất số ngày tới ngày nhận phòng",
+      "tiers": "Các mức hoàn tiền, xét từ trên xuống",
+      "tier": "Mức {index}",
+      "tierHours": "Hủy trước giờ nhận phòng ít nhất (giờ)",
+      "untilCheckIn": "Tới giờ nhận phòng",
+      "hoursAsDays": "= {days} ngày",
+      "tierPercent": "Hoàn (%)",
+      "excludeFirstNight": "Trừ tiền đêm đầu",
+      "addTier": "Thêm mức",
+      "removeTier": "Xóa mức {index}",
+      "preview": "Khách sẽ thấy",
+      "invalidPreview": "Sửa các ô báo lỗi để xem trước.",
+      "saveAll": "Lưu quy tắc của 4 chính sách"
+    }
+  },
+  "AdminAudit": {
+    "title": "Nhật ký thao tác",
+    "description": "Các thao tác quan trọng của admin, người dùng và hệ thống, mới nhất trước.",
+    "action": "Hành động",
+    "allActions": "Tất cả hành động",
+    "entityType": "Đối tượng",
+    "allEntities": "Tất cả đối tượng",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "apply": "Lọc",
+    "reset": "Bỏ lọc",
+    "actorFilter": "Đang lọc theo người thực hiện",
+    "entityFilter": "Đang lọc theo một đối tượng",
+    "columns": {
+      "time": "Thời gian",
+      "actor": "Người thực hiện",
+      "action": "Hành động",
+      "entity": "Đối tượng"
+    },
+    "system": "Hệ thống",
+    "empty": "Không có thao tác nào khớp bộ lọc.",
+    "details": "Chi tiết",
+    "ip": "IP: {ip}",
+    "onlyActor": "Chỉ thao tác của người này",
+    "onlyEntity": "Chỉ đối tượng này",
+    "entities": {
+      "User": "Người dùng",
+      "Listing": "Chỗ ở",
+      "IdentityVerification": "Hồ sơ danh tính",
+      "Booking": "Đặt phòng",
+      "PayoutMethod": "Phương thức nhận tiền",
+      "SystemSetting": "Cấu hình",
+      "AmenityGroup": "Nhóm tiện nghi",
+      "Amenity": "Tiện nghi",
+      "Report": "Báo cáo",
+      "Review": "Đánh giá",
+      "Message": "Tin nhắn"
+    }
+  },
   "Validation": {
     "invalid": "Giá trị không hợp lệ.",
     "required": "Vui lòng nhập thông tin này.",
@@ -523,7 +806,7 @@
     "stepIncomplete": "Bước này chưa hoàn thành.",
     "ratingRequired": "Vui lòng chấm điểm từ 1 đến 5 sao.",
     "accountNumberInvalid": "Số tài khoản gồm 6–20 chữ số.",
-    "cancellationTierOrder": "Mốc của mức này phải nhỏ hơn mức phía trên.",
+    "cancellationTierOrder": "Mốc của mức này phải lớn hơn mức ngay dưới.",
     "cancellationLastTier": "Mức cuối phải áp dụng tới giờ nhận phòng (0 giờ).",
     "iconInvalid": "Chọn một icon trong danh sách.",
     "keyInvalid": "Chỉ dùng chữ thường không dấu, số và dấu gạch dưới (tối đa 50 ký tự)."
@@ -1697,6 +1980,7 @@
     },
     "description": "Báo cáo chỉ đội ngũ Beeana xem được. Người bị báo cáo không biết ai đã gửi.",
     "reasonLabel": "Lý do",
+    "reasonRequired": "Vui lòng chọn một lý do.",
     "reasons": {
       "SPAM": "Spam hoặc quảng cáo",
       "SCAM": "Lừa đảo, đòi thanh toán ngoài Beeana",

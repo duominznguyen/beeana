@@ -28,6 +28,8 @@ interface DialogText {
   title: string;
   description: string;
   confirm: string;
+  /** Ghi chú dưới ô lý do (mặc định: người dùng sẽ thấy lý do) */
+  reasonHint?: string;
 }
 
 /**
@@ -132,7 +134,7 @@ export function ReasonActionDialog({ endpoint, text, redirectTo }: ActionDialogP
             rows={4}
             maxLength={1000}
             label={t("reason")}
-            description={t("reasonShownToUser")}
+            description={text.reasonHint ?? t("reasonShownToUser")}
             error={form.fieldErrors.reason}
           />
           <AlertDialogFooter>

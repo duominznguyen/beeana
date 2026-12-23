@@ -2,9 +2,9 @@
 
 import { listingAmenitiesSchema, type AmenityGroupDto, type ListingDetail } from "@beeana/shared";
 import { CheckIcon } from "lucide-react";
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { AmenityIcon } from "@/components/listing/amenity-icon";
 import { localized } from "@/lib/listings/localized";
 import { cn } from "@/lib/utils";
 import { StepForm } from "./step-form";
@@ -57,7 +57,7 @@ export function AmenitiesStep({ listing, groups }: { listing: ListingDetail; gro
                   )}
                 >
                   {amenity.icon ? (
-                    <DynamicIcon name={amenity.icon as IconName} className="size-6" aria-hidden="true" />
+                    <AmenityIcon name={amenity.icon} className="size-6" />
                   ) : (
                     <span className="size-6" />
                   )}

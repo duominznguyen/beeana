@@ -2,11 +2,11 @@
 
 import type { AmenityGroupDto } from "@beeana/shared";
 import { CheckIcon } from "lucide-react";
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { localized } from "@/lib/listings/localized";
+import { AmenityIcon } from "./amenity-icon";
 
 /** Số tiện nghi hiện sẵn trên trang, phần còn lại trong dialog */
 const PREVIEW_COUNT = 10;
@@ -15,7 +15,7 @@ function AmenityItem({ icon, name }: { icon: string | null; name: string }) {
   return (
     <li className="flex items-center gap-3 py-1.5">
       {icon ? (
-        <DynamicIcon name={icon as IconName} className="size-5 shrink-0" aria-hidden="true" />
+        <AmenityIcon name={icon} className="size-5 shrink-0" />
       ) : (
         <CheckIcon className="size-5 shrink-0" aria-hidden="true" />
       )}

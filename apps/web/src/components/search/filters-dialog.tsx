@@ -12,10 +12,10 @@ import {
   type PublicSettings,
 } from "@beeana/shared";
 import { SlidersHorizontalIcon } from "lucide-react";
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Stepper } from "@/components/forms/stepper";
+import { AmenityIcon } from "@/components/listing/amenity-icon";
 import { CancellationRuleText } from "@/components/listing/cancellation-rule-text";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -268,7 +268,7 @@ function FiltersForm({
                           )}
                         >
                           {amenity.icon && (
-                            <DynamicIcon name={amenity.icon as IconName} className="size-4" aria-hidden="true" />
+                            <AmenityIcon name={amenity.icon} className="size-4" />
                           )}
                           {localized(amenity.name, locale)}
                         </button>

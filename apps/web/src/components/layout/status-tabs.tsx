@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 interface StatusTabsProps {
   pathname:
+    | "/admin/reports"
     | "/admin/listings"
     | "/admin/identity"
     | "/admin/bookings"
@@ -11,6 +12,7 @@ interface StatusTabsProps {
     | "/host/reservations"
     | "/host/inbox";
   current: string;
+  /** `value` rỗng là tab "Tất cả" (không có tham số trên URL) */
   items: { value: string; label: string }[];
   /** Tên tham số trên URL chứa tab đang chọn */
   param?: string;
@@ -28,7 +30,8 @@ export function StatusTabs({ pathname, current, items, param = "status", query =
         return (
           <Link
             key={item.value}
-            href={{ pathname, query: { ...query, [param]: item.value } }}
+            // Giá trị rỗng là "không lọc": bỏ hẳn tham số khỏi URL
+            href={{ pathname, query: item.value ? { ...query, [param]: item.value } : query }}
             aria-current={active ? "page" : undefined}
             className={cn(
               "border-b-2 border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",

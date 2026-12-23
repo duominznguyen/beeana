@@ -55,5 +55,11 @@ export function useJsonForm<S extends z.ZodType>(
     }
   }
 
-  return { run, fieldErrors, error, setError, pending };
+  /** Bỏ mọi lỗi đang hiện (vd mở lại hộp thoại) */
+  function reset() {
+    setFieldErrors({});
+    setError(null);
+  }
+
+  return { run, fieldErrors, error, setError, pending, reset };
 }

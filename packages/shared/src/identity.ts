@@ -163,11 +163,3 @@ export const rejectIdentitySchema = z.object({
   reason: z.string().trim().min(1, { error: M.required }).max(1000, { error: M.tooLong }),
 });
 export type RejectIdentityInput = z.infer<typeof rejectIdentitySchema>;
-
-/** Số liệu cho trang tổng quan của admin */
-export interface AdminOverview {
-  users: number;
-  pendingListings: number;
-  publishedListings: number;
-  pendingIdentityVerifications: number;
-}
