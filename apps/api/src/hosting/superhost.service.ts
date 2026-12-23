@@ -7,6 +7,7 @@ import {
   toDay,
   todayInVietnam,
   zonedInstant,
+  type AuditAction,
   type SuperhostCriteria,
   type SuperhostStats,
   type SuperhostStatus,
@@ -255,7 +256,7 @@ export class SuperhostService {
       });
       await tx.auditLog.create({
         data: {
-          action: qualified ? 'superhost.granted' : 'superhost.revoked',
+          action: (qualified ? 'superhost.granted' : 'superhost.revoked') satisfies AuditAction,
           entityType: 'User',
           entityId: hostId,
           metadata: { periodEnd: period.end },

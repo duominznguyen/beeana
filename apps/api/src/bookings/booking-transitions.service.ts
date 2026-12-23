@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ErrorCode, addDays, toDate, toDay, zonedInstant } from '@beeana/shared';
+import { ErrorCode, addDays, toDate, toDay, zonedInstant, type AuditAction } from '@beeana/shared';
 import { AppException } from '../common/errors/app.exception.js';
 import type { Booking, Payment, Prisma } from '../generated/prisma/client.js';
 import { PaymentsService } from '../payments/payments.service.js';
@@ -319,7 +319,7 @@ export class BookingTransitionsService {
       await tx.auditLog.createMany({
         data: due.map((id) => ({
           actorId: null,
-          action: 'booking.completed',
+          action: 'booking.completed' satisfies AuditAction,
           entityType: 'Booking',
           entityId: id,
           metadata: {},

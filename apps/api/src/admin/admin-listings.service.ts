@@ -4,6 +4,7 @@ import {
   type AdminListingDetail,
   type AdminListingListItem,
   type AdminListingsQuery,
+  type AuditAction,
   type ListingHostDto,
   type ListingNotificationType,
   type ListingStatus,
@@ -234,7 +235,7 @@ export class AdminListingsService {
   private audit(
     tx: Tx,
     actorId: string,
-    action: string,
+    action: AuditAction,
     listingId: string,
     metadata: Prisma.InputJsonObject,
   ) {

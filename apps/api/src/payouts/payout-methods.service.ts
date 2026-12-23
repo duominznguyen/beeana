@@ -1,5 +1,11 @@
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
-import { ErrorCode, PAYOUT_METHOD_LIMIT, type PayoutMethodDto, type PayoutMethodInput } from '@beeana/shared';
+import {
+  ErrorCode,
+  PAYOUT_METHOD_LIMIT,
+  type AuditAction,
+  type PayoutMethodDto,
+  type PayoutMethodInput,
+} from '@beeana/shared';
 import { AppException } from '../common/errors/app.exception.js';
 import type { PayoutMethod, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -102,7 +108,7 @@ export class PayoutMethodsService {
     return method;
   }
 
-  private audit(tx: Tx, userId: string, action: string, method: PayoutMethod) {
+  private audit(tx: Tx, userId: string, action: AuditAction, method: PayoutMethod) {
     return tx.auditLog.create({
       data: {
         actorId: userId,

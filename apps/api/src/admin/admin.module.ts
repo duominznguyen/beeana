@@ -13,7 +13,10 @@ import { AdminIdentityController } from './admin-identity.controller.js';
 import { AdminIdentityService } from './admin-identity.service.js';
 import { AdminListingsController } from './admin-listings.controller.js';
 import { AdminListingsService } from './admin-listings.service.js';
-import { AdminOverviewController } from './admin-overview.controller.js';
+import { AdminAuditController } from './admin-audit.controller.js';
+import { AdminAuditService } from './admin-audit.service.js';
+import { AdminDashboardController } from './admin-dashboard.controller.js';
+import { AdminDashboardService } from './admin-dashboard.service.js';
 import { AdminReportsController } from './admin-reports.controller.js';
 import { AdminReportsService } from './admin-reports.service.js';
 import { AdminSettingsController } from './admin-settings.controller.js';
@@ -23,7 +26,7 @@ import { AdminUsersService } from './admin-users.service.js';
 @Module({
   imports: [UsersModule, ListingsModule, NotificationsModule, ReviewsModule, MessagingModule],
   controllers: [
-    AdminOverviewController,
+    AdminDashboardController,
     AdminUsersController,
     AdminListingsController,
     AdminIdentityController,
@@ -31,6 +34,7 @@ import { AdminUsersService } from './admin-users.service.js';
     AdminSettingsController,
     AdminAmenitiesController,
     AdminReportsController,
+    AdminAuditController,
   ],
   providers: [
     AdminPolicy,
@@ -40,6 +44,8 @@ import { AdminUsersService } from './admin-users.service.js';
     AdminBookingsService,
     AdminAmenitiesService,
     AdminReportsService,
+    AdminDashboardService,
+    AdminAuditService,
   ],
 })
 export class AdminModule {}

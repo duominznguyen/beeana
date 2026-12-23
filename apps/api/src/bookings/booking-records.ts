@@ -1,5 +1,5 @@
 import { HttpStatus, NotFoundException } from '@nestjs/common';
-import { ErrorCode } from '@beeana/shared';
+import { ErrorCode, type AuditAction } from '@beeana/shared';
 import { AppException } from '../common/errors/app.exception.js';
 import type { BookingStatus, Prisma } from '../generated/prisma/client.js';
 
@@ -64,7 +64,7 @@ export function paymentExpired(): AppException {
 export function auditBooking(
   tx: Tx,
   actorId: string | null,
-  action: string,
+  action: AuditAction,
   bookingId: string,
   metadata: Prisma.InputJsonObject = {},
 ) {

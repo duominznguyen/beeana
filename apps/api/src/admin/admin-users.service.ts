@@ -6,6 +6,7 @@ import {
   type AdminUserDetail,
   type AdminUserListItem,
   type AdminUsersQuery,
+  type AuditAction,
   type Paginated,
   type UserRole,
 } from '@beeana/shared';
@@ -126,7 +127,7 @@ export class AdminUsersService {
     adminId: string,
     id: string,
     data: Prisma.UserUpdateInput,
-    action: string,
+    action: AuditAction,
     metadata?: Record<string, string>,
   ) {
     await this.prisma.$transaction(async (tx) => {

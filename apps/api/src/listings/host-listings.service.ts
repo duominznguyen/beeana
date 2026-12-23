@@ -6,10 +6,11 @@ import {
   LISTING_STEPS,
   ValidationMessage,
   listingStepNumber,
+  type AuditAction,
   type HostOverview,
   type ListingDetail,
-  type ListingStep,
   type ListingStatus,
+  type ListingStep,
   type listingAmenitiesSchema,
   type listingBookingSchema,
   type listingCapacitySchema,
@@ -284,7 +285,7 @@ export class HostListingsService {
       await tx.auditLog.create({
         data: {
           actorId: user.id,
-          action: 'listing.submitted',
+          action: 'listing.submitted' satisfies AuditAction,
           entityType: 'Listing',
           entityId: id,
           metadata: { resubmitted: locked.status === 'REJECTED' },
@@ -360,7 +361,7 @@ export class HostListingsService {
     );
   }
 
-  private audit(tx: Tx, actorId: string, action: string, listingId: string) {
+  private audit(tx: Tx, actorId: string, action: AuditAction, listingId: string) {
     return tx.auditLog.create({
       data: { actorId, action, entityType: 'Listing', entityId: listingId },
     });

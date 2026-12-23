@@ -11,6 +11,7 @@ export interface AuditEntry {
   entityType: AuditEntityType;
   entityId: string;
   metadata?: Prisma.InputJsonValue;
+  ipAddress?: string | null;
 }
 
 /** Ghi một dòng nhật ký. Hành động phải có trong AUDIT_ACTIONS để trang Nhật ký của admin có nhãn. */

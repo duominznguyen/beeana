@@ -559,9 +559,9 @@ describe('Listings & identity verification (e2e)', () => {
         'LISTING_PUBLISHED',
       ]);
 
-      const overview = await http().get('/admin/overview').set('Cookie', admin.cookie).expect(200);
-      expect(overview.body.publishedListings).toBeGreaterThan(0);
-      await http().get('/admin/overview').set('Cookie', host.cookie).expect(403);
+      const dashboard = await http().get('/admin/dashboard').set('Cookie', admin.cookie).expect(200);
+      expect(dashboard.body.listings.published).toBeGreaterThan(0);
+      await http().get('/admin/dashboard').set('Cookie', host.cookie).expect(403);
     });
   });
 

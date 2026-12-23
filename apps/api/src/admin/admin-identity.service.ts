@@ -6,6 +6,7 @@ import {
   type AdminIdentityDetail,
   type AdminIdentityListItem,
   type AdminIdentityQuery,
+  type AuditAction,
   type IdentityNotificationData,
   type Paginated,
 } from '@beeana/shared';
@@ -73,7 +74,7 @@ export class AdminIdentityService {
     await this.prisma.auditLog.create({
       data: {
         actorId: adminId,
-        action: 'identity.document.viewed',
+        action: 'identity.document.viewed' satisfies AuditAction,
         entityType: 'IdentityVerification',
         entityId: id,
         metadata: { userId: verification.userId },
@@ -138,7 +139,7 @@ export class AdminIdentityService {
       await tx.auditLog.create({
         data: {
           actorId: adminId,
-          action: 'identity.approved',
+          action: 'identity.approved' satisfies AuditAction,
           entityType: 'IdentityVerification',
           entityId: id,
           metadata: {
@@ -152,7 +153,7 @@ export class AdminIdentityService {
         await tx.auditLog.createMany({
           data: published.map((listing) => ({
             actorId: adminId,
-            action: 'listing.published',
+            action: 'listing.published' satisfies AuditAction,
             entityType: 'Listing',
             entityId: listing.id,
             metadata: { trigger: 'identity_verified' },
@@ -194,7 +195,7 @@ export class AdminIdentityService {
       await tx.auditLog.create({
         data: {
           actorId: adminId,
-          action: 'identity.rejected',
+          action: 'identity.rejected' satisfies AuditAction,
           entityType: 'IdentityVerification',
           entityId: id,
           metadata: { userId: verification.userId, reason },
