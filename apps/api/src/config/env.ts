@@ -5,11 +5,17 @@ import { z } from 'zod';
  * Thiếu hoặc sai kiểu thì app dừng ngay, không chạy với cấu hình hỏng.
  * Giá trị mẫu: apps/api/.env.example
  */
-const optionalSecret = z
-  .string()
-  .trim()
-  .optional()
-  .transform((value) => value || undefined);
+/**
+ * Biến không bắt buộc: chuỗi rỗng coi như chưa đặt. Docker Compose truyền `KEY=` (hoặc `${KEY}` chưa
+ * có giá trị) thành chuỗi rỗng, không phải thiếu biến.
+ */
+function optional<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (value) =>
+      typeof value === 'string' && value.trim() === '' ? undefined : value,
+    schema.optional(),
+  );
+}
 
 export const envSchema = z.object({
   NODE_ENV: z
@@ -44,7 +50,7 @@ export const envSchema = z.object({
   S3_FORCE_PATH_STYLE: z.stringbool().default(true),
   S3_PUBLIC_BUCKET: z.string().min(1),
   /** URL công khai của bucket public (CDN khi lên production). Bỏ trống thì dùng S3_ENDPOINT/S3_PUBLIC_BUCKET */
-  S3_PUBLIC_URL: z.url().optional(),
+  S3_PUBLIC_URL: optional(z.url()),
   S3_PRIVATE_BUCKET: z.string().min(1),
 
   // Email
@@ -57,17 +63,17 @@ export const envSchema = z.object({
   GEOCODING_PHOTON_URL: z.url().default('https://photon.komoot.io'),
   GEOCODING_NOMINATIM_URL: z.url().default('https://nominatim.openstreetmap.org'),
   /** Các dịch vụ trên yêu cầu User-Agent nêu rõ ứng dụng. Mặc định: "Beeana (+<WEB_ORIGIN>)" */
-  GEOCODING_USER_AGENT: z.string().min(1).optional(),
+  GEOCODING_USER_AGENT: optional(z.string().trim().min(1)),
 
   // Đăng nhập Google (OAuth client loại "Web application" trên Google Cloud Console).
   // Để trống cả hai thì tắt đăng nhập Google.
-  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
-  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  GOOGLE_CLIENT_ID: optional(z.string().trim().min(1)),
+  GOOGLE_CLIENT_SECRET: optional(z.string().trim().min(1)),
 
   // NestJS Observe (trace, lỗi, log, số liệu). `npx @nestjs/observe link` ghi cặp khóa vào .env.
-  // Thiếu một trong hai thì không bật, không gửi gì. Chuỗi rỗng coi như chưa đặt.
-  OBSERVE_APP_KEY: optionalSecret,
-  OBSERVE_APP_SECRET: optionalSecret,
+  // Thiếu một trong hai thì không bật, không gửi gì.
+  OBSERVE_APP_KEY: optional(z.string().trim().min(1)),
+  OBSERVE_APP_SECRET: optional(z.string().trim().min(1)),
 }).refine((env) => !env.GOOGLE_CLIENT_ID === !env.GOOGLE_CLIENT_SECRET, {
   message: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together',
   path: ['GOOGLE_CLIENT_SECRET'],
