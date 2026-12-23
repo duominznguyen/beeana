@@ -276,6 +276,13 @@ describe('Reports (e2e)', () => {
     await http().post(`/admin/reviews/${lowReviewId}/restore`).set('Cookie', admin.cookie).expect(404);
     const restored = (await http().get(`/listings/${listingId}/reviews`).expect(200)).body as ListingReviews;
     expect(restored).toMatchObject({ ratingAvg: 3, reviewCount: 2 });
+    // Lịch sử của báo cáo có cả thao tác trên đánh giá sau khi bị báo cáo
+    const detail = (await http().get(`/admin/reports/${id}`).set('Cookie', admin.cookie).expect(200))
+      .body as AdminReportDetail;
+    const [latest, ...earlier] = detail.history.map((entry) => entry.action);
+    expect(latest).toBe('review.restored');
+    // Hai dòng ghi trong cùng giao dịch, có thể cùng mili giây nên không so thứ tự
+    expect(earlier.sort()).toEqual(['report.content_hidden', 'review.hidden']);
   });
 
   it('hides a message for both people in the conversation and shows it again', async () => {

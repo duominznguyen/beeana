@@ -5,6 +5,7 @@ import {
   type AdminReportDetail,
   type AdminReportListItem,
   type AdminReportsQuery,
+  type AuditEntityType,
   type ListingStatus,
   type Paginated,
   type ReportTargetPreview,
@@ -34,6 +35,14 @@ const actorSelect = { id: true, firstName: true, lastName: true } as const;
 
 type ReportWithReporter = Report & { reporter: User };
 type Target = { type: ReportTargetType; id: string };
+
+/** Loại đối tượng trong nhật ký ứng với từng loại báo cáo */
+const TARGET_AUDIT_ENTITY: Record<ReportTargetType, AuditEntityType> = {
+  LISTING: 'Listing',
+  USER: 'User',
+  REVIEW: 'Review',
+  MESSAGE: 'Message',
+};
 
 function shorten(text: string): string {
   const flat = text.replace(/\s+/g, ' ').trim();
@@ -103,9 +112,19 @@ export class AdminReportsService {
         take: 50,
         include: { reporter: { select: actorSelect } },
       }),
+      // Nhật ký của báo cáo cùng mọi thao tác trên đối tượng kể từ khi bị báo cáo (hiện lại, mở khóa...)
       this.prisma.auditLog.findMany({
-        where: { entityType: 'Report', entityId: report.id },
-        orderBy: { createdAt: 'desc' },
+        where: {
+          OR: [
+            { entityType: 'Report', entityId: report.id },
+            {
+              entityType: TARGET_AUDIT_ENTITY[report.targetType],
+              entityId: report.targetId,
+              createdAt: { gte: report.createdAt },
+            },
+          ],
+        },
+        orderBy: { id: 'desc' },
         take: 50,
         include: { actor: { select: actorSelect } },
       }),
